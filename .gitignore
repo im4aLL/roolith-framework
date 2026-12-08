@@ -10,3 +10,4 @@ files/
 /storage/logs/*
 !/storage/logs/.gitkeep
 .phpunit.result.cache
+.DS_Store

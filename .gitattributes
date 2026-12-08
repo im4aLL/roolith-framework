@@ -1,3 +1,5 @@
+* text=auto eol=lf
+
 /.github export-ignore
 /documentation export-ignore
 /installer.zip export-ignore
