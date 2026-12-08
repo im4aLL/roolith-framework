@@ -291,9 +291,110 @@ class System
         }
 
         $this->assertRouteHandlers($router);
+        $this->trackAnalytics();
         $this->router($router);
 
         return $this;
+    }
+
+    /**
+     * Determine whether the current request path targets an admin route.
+     *
+     * Strips any configured baseUrl path prefix and query string before
+     * matching `/admin` or `/admin/*` (case-insensitive) so public slugs
+     * like `/admin-guide` are not mistaken for admin routes.
+     *
+     * @param string|null $requestUri Raw request URI; defaults to $_SERVER['REQUEST_URI'].
+     * @param string|null $baseUrl Optional baseUrl override; defaults to Config::get('baseUrl').
+     * @return bool True when the path is an admin route.
+     */
+    public static function isAdminRequestPath(?string $requestUri = null, ?string $baseUrl = null): bool
+    {
+        $rawUri = $requestUri ?? (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $path = parse_url($rawUri, PHP_URL_PATH);
+
+        if (!is_string($path) || $path === '') {
+            $path = '/';
+        }
+
+        $resolvedBaseUrl = $baseUrl;
+
+        if ($resolvedBaseUrl === null) {
+            try {
+                $configured = Config::get('baseUrl');
+                $resolvedBaseUrl = is_string($configured) ? $configured : null;
+            } catch (Throwable) {
+                $resolvedBaseUrl = null;
+            }
+        }
+
+        if ($resolvedBaseUrl !== null && $resolvedBaseUrl !== '') {
+            $basePath = parse_url($resolvedBaseUrl, PHP_URL_PATH);
+
+            if (is_string($basePath) && $basePath !== '' && $basePath !== '/') {
+                $trimmedBase = rtrim($basePath, '/');
+
+                if ($trimmedBase !== '' && str_starts_with($path, $trimmedBase)) {
+                    $remainder = substr($path, strlen($trimmedBase));
+
+                    if ($remainder === '' || str_starts_with($remainder, '/')) {
+                        $path = $remainder === '' ? '/' : $remainder;
+                    }
+                }
+            }
+        }
+
+        $normalized = strtolower($path);
+
+        return $normalized === '/admin' || str_starts_with($normalized, '/admin/');
+    }
+
+    /**
+     * Record request telemetry for non-admin CMS routes.
+     *
+     * Runs before router dispatch so cookies and sessions can be written
+     * before any controller or endpoint emits headers/output. Skips when
+     * CMS mode is off, no HTTP request URI is present, the CMS tracker
+     * class is absent, or the request targets `/admin`. Failures are
+     * logged and swallowed so telemetry never breaks a request.
+     *
+     * @param callable|null $trackerFactory Optional factory returning an object with track(): void (tests).
+     * @return void
+     */
+    protected function trackAnalytics(?callable $trackerFactory = null): void
+    {
+        if (!defined('APP_ENABLE_CMS') || !APP_ENABLE_CMS) {
+            return;
+        }
+
+        if (!isset($_SERVER['REQUEST_URI'])) {
+            return;
+        }
+
+        if (self::isAdminRequestPath((string) $_SERVER['REQUEST_URI'])) {
+            return;
+        }
+
+        $trackerClass = 'App\\Utils\\Admin\\AnalyticsTracker';
+
+        if ($trackerFactory === null && !class_exists($trackerClass)) {
+            return;
+        }
+
+        try {
+            $tracker = $trackerFactory !== null
+                ? $trackerFactory()
+                /** @phpstan-ignore class.notFound */
+                : new $trackerClass();
+
+            if (is_object($tracker) && method_exists($tracker, 'track')) {
+                $tracker->track();
+            }
+        } catch (Throwable $e) {
+            $this->logger->warning('analytics tracking failed', [
+                'error' => substr(str_replace(["\r", "\n"], ' ', $e->getMessage()), 0, 500),
+            ]);
+        }
     }
 
     /**
