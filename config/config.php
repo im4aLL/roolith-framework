@@ -10,7 +10,7 @@ use App\Core\Env;
  * for no-cache dev, else static 1.0.0 in prod until the user sets a fixed
  * version.
  *
- * @return array{baseUrl: string, viteDevServer: string, database: array{host: string, name: string, user: string, pass: string}|null, forceNonWww: bool, version: string}
+ * @return array{baseUrl: string, viteDevServer: string, database: array{host: string, name: string, user: string, pass: string}|null, forceNonWww: bool, version: string, csp?: array<string, list<string>>}
  */
 return [
     "baseUrl" => Env::get('APP_URL', 'http://localhost:8080/'),

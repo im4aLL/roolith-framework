@@ -94,6 +94,12 @@ Omitted keys return `null` from `Config::get()` and fall back in code directly f
 - Allowed: boolean; `false` disables baseline CSP/nosniff/frame/referrer/HSTS headers
 - Override: `'securityHeaders' => filter_var(Env::get('SECURITY_HEADERS', '1'), FILTER_VALIDATE_BOOLEAN),`
 
+### csp
+
+- Env: none; configured in `config/config.php`, default `[]` (`default-src 'self'` via `App\Core\System::securityHeaders()`)
+- Allowed: associative array mapping non-empty directive names (e.g. `style-src`, `font-src`, `img-src`) to non-empty arrays of source strings (`'self'` is prepended automatically)
+- Override: `'csp' => ['style-src' => ['https://cdn.jsdelivr.net'], 'img-src' => ['data:']],`
+
 ## Example: adding an advanced key back
 
 ```php

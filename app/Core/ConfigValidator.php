@@ -85,6 +85,7 @@ class ConfigValidator
         self::validateOptionalCookieConfig();
         self::validateOptionalProxyConfig();
         self::validateOptionalSecurityHeadersConfig();
+        self::validateOptionalCspConfig();
     }
 
     /**
@@ -244,6 +245,44 @@ class ConfigValidator
                 "Invalid configuration: 'securityHeaders' must be a boolean. " .
                 "Set SECURITY_HEADERS in .env (1/0) or 'securityHeaders' in config/config.php."
             );
+        }
+    }
+
+    /**
+     * Validate the optional CSP directive map when present.
+     *
+     * @return void
+     * @throws Exception When csp is present with an invalid directive/source shape.
+     */
+    private static function validateOptionalCspConfig(): void
+    {
+        $csp = Config::get('csp');
+
+        if ($csp === null) {
+            return;
+        }
+
+        if (!is_array($csp)) {
+            throw new Exception(
+                "Invalid configuration: 'csp' must be an associative array of directive => sources. " .
+                "Set 'csp' in config/config.php."
+            );
+        }
+
+        foreach ($csp as $directive => $sources) {
+            if (!is_string($directive) || trim($directive) === '' || !is_array($sources) || $sources === []) {
+                throw new Exception(
+                    "Invalid configuration: each 'csp' entry must map a non-empty directive name to a non-empty array of sources."
+                );
+            }
+
+            foreach ($sources as $source) {
+                if (!is_string($source) || trim($source) === '') {
+                    throw new Exception(
+                        "Invalid configuration: 'csp' sources for '{$directive}' must be non-empty strings."
+                    );
+                }
+            }
         }
     }
 }

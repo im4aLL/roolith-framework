@@ -686,6 +686,16 @@ function getVersion(): string
 }
 
 /**
+ * Return the per-request CSP nonce for inline <script> tags.
+ *
+ * @return string Base64-encoded CSP nonce.
+ */
+function cspNonce(): string
+{
+    return \App\Core\System::cspNonce();
+}
+
+/**
  * CMS admin helpers (CMS-only).
  *
  * Mounted only when the explicit APP_ENABLE_CMS env flag is on and the CMS

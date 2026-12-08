@@ -39,6 +39,13 @@ class System
     protected LoggerInterface $logger;
 
     /**
+     * Per-request CSP nonce for inline script tags.
+     *
+     * @var string|null
+     */
+    private static ?string $cspNonce = null;
+
+    /**
      * Whether complete() already ran for this instance.
      *
      * @var bool
@@ -554,12 +561,101 @@ class System
     public static function securityHeaders(): array
     {
         return [
-            'Content-Security-Policy' => "default-src 'self'",
+            'Content-Security-Policy' => self::buildCspHeader(),
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Strict-Transport-Security' => 'max-age=31536000; includeSubDomains',
         ];
+    }
+
+    /**
+     * Return the per-request Content-Security-Policy script nonce.
+     *
+     * Lazily generates a 128-bit random base64 token once per request so
+     * securityHeaders() and rendered views share the same nonce value.
+     *
+     * @return string Base64-encoded CSP nonce.
+     */
+    public static function cspNonce(): string
+    {
+        if (self::$cspNonce === null) {
+            self::$cspNonce = base64_encode(random_bytes(16));
+        }
+
+        return self::$cspNonce;
+    }
+
+    /**
+     * Reset the cached CSP nonce (intended for test isolation).
+     *
+     * @return void
+     */
+    public static function resetCspNonce(): void
+    {
+        self::$cspNonce = null;
+    }
+
+    /**
+     * Build the Content-Security-Policy header from config.
+     *
+     * Defaults to `default-src 'self'` and merges any configured `csp`
+     * directives from config/config.php. Never throws so early error
+     * responses before Config::set() still emit baseline CSP.
+     *
+     * @return string Formatted CSP header value.
+     */
+    private static function buildCspHeader(): string
+    {
+        $directives = ['default-src' => ["'self'"]];
+
+        try {
+            $configured = Config::get('csp');
+        } catch (Throwable) {
+            $configured = null;
+        }
+
+        if (is_array($configured)) {
+            foreach ($configured as $directive => $sources) {
+                if (!is_string($directive) || trim($directive) === '' || !is_array($sources)) {
+                    continue;
+                }
+
+                $validSources = array_values(array_filter(
+                    array_map(
+                        static fn (mixed $source): string => is_string($source) ? str_replace(["\r", "\n"], '', trim($source)) : '',
+                        $sources
+                    ),
+                    static fn (string $source): bool => $source !== ''
+                ));
+
+                if ($validSources !== []) {
+                    if (!in_array("'none'", $validSources, true)) {
+                        $validSources = array_values(array_unique(["'self'", ...$validSources]));
+                    }
+
+                    $directives[str_replace(["\r", "\n"], '', trim($directive))] = $validSources;
+                }
+            }
+        }
+
+        if (
+            isset($directives['script-src'])
+            && !in_array("'none'", $directives['script-src'], true)
+            && !in_array("'unsafe-inline'", $directives['script-src'], true)
+        ) {
+            $nonceToken = "'nonce-" . self::cspNonce() . "'";
+            if (!in_array($nonceToken, $directives['script-src'], true)) {
+                $directives['script-src'][] = $nonceToken;
+            }
+        }
+
+        $parts = [];
+        foreach ($directives as $directive => $sources) {
+            $parts[] = $directive . ' ' . implode(' ', $sources);
+        }
+
+        return implode('; ', $parts);
     }
 
     /**
