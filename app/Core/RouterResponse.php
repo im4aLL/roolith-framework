@@ -5,22 +5,11 @@ use Roolith\Route\Response as VendorResponse;
 
 /**
  * Vendor router response that understands App\Core\Response values.
- *
- * Controllers return string (HTML) or App\Core\Response (JSON, redirect,
- * custom status). The vendor Router calls body($content) with that value;
- * without unwrapping, an App Response object would be JSON-encoded as its
- * private properties. This subclass detects App responses and emits their
- * status, headers, and body string instead.
  */
 class RouterResponse extends VendorResponse
 {
     /**
      * Show response body, unwrapping App responses.
-     *
-     * App responses set their own status code and headers (skipped when
-     * headers were already sent, matching vendor header safety), then echo
-     * the body string verbatim. All other values delegate to the vendor
-     * behavior (array/object as JSON, string as HTML).
      *
      * @param mixed $content Controller return value or App response.
      * @return static Self for chaining.
@@ -51,10 +40,6 @@ class RouterResponse extends VendorResponse
     /**
      * Render response body without echoing, unwrapping App responses.
      *
-     * Mirrors body() header handling (L5): status plus headers are applied
-     * (guarded by headers_sent) and the vendor Content-Type flag is marked
-     * so Location and Content-Type survive render-only paths.
-     *
      * @param mixed $content Controller return value or App response.
      * @return string Rendered body string.
      */
@@ -82,9 +67,6 @@ class RouterResponse extends VendorResponse
 
     /**
      * Mark the vendor Content-Type flag when the App response carries one.
-     *
-     * Prevents a later vendor setHeaderJson/setHeaderHtml from emitting a
-     * second Content-Type on the same response.
      *
      * @param Response $response App response to inspect.
      * @return void

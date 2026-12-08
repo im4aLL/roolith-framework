@@ -52,11 +52,6 @@ class ValidatorTest extends TestCase
     /**
      * Missing optional field must pass (non-presence rules skipped).
      *
-     * A missing key with only email/url/numeric/minLength and friends is
-     * optional by design: Validator skips non-presence rules when the key
-     * is absent so optional fields need no sentinel. Add isRequired() when
-     * presence is mandatory.
-     *
      * @return void
      */
     public function testMissingFieldWithoutRequiredEvaluatesRule(): void
@@ -91,9 +86,6 @@ class ValidatorTest extends TestCase
 
     /**
      * Present but invalid optional field must still fail.
-     *
-     * Skipping applies only to missing keys; a provided bad email is
-     * evaluated and recorded.
      *
      * @return void
      */

@@ -1,7 +1,6 @@
 <?php
 namespace App\Controllers;
 
-
 /**
  * Demo welcome controller.
  */
@@ -83,10 +82,6 @@ class WelcomeController extends Controller
     /**
      * Show the demo form (CSRF-protected POST target).
      *
-     * Renders views/form.php which emits csrf_field() so POST /form passes
-     * CsrfMiddleware. GET stays open by design; POST without a valid token
-     * is blocked with 403 before formSubmit() runs.
-     *
      * @return string Rendered HTML.
      */
     public function form(): string
@@ -99,10 +94,6 @@ class WelcomeController extends Controller
 
     /**
      * Handle the demo form submission.
-     *
-     * Reached only with a valid CSRF token via the route middleware
-     * (CsrfMiddleware on POST /form).
-     * Returns a plain message so smoke tests can assert dispatch.
      *
      * @return mixed Success message.
      */

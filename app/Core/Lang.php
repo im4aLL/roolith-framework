@@ -1,7 +1,6 @@
 <?php
 namespace App\Core;
 
-
 class Lang
 {
     /**
@@ -32,11 +31,6 @@ class Lang
 
     /**
      * Clear the cached Language instance (test seam).
-     *
-     * Keeps the facade a thin proxy: no dependencies are injected here,
-     * this only drops the singleton so tests can load an isolated catalog
-     * per test without order dependence. Also clears the Language locale
-     * allowlist cache so lang/ scans do not leak across tests.
      *
      * @return void
      */

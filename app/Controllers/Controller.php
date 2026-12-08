@@ -1,7 +1,6 @@
 <?php
 namespace App\Controllers;
 
-
 use App\Core\Log;
 use App\Core\TemplateEngineFactory;
 use Roolith\Configuration\Config;
@@ -12,10 +11,6 @@ use Throwable;
 
 /**
  * Base controller with view plus JSON helpers.
- *
- * Thin by design: view() renders HTML strings without echoing, json()
- * proxies ApiResponseTransformer so actions return Response|string for
- * RouterResponse emission. Failures never leak paths with HTTP 200.
  */
 class Controller
 {
@@ -45,15 +40,6 @@ class Controller
     /**
      * Render template engine
      *
-     * Fail-closed: template failures are never echoed (which would leak
-     * paths with HTTP 200). The failure is logged, then the exception is
-     * rethrown with view context so the front-controller ErrorHandler logs
-     * the full trace and returns a generic 500 in prod (details only in
-     * dev via Whoops). BC break: false is never returned; failures throw
-     * instead of returning string|bool. Controllers standardize on
-     * Response|string returns: HTML via view(), JSON or redirects via
-     * json()/redirect helpers returning App\Core\Response.
-     *
      * @param string $filename View name.
      * @param array<string, mixed> $data View data.
      * @return string Rendered HTML.
@@ -67,7 +53,6 @@ class Controller
             try {
                 Log::info('view rendered', ['view' => substr($filename, 0, 200)]);
             } catch (\Throwable) {
-                // Logging must never break rendering.
             }
 
             return $rendered;
@@ -77,7 +62,6 @@ class Controller
             try {
                 Log::error('view render failed', ['view' => substr($filename, 0, 200), 'error' => $detail]);
             } catch (\Throwable) {
-                // Logging must never mask the failure.
             }
 
             error_log('[Roolith Controller] Failed rendering view \'' . $filename . '\': ' . $detail);
@@ -93,7 +77,6 @@ class Controller
             try {
                 Log::error('view render failed', ['view' => substr($filename, 0, 200), 'error' => $detail]);
             } catch (\Throwable) {
-                // Logging must never mask the failure.
             }
 
             error_log('[Roolith Controller] Failed rendering view \'' . $filename . '\': ' . $detail);
@@ -108,11 +91,6 @@ class Controller
 
     /**
      * Build a JSON envelope response with correct headers and status.
-     *
-     * Thin proxy over ApiResponseTransformer::json() so controllers stay
-     * uniform: `return $this->json($data);` for success or
-     * `return $this->json(null, "error", 422, "Invalid");` for failures.
-     * Emitted via RouterResponse with Content-Type application/json.
      *
      * @param mixed $payload Envelope payload data.
      * @param string $status Envelope status (success or error).

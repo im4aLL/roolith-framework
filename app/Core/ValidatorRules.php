@@ -1,17 +1,10 @@
 <?php
 namespace App\Core;
 
-
 use App\Core\Interfaces\ValidatorRulesInterface;
 
 /**
  * Fluent builder for Validator rule maps.
- *
- * Each method records a Rules method name plus its rule value; Validator
- * dispatches via Rules::$method($inputs, $field, $value). Presence rules
- * (isRequired, isRequiredArray, isRequiredIf) run even when the key is
- * missing; all others are skipped for missing keys so optional fields
- * pass when absent.
  */
 class ValidatorRules implements ValidatorRulesInterface
 {
@@ -105,13 +98,6 @@ class ValidatorRules implements ValidatorRulesInterface
 
     /**
      * Mark a field required when another field meets a condition.
-     *
-     * Accepts a strict struct or a colon string. String form is
-     * `field:operator:value` split with limit 3 so values may contain
-     * colons (for example `time:equals:10:30` keeps `10:30` as the value).
-     * Array form is `[field, operator, value]` and is used as-is. Operators
-     * are documented on Rules::requiredIf(): equals, less_than,
-     * less_than_equals_to, greater_than, greater_than_equals_to.
      *
      * @param string|array<int, mixed> $condition Condition string or 3-tuple struct.
      * @return static Self for chaining.

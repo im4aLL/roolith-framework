@@ -230,9 +230,6 @@ class SecurityHardeningTest extends TestCase
     /**
      * Htaccess must block sensitive files case-insensitively.
      *
-     * Covers installer.zip 404: /installer.zip must 404 so the tracked binary stays
-     * hidden over HTTP.
-     *
      * @return void
      */
     public function testHtaccessBlocksSensitiveFiles(): void

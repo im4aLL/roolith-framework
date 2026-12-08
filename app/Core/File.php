@@ -7,14 +7,6 @@ use Throwable;
 
 /**
  * Uploaded file validator and mover with MIME plus storage hardening.
- *
- * Validates MIME via finfo (fallback mime_content_type) against an
- * allowlist of mime plus ext, rejects double extensions like shell.php.jpg
- * via an executable-segment deny list, and caps size by upload_max_filesize.
- * Generates random names via random_bytes (16 hex chars plus ext,
- * no user fragment) and writes a deny-execution .htaccess into the
- * destination so web-accessible dirs cannot run uploaded scripts. Prefer
- * storing outside the docroot; the .htaccess is defense in depth.
  */
 class File implements FileInterface
 {
@@ -41,11 +33,6 @@ class File implements FileInterface
 
     /**
      * Extension to allowed MIME types map.
-     *
-     * Fail-closed note (L9): docx/xlsx/pptx are exact-match only. When finfo
-     * reports them as application/zip (common for minimal/renamed Office
-     * files) they are rejected by design; callers should treat that as an
-     * invalid upload, not as a zip.
      *
      * @var array<string, array<int, string>>
      */
@@ -129,9 +116,6 @@ class File implements FileInterface
     /**
      * Reject executable intermediate extensions (shell.php.jpg).
      *
-     * Inspects every dot segment except the final extension; any segment
-     * matching the executable deny list fails. Single-extension names pass.
-     *
      * @return bool True when no executable segment is present.
      */
     protected function hasNoExecutableSegment(): bool
@@ -160,11 +144,6 @@ class File implements FileInterface
 
     /**
      * Check the tmp file MIME via finfo against the extension allowlist.
-     *
-     * Uses finfo_open(FILEINFO_MIME_TYPE) with a mime_content_type fallback.
-     * Missing tmp files, unreadable files, or unmapped extensions fail
-     * closed. MIME comparison is exact after lowercasing and stripping
-     * parameters (for example "; charset=binary").
      *
      * @return bool True when the detected MIME is allowlisted for the extension.
      */
@@ -218,7 +197,6 @@ class File implements FileInterface
                 }
             }
         } catch (Throwable) {
-            // Fall through to mime_content_type below.
         }
 
         try {
@@ -271,13 +249,6 @@ class File implements FileInterface
     /**
      * Move the upload to a directory with a validated name.
      *
-     * Validates first so rejected uploads never create directories (M8), then
-     * creates the directory plus deny-execution protection, then moves via
-     * FS::upload(). A custom $name is strictly sanitized via
-     * sanitizeCustomFilename() (basename, no separators, allowlisted ext plus
-     * MIME plus executable-segment checks); invalid custom names fall back
-     * to generateFileName() so traversal or shell.php can never escape.
-     *
      * @param string $destinationPath Destination directory.
      * @param string|null $name Optional explicit filename (random when null or unsafe).
      * @return false|string Stored filename on success, false on failure.
@@ -315,12 +286,6 @@ class File implements FileInterface
     /**
      * Resolve the stored filename, falling back to a random name on unsafe input.
      *
-     * A null custom name always generates. A provided name is accepted only
-     * via sanitizeCustomFilename(); anything rejected (traversal, absolute,
-     * empty, disallowed ext, MIME mismatch, executable segment) falls back
-     * to generateFileName() so the upload stays inside the destination with
-     * a validated extension.
-     *
      * @param string|null $name Custom filename or null for a random name.
      * @return string Safe stored filename.
      */
@@ -339,12 +304,6 @@ class File implements FileInterface
 
     /**
      * Strictly sanitize a custom upload filename.
-     *
-     * Rejects empty names, NUL bytes, path separators (/ and \), parent
-     * references (..), and bare dot names. Applies basename defense in depth,
-     * then re-validates the final extension against the allowlist plus MIME
-     * binding plus the executable-segment deny list. Returns null when any
-     * check fails so the caller falls back to generateFileName().
      *
      * @param string $name Custom filename to sanitize.
      * @return string|null Safe basename or null when unsafe.
@@ -409,10 +368,6 @@ class File implements FileInterface
 
     /**
      * Generate a random filename with no user fragment.
-     *
-     * 16 lowercase hex chars from random_bytes(8) plus the validated
-     * lowercase extension (for example 3fa85c... .jpg). Falls back to
-     * random_int hex when randomness fails.
      *
      * @return string Random filename with extension.
      */

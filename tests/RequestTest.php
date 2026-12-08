@@ -134,9 +134,6 @@ class RequestTest extends TestCase
     /**
      * Stream inputs must be cached per request (php://input read once).
      *
-     * After the first parse, mutating the raw override behind the cache
-     * must not change reads until resetForTests() clears the cache.
-     *
      * @return void
      */
     public function testStreamInputsAreCachedPerRequest(): void
@@ -173,11 +170,6 @@ class RequestTest extends TestCase
 
     /**
      * JSON string values via input() stay raw for render-time escaping.
-     *
-     * Output-at-render: a JSON body carrying `<script>` returns
-     * raw markup from input() so stored data keeps its exact form;
-     * views escape with escape(). Int scalars keep their type.
-     * unsafeInput() is a BC alias of input().
      *
      * @return void
      */

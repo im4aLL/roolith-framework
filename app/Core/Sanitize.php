@@ -1,30 +1,15 @@
 <?php
 namespace App\Core;
 
-
 use App\Core\Interfaces\SanitizeInterface;
 
 /**
  * Narrow input sanitizers for slug and email cases.
- *
- * Render-time escaping is the default: keep Request::input() raw,
- * validate by type, and escape in views with escape() or
- * $this->escape(). Use Sanitize only for narrow storage or lookup
- * cases: param() for URL slugs, email() for email lookups.
- *
- * any(), string(), and items() remain for BC but are legacy: they
- * strip tags and encode entities, destroying legitimate data like
- * O'Reilly and risking double escaping when combined with view
- * escaping. Do not call them on general input.
  */
 class Sanitize implements SanitizeInterface
 {
     /**
      * Reset facade state for tests (test seam).
-     *
-     * Sanitize is stateless and holds no cache; this is a no-op so test
-     * suites can reset all facades uniformly without special-casing.
-     * Keeps the facade a thin proxy over pure string helpers.
      *
      * @return void
      */
@@ -34,8 +19,6 @@ class Sanitize implements SanitizeInterface
 
     /**
      * Sanitize a URL-safe param string.
-     *
-     * Keeps letters, digits, dash, dot, and underscore; all else stripped.
      *
      * @param string $string Raw param value.
      * @return string Sanitized param.
@@ -76,10 +59,6 @@ class Sanitize implements SanitizeInterface
     /**
      * Sanitize any string value (legacy).
      *
-     * Legacy for narrow cases only: strips tags/scripts and encodes
-     * entities, destroying legitimate data like O'Reilly. Prefer raw
-     * Request::input() plus view escaping with escape() instead.
-     *
      * @param mixed $str Raw value (stringified when scalar).
      * @return string Sanitized string.
      */
@@ -109,8 +88,6 @@ class Sanitize implements SanitizeInterface
     /**
      * Sanitize a plain string (legacy).
      *
-     * Legacy narrow helper. Prefer view escaping with escape().
-     *
      * @param string $string Raw string value.
      * @return string Sanitized string.
      */
@@ -123,8 +100,6 @@ class Sanitize implements SanitizeInterface
 
     /**
      * Sanitize multiple items at once (legacy).
-     *
-     * Legacy for narrow cases only. Prefer raw input plus view escaping.
      *
      * @param array<int|string, mixed> $items Raw items.
      * @return array<int|string, mixed> Sanitized items (arrays recurse, scalars stringified via any()).

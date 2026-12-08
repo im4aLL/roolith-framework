@@ -7,10 +7,6 @@ use Throwable;
 
 /**
  * Redirect control-flow exception carrying a returnable Response.
- *
- * Thrown instead of calling exit/die so System::complete() (disconnect plus
- * temp cleanup) still runs via the front controller or shutdown fallback.
- * The front controller catches this, emits the Response, then completes.
  */
 class RedirectException extends BaseException
 {

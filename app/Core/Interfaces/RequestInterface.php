@@ -1,7 +1,6 @@
 <?php
 namespace App\Core\Interfaces;
 
-
 interface RequestInterface
 {
     /**
@@ -48,10 +47,6 @@ interface RequestInterface
 
     /**
      * Build a redirect response for the given url.
-     *
-     * No-exit: returns an immutable Response instead of sending headers
-     * plus exit. Only single-slash relative URLs or allowlisted absolute
-     * URLs are sent; anything else falls back to / to block open redirects.
      *
      * @param string $url Redirect target.
      * @return \App\Core\Response Redirect response with a Location header.

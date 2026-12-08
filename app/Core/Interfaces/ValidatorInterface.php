@@ -1,7 +1,6 @@
 <?php
 namespace App\Core\Interfaces;
 
-
 /**
  * Contract for input validators.
  */

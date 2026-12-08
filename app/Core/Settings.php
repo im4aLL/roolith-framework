@@ -1,15 +1,10 @@
 <?php
 namespace App\Core;
 
-
 use Carbon\Carbon;
 
 /**
  * App settings: locale and timezone resolution plus language cookie.
- *
- * Timezone resolves Config `timezone`, then Env `APP_TIMEZONE`, then UTC;
- * locale resolves Config `locale`, then Env `APP_LOCALE`, then en. Use
- * applyDefaultTimezone() to install the timezone in the PHP process.
  */
 class Settings
 {
@@ -22,9 +17,6 @@ class Settings
 
     /**
      * Default locale (BC alias for defaultLocale() fallback).
-     *
-     * Kept as a constant for backwards compatibility; new code should call
-     * defaultLocale() which reads config/env with this as the final default.
      *
      * @var string
      */
@@ -39,11 +31,6 @@ class Settings
 
     /**
      * Resolve the default locale from config/env with a sane fallback.
-     *
-     * Reads Config `locale` first, then Env `APP_LOCALE`, then `en`. Values
-     * must match the locale shape (two lowercase letters with optional
-     * region); invalid values fall back so bootstrap never fatals.
-     * Documented here so timezone/locale configurability is discoverable.
      *
      * @return string Configured locale or en.
      */
@@ -75,10 +62,6 @@ class Settings
     /**
      * Resolve the app timezone from config/env with a sane UTC default.
      *
-     * Reads Config `timezone` first, then Env `APP_TIMEZONE`, then `UTC`.
- * Unknown identifiers fall back to UTC so date_default_timezone_set()
- * never fails. Documented here alongside defaultLocale().
- *
      * @return string Valid PHP timezone identifier.
      */
     public static function defaultTimezone(): string
@@ -109,13 +92,6 @@ class Settings
     /**
      * Apply the resolved timezone to the PHP process.
      *
-     * Calls defaultTimezone() (Config `timezone`, then Env `APP_TIMEZONE`,
-     * then UTC) and installs it via date_default_timezone_set(). Never
-     * throws: an invalid identifier falls back to UTC inside
-     * defaultTimezone(), and a set failure keeps the current timezone.
-     * Returns the applied identifier so front-controller and bootstrap
-     * callers can assert the effective value in tests.
-     *
      * @return string Applied timezone identifier.
      */
     public static function applyDefaultTimezone(): string
@@ -125,7 +101,6 @@ class Settings
         try {
             date_default_timezone_set($timezone);
         } catch (\Throwable) {
-            // Keep the current timezone when the set fails.
         }
 
         return $timezone;
@@ -133,9 +108,6 @@ class Settings
 
     /**
      * Set language
-     *
-     * The value is sanitized to the locale allowlist first so only valid
-     * locale names are ever stored in the cookie.
      *
      * @param string $lang Requested locale name.
      * @return bool True when the cookie was queued.
@@ -147,11 +119,6 @@ class Settings
 
     /**
      * Get language.
-     *
-     * Reads the lang cookie through the locale allowlist so traversal
-     * payloads fall back instead of reaching the loader. When no cookie is
-     * present or it is invalid, falls back to defaultLocale() (config
-     * `locale` or Env `APP_LOCALE`, default en).
      *
      * @return string Sanitized locale name or the configured default.
      */

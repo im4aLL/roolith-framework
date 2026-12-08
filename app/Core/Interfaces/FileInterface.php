@@ -1,7 +1,6 @@
 <?php
 namespace App\Core\Interfaces;
 
-
 interface FileInterface
 {
     /**
@@ -21,9 +20,6 @@ interface FileInterface
 
     /**
      * Upload file to a path
-     *
-     * Custom names are sanitized (no separators, allowlisted ext plus MIME);
-     * unsafe names fall back to a random name so uploads stay in place.
      *
      * @param string $destinationPath Destination directory.
      * @param string|null $name Optional explicit filename (random when null or unsafe).

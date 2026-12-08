@@ -7,10 +7,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Covers output-at-render escaping.
- *
- * Request::input() stays raw so stored data keeps its exact form;
- * views escape with escape() or Html::escape(). Asserts O'Reilly,
- * unicode, and HTML payload handling plus the narrow Sanitize cases.
  */
 class OutputEscapingTest extends TestCase
 {

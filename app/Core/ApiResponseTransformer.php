@@ -4,11 +4,6 @@ namespace App\Core;
 
 /**
  * JSON envelope builder for API responses.
- *
- * Builds the standard {status, payload, message} envelope as arrays for BC
- * (success()/error()) or as immutable Response values with application/json
- * headers plus HTTP status for pipeline emission (json()/successResponse()/
- * errorResponse()).
  */
 class ApiResponseTransformer
 {
@@ -70,11 +65,6 @@ class ApiResponseTransformer
 
     /**
      * Build a JSON envelope response with correct headers and status.
-     *
-     * Wraps the {status, payload, message} envelope in an immutable
-     * Response with Content-Type application/json and the given HTTP code
-     * so controllers can `return ApiResponseTransformer::json(...)` and
-     * have RouterResponse emit it with the right status plus headers.
      *
      * @param mixed $payload Envelope payload data.
      * @param string $status Envelope status (success or error).

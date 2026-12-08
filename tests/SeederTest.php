@@ -14,12 +14,6 @@ use Tests\Support\InMemorySeederDatabase;
 
 /**
  * Covers the package-backed seeder and migration runners.
- *
- * The framework no longer ships its own runner: creation, run, and
- * status delegate to `roolith/migration` through
- * `App\Database\MigrationFactory`. These tests pin the integration
- * (shared status table, separate folders, seeder file suffix, BC
- * interfaces) with an in-memory double plus temp dirs.
  */
 class SeederTest extends TestCase
 {
@@ -292,8 +286,6 @@ class SeederTest extends TestCase
     /**
      * Rollback must flip one completed migration back to pending.
      *
-     * Rollback without a name must fail closed with exit 1.
-     *
      * @return void
      */
     public function testRollbackFlipsCompletedToPending(): void
@@ -349,9 +341,6 @@ class SeederTest extends TestCase
 
     /**
      * migrate:run must route to the migrate path, not unknown-command.
-     *
-     * With no database configured the migrate path echoes its boot
-     * failure; the unknown path stays silent, so output pins routing.
      *
      * @return void
      */

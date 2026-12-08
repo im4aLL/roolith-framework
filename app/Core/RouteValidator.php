@@ -5,19 +5,11 @@ use Throwable;
 
 /**
  * Route handler safety validator.
- *
- * Validates string-based Controller@method dispatch before runtime so
- * misconfigured routes fail fast with context instead of a vendor 404
- * or 500 at request time. Also documents the preferred callable
- * syntax [$class, $method] for docs and generators.
  */
 final class RouteValidator
 {
     /**
      * Validate a Controller@method string reference.
-     *
-     * Checks the Class@method shape, class_exists, and method_exists.
-     * Returns null when valid, otherwise a human-readable error.
      *
      * @param string $reference Handler string like App\Controllers\WelcomeController@index.
      * @return string|null Null when valid, error message otherwise.
@@ -47,10 +39,6 @@ final class RouteValidator
 
     /**
      * Validate a route handler of any supported shape.
-     *
-     * Strings go through validateStringHandler(). Closures, callables,
-     * and [$class, $method] arrays pass when callable or when the
-     * class plus method exist. Anything else is invalid.
      *
      * @param mixed $handler Route handler value.
      * @return string|null Null when valid, error message otherwise.
@@ -101,13 +89,6 @@ final class RouteValidator
 
     /**
      * Validate all handlers in a route list.
-     *
-     * Iterates the vendor getRouteList() shape and collects errors for
-     * every execute handler via validateHandler(). Every handler shape
-     * (string, array, closure, callable) is routed through
-     * validateHandler() so array handlers are linted the same as
-     * strings. Used by the route:list lint command and bootstrap
-     * assertions.
      *
      * @param array<int, array<string, mixed>> $routes Route list from Router::getRouteList().
      * @return array<int, string> Error messages, empty when all valid.

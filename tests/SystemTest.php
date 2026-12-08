@@ -10,12 +10,7 @@ use ReflectionClass;
 use Roolith\Configuration\Config;
 
 /**
- * Covers System routes re-entry (016) and bootstrap chain (017).
- *
- * Re-entry: processRequest() must reset the shared RouterFactory singleton
- * before loading routes.php so two calls in one process register the same
- * count instead of doubling. Chain: bootstrap() must preserve the cause
- * via Exception(message, 0, previous) on every failure path.
+ * Covers System routes re-entry and bootstrap exception chaining.
  */
 class SystemTest extends TestCase
 {
@@ -190,11 +185,7 @@ class SystemTest extends TestCase
     }
 
     /**
-     * Double processRequest() must not duplicate route registrations (016).
-     *
-     * Calls processRequest() twice in one process (output buffered because
-     * router run echoes) and asserts the route count is stable instead of
-     * doubling on the shared RouterFactory singleton.
+     * Double processRequest() must not duplicate route registrations.
      *
      * @return void
      */
@@ -232,10 +223,7 @@ class SystemTest extends TestCase
     }
 
     /**
-     * Bootstrap config failure must preserve the exception chain (017).
-     *
-     * Seeds an invalid baseUrl so ConfigValidator fails, then asserts the
-     * thrown Exception carries a non-null previous cause.
+     * Bootstrap config failure must preserve the exception chain.
      *
      * @return void
      */

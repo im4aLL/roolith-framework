@@ -134,7 +134,6 @@ class CsrfTest extends TestCase
         $_POST = [];
         unset($_SERVER['HTTP_X_CSRF_TOKEN'], $_SERVER['HTTP_X_XSRF_TOKEN']);
 
-        // RouterRequest reads the method at construction, so mirror it.
         $request = new RouterRequest();
 
         $called = false;
@@ -256,9 +255,6 @@ class CsrfTest extends TestCase
 
     /**
      * Route-level: POST /form without a token is blocked with 403.
-     *
-     * The route carries the native CsrfMiddleware; without a token it
-     * returns a vendor 403 Response and the controller never runs.
      *
      * @return void
      */

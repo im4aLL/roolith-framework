@@ -84,7 +84,6 @@ class AuthMiddlewareTest extends TestCase
 
         unset($_SESSION['user_id']);
 
-        // Native vendor flow needs no adapter: guest denies with a redirect.
         $native = new AuthMiddleware('/login', 'user_id');
 
         $denied = $native->process($request, static fn (RouterRequest $req): string => 'blocked');

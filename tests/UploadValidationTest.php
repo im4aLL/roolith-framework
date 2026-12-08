@@ -70,7 +70,6 @@ class UploadValidationTest extends TestCase
 
             $this->assertTrue($valid->isValid());
 
-            // Fresh tmp for the move because validation does not move files.
             $moveTmp = tempnam(sys_get_temp_dir(), 'movejpg');
             $this->assertIsString($moveTmp);
             file_put_contents((string) $moveTmp, $jpegBytes);

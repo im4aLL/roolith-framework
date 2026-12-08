@@ -6,11 +6,6 @@ use Throwable;
 
 /**
  * Shared PSR-3 log holder for static call sites.
- *
- * System owns the per-request logger instance; this static holder
- * mirrors it so helpers without DI (Url, Request, Controller, route
- * validation) can log on the same correlated stream. All methods
- * never throw so logging can never break the request.
  */
 final class Log
 {
@@ -23,10 +18,6 @@ final class Log
 
     /**
      * Set the shared logger for the current request.
-     *
-     * Called by System::__construct so every later static log() call
-     * correlates with the request trace ID. Overwrites any previous
-     * logger; the latest System instance wins.
      *
      * @param LoggerInterface $logger Active PSR-3 logger.
      * @return void
@@ -49,9 +40,6 @@ final class Log
     /**
      * Clear the shared logger (test seam).
      *
-     * Drops the static reference so tests start without a logger and
-     * cannot leak log state across tests.
-     *
      * @return void
      */
     public static function resetForTests(): void
@@ -73,9 +61,6 @@ final class Log
 
     /**
      * Log at info level without ever throwing.
-     *
-     * Falls back to error_log when no logger is set so early-boot
-     * messages still leave a trail.
      *
      * @param string $message Log message.
      * @param array<string, mixed> $context Extra data appended as JSON by the file logger.
@@ -174,9 +159,6 @@ final class Log
     /**
      * Write a log line via the shared logger or error_log fallback.
      *
-     * Never throws: logger failures fall back to error_log, and even
-     * the fallback is guarded so logging stays side-effect free.
-     *
      * @param string $level PSR-3 level name.
      * @param string $message Log message.
      * @param array<string, mixed> $context Extra data.
@@ -192,7 +174,6 @@ final class Log
 
                 return;
             } catch (Throwable) {
-                // Fall through to error_log below.
             }
         }
 
@@ -200,7 +181,6 @@ final class Log
             $suffix = $context === [] ? '' : ' ' . substr(str_replace(["\r", "\n"], ' ', (string) json_encode($context)), 0, 500);
             error_log('[Roolith ' . $level . '] ' . str_replace(["\r", "\n"], ' ', $message) . $suffix);
         } catch (Throwable) {
-            // Logging must never throw.
         }
     }
 }

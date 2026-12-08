@@ -3,18 +3,6 @@ namespace App\Core;
 
 /**
  * Single source for runtime environment.
- *
- * Single key `APP_ENV` with a fail-closed `production` default. Any APP_ENV
- * value is allowed (for example development, staging, uat, production);
- * Config::setEnv() already validates the charset. Only exactly `development`
- * boots with Whoops/verbose behavior, everything else boots
- * production-safe (no Whoops, no display_errors).
- *
- * `.env` loading is intentionally dependency-free: the supported syntax is
- * `KEY=VALUE` lines with `#` comments and optional single/double quotes. Env
- * vars already present in the process take precedence over the `.env` file.
- * If richer parsing (expansion, multiline) is ever needed, replace this with
- * vlucas/phpdotenv instead of growing a custom parser.
  */
 class Env
 {
@@ -107,9 +95,6 @@ class Env
     /**
      * Read any env key with a default.
      *
-     * Empty or whitespace-only string counts as unset (after trim);
-     * "0" is preserved.
-     *
      * @param string $key Env key to read.
      * @param string|null $default Value returned when the key is unset or blank.
      * @return string|null Trimmed env value or the default.
@@ -139,9 +124,6 @@ class Env
     /**
      * Get the active app environment.
      *
-     * Fail-closed: unset means production. Any non-empty APP_ENV value is
-     * returned as-is (staging, uat, and other names are allowed).
-     *
      * @return string Active environment name.
      */
     public static function appEnv(): string
@@ -151,9 +133,6 @@ class Env
 
     /**
      * Check whether the active environment is exactly `development`.
-     *
-     * Only this value enables verbose error output; all other values
-     * (including staging, uat, production) boot production-safe.
      *
      * @return bool True when APP_ENV is exactly `development`.
      */
@@ -165,9 +144,6 @@ class Env
     /**
      * Check whether the active environment boots production-safe.
      *
-     * This is the inverse of isDevelopment(): any environment that is not
-     * exactly `development` counts as production-safe.
-     *
      * @return bool True for every environment except `development`.
      */
     public static function isProduction(): bool
@@ -177,9 +153,6 @@ class Env
 
     /**
      * Check whether the active environment matches any of the given names.
-     *
-     * Generic helper for arbitrary environments (for example
-     * `Env::is('staging', 'uat')`) without adding a named helper per env.
      *
      * @param string ...$envs Environment names to match against.
      * @return bool True when the active env equals one of the given names.
@@ -191,9 +164,6 @@ class Env
 
     /**
      * Parse a raw `.env` value.
-     *
-     * Strips matching single/double quotes, otherwise trims an inline
-     * ` #` comment. A value starting with `#` yields an empty string.
      *
      * @param string $raw Raw value text after the `=` sign.
      * @return string Parsed value.

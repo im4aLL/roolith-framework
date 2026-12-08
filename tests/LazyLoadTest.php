@@ -34,8 +34,6 @@ class LazyLoadTest extends TestCase
         $guarded = new LazyLoad($missingKey);
         $guarded->with('App\\Models\\User', 'user_id', 'id');
 
-        // Missing foreign keys collect no ids and return early without warnings.
-        // The attach path needs a DB, so assert the guard helper directly.
         $ref = new ReflectionClass(LazyLoad::class);
         $method = $ref->getMethod('indexByStringKey');
         $method->setAccessible(true);

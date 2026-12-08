@@ -262,10 +262,6 @@ class ErrorPagesTest extends TestCase
     /**
      * Redirect helpers must default to deliberate temporary codes.
      *
-     * 303 implements Post/Redirect/Get (always follows with GET); the
-     * Request helper keeps the legacy 302. Both are explicit choices,
-     * not accidents.
-     *
      * @return void
      */
     public function testRedirectDefaultsAreDeliberate(): void

@@ -11,11 +11,6 @@ use Roolith\Configuration\Config;
 
 /**
  * Pins the minimal 5-key config shape and Env-only advanced defaults.
- *
- * The minimal config.php holds only baseUrl, viteDevServer, database,
- * forceNonWww, and version. Cookie and security-header keys are omitted
- * and must fall back in code directly from Env, so setting .env alone
- * takes effect without re-adding a config key.
  */
 class MinimalConfigTest extends TestCase
 {

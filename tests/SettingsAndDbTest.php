@@ -234,10 +234,6 @@ class SettingsAndDbTest extends TestCase
     /**
      * DB factory must not reapply the env default over a per-request override.
      *
-     * Uses a DatabaseInterface spy so no real connection is needed: after
-     * the singleton is armed, later getInstance() calls must return the
-     * same instance without calling debugMode() again.
-     *
      * @return void
      */
     public function testDbFactoryPreservesPerRequestOverride(): void

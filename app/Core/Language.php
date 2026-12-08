@@ -1,7 +1,6 @@
 <?php
 namespace App\Core;
 
-
 use App\Utils\FS;
 
 class Language
@@ -45,10 +44,6 @@ class Language
     /**
      * Sanitize a locale against the allowlist and shape, falling back to en.
      *
-     * Fail-closed: non-strings, bad shapes, and names without a matching
-     * lang/ directory all resolve to the fallback so no path traversal
-     * payload can reach the include below.
-     *
      * @param mixed $lang Raw locale value (for example the lang cookie).
      * @return string Sanitized locale name or the en fallback.
      */
@@ -73,9 +68,6 @@ class Language
 
     /**
      * List locale names that have a directory under lang/.
-     *
-     * Scanned once per process and cached; unreadable or missing lang/
-     * falls back to the en default so validation stays fail-closed.
      *
      * @return array<int, string> Allowed locale directory names.
      */
@@ -143,9 +135,6 @@ class Language
     /**
      * Load message by lang
      *
-     * The locale is sanitized first so cookie input can never escape
-     * lang/ via ../ sequences; unknown locales fall back to en.
-     *
      * @param string $lang Requested locale name.
      * @return $this
      */
@@ -168,10 +157,6 @@ class Language
 
     /**
      * Get a message array
-     *
-     * Always returns an array: missing catalogs resolve to the en
-     * fallback, and a missing fallback yields an empty array instead of
-     * an undefined-index warning.
      *
      * @param string|null $lang Requested locale or null for the default.
      * @return array<string, mixed>

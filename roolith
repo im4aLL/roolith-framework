@@ -5,13 +5,6 @@ use Roolith\Generator\GeneratorFactory;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-/**
- * Roolith CLI entrypoint.
- *
- * Framework commands (route:list, migrate/migration commands, seed/seeder
- * commands) are handled by App\Console\Cli. Unknown commands fall
- * through to the generator so `generate` keeps working.
- */
 $cliArgs = $argv ?? [];
 $first = (string) ($cliArgs[1] ?? '');
 

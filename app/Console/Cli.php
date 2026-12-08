@@ -3,23 +3,11 @@ namespace App\Console;
 
 /**
  * CLI entry for framework maintenance commands.
- *
- * Handles `php roolith route:list` (lint plus display),
- * migration commands (`migrate` family as BC aliases of
- * `migration:*` from `roolith/migration`), and seeder commands
- * (`seed` family plus `seeder:*`). Help output covers `help`,
- * `--help`, and `-h`. Unknown commands return 1 without side
- * effects; generator delegation lives in the `roolith` entrypoint,
- * not here. All methods never echo secrets and return integer exit codes.
  */
 final class Cli
 {
     /**
      * Migrate family (BC aliases) to native migration:* commands.
-     *
-     * Single source of truth for every migrate/migration command the
-     * CLI handles; Cli::run(), isFrameworkCommand(), and migrate()
-     * all read this map.
      *
      * @var array<string, string>
      */
@@ -37,10 +25,6 @@ final class Cli
 
     /**
      * Seed family (plus seeder:* natives) to native seeder:* commands.
-     *
-     * Single source of truth for every seed/seeder command the CLI
-     * handles; Cli::run(), isFrameworkCommand(), and seed() all read
-     * this map.
      *
      * @var array<string, string>
      */
@@ -64,9 +48,6 @@ final class Cli
     /**
      * Check whether a command is handled by the framework CLI.
      *
-     * Used by the `roolith` entrypoint so the framework command list
-     * lives in exactly one place; generator fallback handles the rest.
-     *
      * @param string $command CLI command without script name.
      * @return bool True for route:list, help, and every migrate/seed key.
      */
@@ -80,14 +61,6 @@ final class Cli
 
     /**
      * Run the CLI with raw argv including the script name.
-     *
-     * Dispatches route:list, migration commands (`migrate` family plus
-     * native `migration:*`), and seeder commands (`seed` family plus
-     * native `seeder:*`) locally plus help output; unknown commands
-     * return 1. Generator fallback is handled by the `roolith`
-     * entrypoint which routes non-framework commands to
-     * GeneratorFactory, so this class never shells out.
-     * Returns 0 on success, 1 on failure.
      *
      * @param array<int, string> $argv Raw CLI arguments including script name.
      * @return int Exit code.
@@ -143,13 +116,6 @@ final class Cli
     /**
      * List routes and lint string handlers.
      *
-     * Boots the framework environment and constants, resets the router,
-     * loads app/Http/routes.php (including CMS routes when enabled),
-     * prints the vendor ASCII table via formattedRouteList(), then
-     * validates Controller@method strings with class_exists plus
-     * method_exists.
-     * Exits 1 when any handler is invalid so CI can gate on it.
-     *
      * @return int Exit code (0 valid, 1 invalid).
      */
     public static function routeList(): int
@@ -188,10 +154,6 @@ final class Cli
     /**
      * Boot framework paths, environment variables, constants, and helpers.
      *
-     * Shared by routeList() and bootDatabaseConfig() so CLI commands
-     * follow the same Env -> constant.php -> cms-constant.php ->
-     * functions.php boot order as System::__construct().
-     *
      * @return string Resolved application root path.
      */
     private static function bootFramework(): string
@@ -220,12 +182,6 @@ final class Cli
     /**
      * Boot framework paths plus config and return the database section.
      *
-     * Shared by migrate() and seed() so Env loading, path defines, and
-     * the database-null check live in one place. Echoes the reason and
-     * returns null when config.php is invalid or has no database
-     * section; throws when Env or bootstrap itself fails so callers
-     * keep their own failure prefix. Never prints credentials.
-     *
      * @return array<string, mixed>|null Database config, or null when invalid.
      */
     private static function bootDatabaseConfig(): array|null
@@ -252,16 +208,6 @@ final class Cli
 
     /**
      * Run migration subcommands via roolith/migration.
-     *
-     * Accepts the `migrate` family (`migrate`, `migrate:run`,
-     * `migrate:status`, `migrate:create`, `migrate:rollback`) as BC
-     * aliases of the native `migration:*` commands. Boots Env plus
-     * Config so database config resolves, then delegates to
-     * `App\Database\MigrationFactory` plus the package `run()` (which
-     * echoes progress and returns the exit code). Bare `migrate`
-     * runs all pending; `migrate [Name]` runs one named migration.
-     * Rollback requires a name; batch rollback from the old internal
-     * runner no longer exists. Never prints credentials.
      *
      * @param array<int, string> $args CLI arguments without script name.
      * @return int Exit code (0 success, 1 failure).
@@ -303,14 +249,6 @@ final class Cli
 
     /**
      * Run seeder subcommands via roolith/migration.
-     *
-     * Accepts `seed` (run pending), `seed:status` / `seeder:status`,
-     * `seed:create` / `seeder:create`, and `seed:run` / `seeder:run`
-     * with an optional name. Boots Env plus Config so database config
-     * resolves, then delegates to `App\Database\MigrationFactory`
-     * (seeders folder, shared status table) plus the package `run()`.
-     * Bare `seed` runs all pending; `seed [Name]` runs one named
-     * seeder. Never prints credentials.
      *
      * @param array<int, string> $args CLI arguments without script name.
      * @return int Exit code (0 success, 1 failure).

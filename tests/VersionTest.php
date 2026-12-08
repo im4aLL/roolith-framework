@@ -268,12 +268,6 @@ class VersionTest extends TestCase
     /**
      * setViteManifestForTests(null) must clear both override and file cache.
      *
-     * Writes a real manifest under APP_ROOT/assets/.vite, reads it (warming
-     * the $GLOBALS file cache), rewrites it, then proves the stale cache
-     * is returned until cleared and the fresh file is returned after
-     * clearing. Fails on the old static-$cache implementation where null
-     * only cleared the override.
-     *
      * @return void
      */
     public function testViteManifestCacheClearedByNull(): void

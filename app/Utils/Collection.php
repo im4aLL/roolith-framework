@@ -7,22 +7,8 @@ use Countable;
 use IteratorAggregate;
 
 /**
- * Usage example
- * $collection = Collection::make([1, 2, 3, 4, 5]);
- * $users = Collection::make([
- * ['name' => 'Alice', 'age' => 30],
- * ['name' => 'Bob', 'age' => 25],
- * ['name' => 'Charlie', 'age' => 35]
- * ]);
+ * Fluent collection wrapper for arrays.
  *
- * Chain operations
- * $result = $collection
- * ->filter(fn($x) => $x > 2)
- * ->map(fn($x) => $x * 2)
- * ->sum(); // 24
- *
- * $adults = $users->where('age', '>=', 30);
- * $names = $users->pluck('name');
  * @implements IteratorAggregate<mixed,mixed>
  * @implements ArrayAccess<mixed,mixed>
  */
@@ -227,10 +213,6 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
     /**
      * Get the last item from the collection.
      *
-     * Uses an explicit empty-array check instead of `?:` so falsy values
-     * (0, "0", "", false, []) are returned as-is. end() returns false only
-     * for an empty array, which is already handled above.
-     *
      * @param callable|null $callback Optional predicate; when given, the last matching item is returned.
      * @return mixed Last item, last match, or null when empty or nothing matches.
      */
@@ -257,12 +239,6 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
     /**
      * Calculate the sum of the collection.
      *
-     * String keys are resolved via pluck(); any other callable (Closure,
-     * first-class callable, or [object, method] pair) is applied with
-     * array_map before summing so a callable is never forwarded to
-     * pluck(string). Strings are checked first so a column named like a
-     * function (for example "count") still resolves as a column key.
-     *
      * @param string|callable|null $key Column key, value callback, or null for raw values.
      * @return int|float Summed value.
      */
@@ -281,9 +257,6 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
 
     /**
      * Calculate the average of the collection.
-     *
-     * Forwards to sum(), so callable support lives there; this method only
-     * handles the empty-collection guard.
      *
      * @param string|callable|null $key Column key, value callback, or null for raw values.
      * @return int|float|null Average value, or null when the collection is empty.
@@ -344,19 +317,16 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
         return json_encode($this->items);
     }
 
-    // IteratorAggregate
     public function getIterator(): ArrayIterator
     {
         return new ArrayIterator($this->items);
     }
 
-    // Countable
     public function count(): int
     {
         return count($this->items);
     }
 
-    // ArrayAccess
     public function offsetExists(mixed $offset): bool
     {
         return isset($this->items[$offset]);

@@ -3,10 +3,6 @@ namespace App\Core;
 
 /**
  * Rate limiter driver contract for future backends.
- *
- * SessionRateLimiter is the current session-backed implementation. The
- * 013b plan migrates to a roolith/cache (file/cache/DB) driver implementing
- * this same interface so call sites swap backends without logic changes.
  */
 interface RateLimiterInterface
 {

@@ -6,10 +6,6 @@ use RecursiveIteratorIterator;
 
 /**
  * Array utility helpers (canonical replacement for App\Utils\_).
- *
- * The "_" class name is deprecated since PHP 8.4 (using "_" as a class name).
- * Use App\Utils\Util instead. App\Utils\_ remains as a BC alias via class_alias
- * in app/Utils/_.php so existing call sites keep working without a deprecation.
  */
 class Util
 {
@@ -860,7 +856,6 @@ class Util
             return false;
         }
 
-        // Available from php 8.3
         if (function_exists("json_validate")) {
             return json_validate($string);
         }

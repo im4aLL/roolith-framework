@@ -6,19 +6,11 @@ use Throwable;
 
 /**
  * Single helper owning session startup and cookie params.
- *
- * All session users (front controller, Storage, rate limiter) go through
- * Session::start() so cookie flags stay consistent and session_start()
- * is never called twice. Params come from config with fail-closed
- * defaults: httponly true, SameSite Lax, path /, Secure on https.
  */
 final class Session
 {
     /**
      * Start the session once with hardened cookie params.
-     *
-     * Idempotent: returns true immediately when a session is already
-     * active. Never throws; returns false when startup fails.
      *
      * @param array<string, mixed> $overrides Per-call param overrides (tests, edge cases).
      * @return bool True when a session is active after the call.
@@ -47,8 +39,6 @@ final class Session
     /**
      * Regenerate the session ID, for use on privilege change (login).
      *
-     * Wraps session_regenerate_id(true) and never throws.
-     *
      * @param bool $deleteOldSession True to delete the old session data.
      * @return bool True on success, false when no active session or on failure.
      */
@@ -67,14 +57,6 @@ final class Session
 
     /**
      * Build session cookie params from config with safe defaults.
-     *
-     * Pure and testable: no session state is touched. Each key reads
-     * Config first, then Env (COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE,
-     * COOKIE_SAMESITE, SESSION_LIFETIME), then a fail-closed default,
-     * so `.env` alone takes effect without a config key. Overrides are
-     * validated (lifetime int >= 0, non-empty path, string domain, bool
-     * secure, allowlisted samesite) and httponly is always forced to true
-     * so callers can never weaken it.
      *
      * @param array<string, mixed> $overrides Values winning over config.
      * @return array{lifetime: int, path: string, domain: string, secure: bool, httponly: bool, samesite: string} Cookie params for session_set_cookie_params().
@@ -148,11 +130,6 @@ final class Session
     /**
      * Derive the default Secure flag from the base URL scheme.
      *
-     * True on https base URLs (fail-closed prod), false on plain http so
-     * local dev sessions still work. Unknown base URLs default to true.
-     * Reads Config `baseUrl` first, then Env `APP_URL`, so `.env` alone
-     * takes effect without re-adding a config key. Never throws.
-     *
      * @return bool True when cookies should default to Secure.
      */
     public static function defaultSecure(): bool
@@ -168,9 +145,6 @@ final class Session
 
     /**
      * Read an Env var without ever throwing.
-     *
-     * Empty or whitespace-only values count as unset via Env::get and
-     * return null so hardcoded defaults apply.
      *
      * @param string|null $envKey Env var name or null when no fallback exists.
      * @return string|null Trimmed Env value or null when unset.
@@ -206,10 +180,6 @@ final class Session
     /**
      * Read a string config key with a default, never throwing.
      *
-     * Config wins when present; otherwise falls back to Env
-     * (COOKIE_PATH, COOKIE_DOMAIN), then the hardcoded default, so
-     * setting `.env` alone takes effect without a config key.
-     *
      * @param string $key Config key to read.
      * @param string $default Fallback when missing or not a string.
      * @return string Configured string or the default.
@@ -234,9 +204,6 @@ final class Session
     /**
      * Read a string config key or null, never throwing.
      *
-     * Config wins when present; `baseUrl` falls back to Env `APP_URL`
-     * so defaultSecure() stays Env-aware without a config key.
-     *
      * @param string $key Config key to read.
      * @return string|null Configured string or null when missing.
      */
@@ -257,9 +224,6 @@ final class Session
 
     /**
      * Read an int config key with a default, never throwing.
-     *
-     * Config wins when a valid int >= 0; otherwise falls back to Env
-     * `SESSION_LIFETIME` cast with (int), then the hardcoded default.
      *
      * @param string $key Config key to read.
      * @param int $default Fallback when missing or invalid.
@@ -291,9 +255,6 @@ final class Session
     /**
      * Read a bool config key with a default, never throwing.
      *
-     * Config wins when a bool; otherwise falls back to Env
-     * `COOKIE_SECURE` parsed with filter_var, then the default.
-     *
      * @param string $key Config key to read.
      * @param bool $default Fallback when missing or not a bool.
      * @return bool Configured bool or the default.
@@ -319,9 +280,6 @@ final class Session
 
     /**
      * Read the SameSite config with a Lax default.
-     *
-     * Config wins when allowlisted; otherwise falls back to Env
-     * `COOKIE_SAMESITE` allowlisted, then Lax. Never throws.
      *
      * @return string One of Lax, Strict, None.
      */

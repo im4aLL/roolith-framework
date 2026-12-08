@@ -17,9 +17,6 @@ use Tests\Support\InMemorySeederDatabase;
 
 /**
  * Covers hardening helpers.
- *
- * Asserts crypto IDs, support aliases, route validation, model
- * fillable plus casts plus validation, and cache plus event packages.
  */
 class HardeningTest extends TestCase
 {
@@ -187,9 +184,6 @@ class HardeningTest extends TestCase
     /**
      * Cache and event packages must run without a database.
      *
-     * Mirrors the read-through and register-once-at-boot shapes in
-     * documentation/docs/cache.md and documentation/docs/events.md.
-     *
      * @return void
      */
     public function testCacheAndEvents(): void
@@ -229,8 +223,6 @@ class HardeningTest extends TestCase
 
     /**
      * Package migration create must write a timestamped file plus row.
-     *
-     * Uses an in-memory Database double so no MySQL is needed.
      *
      * @return void
      */

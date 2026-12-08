@@ -7,9 +7,6 @@ use Roolith\Configuration\Config;
 
 /**
  * Covers the Vite HMR edge case.
- *
- * Proves the dev HMR client is emitted once whether viteJs or viteCss runs
- * first, and that dev plus prod URLs are escaped.
  */
 class ViteHmrTest extends TestCase
 {

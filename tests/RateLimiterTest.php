@@ -63,16 +63,13 @@ class RateLimiterTest extends TestCase
         $this->assertTrue($limiter->hit());
         $this->assertTrue($limiter->tooManyAttempts());
 
-        // Pure check must not increment: still two stored attempts.
         $this->assertSame(2, $limiter->count());
 
-        // Blocked path persists the pruned list.
         $stored = $_SESSION['_roolith_rate_limit']['test-login'] ?? null;
 
         $this->assertIsArray($stored);
         $this->assertCount(2, $stored);
 
-        // After the window the bucket prunes and persists the shrink.
         SessionRateLimiter::setNowForTests(1012);
 
         $this->assertFalse($limiter->tooManyAttempts());
@@ -83,7 +80,6 @@ class RateLimiterTest extends TestCase
         $this->assertIsArray($pruned);
         $this->assertCount(0, $pruned);
 
-        // Namespaced key must not collide with app session data.
         $_SESSION['rate_limit'] = 'app-value';
 
         $other = new SessionRateLimiter('test-other', 1, 10);

@@ -11,13 +11,6 @@ use Roolith\Store\Responses\UpdateResponse;
 
 /**
  * In-memory Database double for package-backed migration tests.
- *
- * Stores status-table rows (id, name, file_type, status) and honors
- * where() filtering plus id ordering so the package run/status commands
- * behave like they do against MySQL. Raw query() calls (SHOW COLUMNS,
- * SHOW INDEX during package bootstrap) explicitly return no rows.
- * Query-builder methods the package never calls (orWhere, delete) fail
- * loudly instead of returning false-green values.
  */
 class InMemorySeederDatabase implements DatabaseInterface
 {
@@ -96,10 +89,6 @@ class InMemorySeederDatabase implements DatabaseInterface
 
     /**
      * Return filtered records for the current table.
-     *
-     * Raw SHOW queries (package bootstrap checks) always yield no rows.
-     * Builder rows sort by numeric id ascending, matching the package
-     * orderBy id ASC expectation.
      *
      * @return array<int, object> Matching rows.
      */
@@ -183,8 +172,6 @@ class InMemorySeederDatabase implements DatabaseInterface
     /**
      * Unsupported OR condition.
      *
-     * Fails loudly so tests never get false-green AND behavior.
-     *
      * @param mixed $name Column name.
      * @param mixed $value Bound value or operator.
      * @param mixed $expression Operator or bound value.
@@ -220,8 +207,6 @@ class InMemorySeederDatabase implements DatabaseInterface
 
     /**
      * Set ORDER BY for the next select/get.
-     *
-     * Ordering is fixed to id ascending in get(), matching package use.
      *
      * @param string $column Column name.
      * @param string $direction ASC or DESC.
@@ -268,9 +253,6 @@ class InMemorySeederDatabase implements DatabaseInterface
 
     /**
      * Record a raw query.
-     *
-     * The following get(), first(), or count() answers it explicitly
-     * (SHOW introspection yields no rows) without touching table state.
      *
      * @param mixed $string Query string.
      * @param mixed $method Query method.
@@ -393,8 +375,6 @@ class InMemorySeederDatabase implements DatabaseInterface
 
     /**
      * Unsupported delete.
-     *
-     * Fails loudly so tests never get false-green behavior.
      *
      * @param mixed $whereArray Where clause.
      * @return DeleteResponse Never returns.

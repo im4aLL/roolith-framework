@@ -11,9 +11,6 @@ use Throwable;
 
 /**
  * Application lifecycle: bootstrap, request handling, and teardown.
- *
- * Owns the per-request trace ID and logger, syncs the Env singleton into
- * Roolith Config, validates config shape, and connects the database.
  */
 class System
 {
@@ -69,19 +66,6 @@ class System
     /**
      * Build the app shell with an optional injected logger.
      *
-     * Loads `.env`, legacy constants, and helpers, then creates a
-     * trace ID and a file logger defaulting to LOG_PATH.
-     *
-     * Two-layer log wiring: Env is read directly via
-     * Logger::defaultLogPath() and Logger::defaultLogEnabled() because
-     * config validation has not run yet; config/config.php exposes the
-     * same values as `logPath` and `logEnabled` for post-validation
-     * consumers. Routine logs default to off (LOG_ENABLED unset or '0').
-     *
-     * Registers a shutdown fallback so complete() (disconnect plus temp
-     * cleanup) still runs even when code calls exit/die outside the
-     * Response flow.
-     *
      * @param LoggerInterface|null $logger Injected logger (tests) or null for the default file logger.
      */
     public function __construct(?LoggerInterface $logger = null)
@@ -92,14 +76,6 @@ class System
 
         require_once $basePath . "/constant.php";
 
-        // Legacy seam: optional cms-constant.php from the CMS release
-        // asset (see docs/cms-installer.md). Gated on the APP_ENABLE_CMS
-        // opt-in flag like routes.php and functions.php so CMS constants
-        // never load when core-only mode is on (APP_ENABLE_CMS=0).
-        // installer.zip stays tracked locally for reference and local
-        // install but is omitted from dist via archive.exclude plus
-        // export-ignore plus dockerignore and hidden over HTTP via
-        // .htaccess 404.
         $cmsConstantPath = $basePath . "/cms-constant.php";
         if (defined('APP_ENABLE_CMS') && APP_ENABLE_CMS && is_file($cmsConstantPath) && is_readable($cmsConstantPath)) {
             require_once $cmsConstantPath;
@@ -107,14 +83,9 @@ class System
 
         require_once $basePath . "/app/Utils/functions.php";
 
-        // Re-apply timezone after Env::load() so a .env-only APP_TIMEZONE
-        // (invisible to index.php before Env loads) still takes effect.
-        // index.php also loads Env before its early read; this second call
-        // covers workers/tests that construct System directly.
         try {
             Settings::applyDefaultTimezone();
         } catch (Throwable) {
-            // Timezone must never break construction.
         }
 
         $this->db = null;
@@ -152,12 +123,6 @@ class System
     /**
      * Bootstrap application.
      *
-     * Preserves the exception chain on every failure via
-     * new Exception(message, 0, previous) so file, line, and trace survive.
-     * Config-missing (InvalidArgumentException from Config::get/validate)
-     * and connect-failed (failure inside connectToDatabase) are kept
-     * distinct with distinct messages and each logs exactly once.
-     *
      * @return static Self for chaining.
      * @throws Exception When bootstrap fails, chained to the cause.
      */
@@ -166,11 +131,6 @@ class System
         $this->logger->info('bootstrap started', ['env' => Env::appEnv()]);
 
         try {
-            // Bridge App Env (single source) into Roolith Config env.
-            // ROOLITH_ENV already mirrors APP_ENV via constant.php, but an
-            // explicit setEnv wins over any pre-existing ROOLITH_ENVIRONMENT
-            // process env and makes the sync intentional. Verified against
-            // vendor/roolith/config API: Config::setEnv(string):void exists.
             Config::setEnv(Env::appEnv());
         } catch (InvalidArgumentException $e) {
             $this->logger->error('bootstrap failed', ['error' => $e->getMessage()]);
@@ -188,12 +148,9 @@ class System
             ConfigValidator::validate();
             $this->logger->info('config validated');
 
-            // Re-apply timezone after config boots so Config `timezone`
-            // wins over the early index.php default when set.
             try {
                 Settings::applyDefaultTimezone();
             } catch (Throwable) {
-                // Timezone must never break bootstrap.
             }
 
             Session::start();
@@ -233,9 +190,6 @@ class System
     /**
      * Close application.
      *
-     * Idempotent: safe to call twice (explicit complete() plus the shutdown
-     * fallback). Never throws so shutdown and error paths stay safe.
-     *
      * @return static Self for chaining.
      */
     public function complete(): static
@@ -249,13 +203,11 @@ class System
         try {
             $this->disconnectFromDatabase();
         } catch (Throwable) {
-            // Cleanup must never throw.
         }
 
         try {
             Storage::removeTemp();
         } catch (Throwable) {
-            // Cleanup must never throw.
         }
 
         return $this;
@@ -263,10 +215,6 @@ class System
 
     /**
      * Boot and serve the current HTTP request (front-controller entry).
-     *
-     * Runs bootstrap, request processing, and teardown; redirects are
-     * emitted then completed, and any other failure goes to ErrorHandler.
-     * Nothing here throws, so index.php stays a thin bootstrap.
      *
      * @return void
      */
@@ -281,12 +229,10 @@ class System
             try {
                 ($app ?? null)?->emit($e->getResponse());
             } catch (Throwable) {
-                // Emission must never mask the redirect.
             } finally {
                 try {
                     ($app ?? null)?->complete();
                 } catch (Throwable) {
-                    // Cleanup must never throw.
                 }
             }
         } catch (Throwable $e) {
@@ -297,9 +243,6 @@ class System
     /**
      * Reset completion state for tests.
      *
-     * Lets a reused System instance complete again after an explicit
-     * complete() call within the same test process.
-     *
      * @return void
      */
     public function resetCompletionForTests(): void
@@ -309,12 +252,6 @@ class System
 
     /**
      * Reset static shutdown state for tests.
-     *
-     * Clears the registered flag and instance so each test can assert
-     * fresh registration without order dependence. L8 accepted: the real
-     * PHP shutdown handler cannot be unregistered, so reset only affects
-     * the test-visible flag plus instance; at most one real handler ever
-     * exists per process and it is benign.
      *
      * @return void
      */
@@ -327,9 +264,6 @@ class System
     /**
      * Emit an immutable response (status, headers, body).
      *
-     * Thin proxy over Response::send() so controllers and the front
-     * controller share one emission path.
-     *
      * @param Response $response Response to emit.
      * @return void
      */
@@ -340,20 +274,6 @@ class System
 
     /**
      * Process route
-     *
-     * Loads routes.php with require (not require_once, which returns 1 on
-     * repeat calls) and verifies the RouterInterface contract so a bad
-     * return fails fast with context instead of a TypeError.
-     *
-     * Re-entry guard: resets the shared RouterFactory singleton before
-     * loading so a second processRequest() in the same process (tests,
-     * workers) starts from an empty route table instead of appending the
-     * same routes twice.
-     *
-     * Route handlers using the string Controller@method form are
-     * validated via RouteValidator (class_exists plus method_exists) and
-     * failures are logged with context; the vendor router still owns
-     * runtime dispatch so behavior stays identical.
      *
      * @return static Self for chaining.
      * @throws Exception When routes.php does not return a RouterInterface.
@@ -378,12 +298,6 @@ class System
 
     /**
      * Assert string-based Controller@method handlers resolve.
-     *
-     * Logs every invalid string handler with route context so typos
-     * surface in the correlated log stream instead of only as a vendor
-     * 404 or 500 at request time. Never throws so a lint failure can
-     * never break the request; the vendor router still handles the
-     * runtime response.
      *
      * @param object $router Active router (RouterInterface plus optional getRouteList).
      * @return void
@@ -424,13 +338,6 @@ class System
     /**
      * Run the router for the current request.
      *
-     * Logs the dispatch start plus method and URI, then logs 404
-     * outcomes (no matched route renders views/404.php) and any
-     * dispatch throwable so router and 404 error paths share the
-     * correlated PSR-3 stream with bootstrap and controller errors.
-     * Throwables bubble to ErrorHandler so the 500 contract is
-     * unchanged.
-     *
      * @param RouterInterface $router Active router.
      * @return static Self for chaining.
      */
@@ -462,7 +369,6 @@ class System
                 $this->logger->info('router dispatch completed', ['code' => $code === false ? 200 : $code]);
             }
         } catch (Throwable) {
-            // Logging must never break dispatch.
         }
 
         return $this;
@@ -470,10 +376,6 @@ class System
 
     /**
      * Connect to database.
-     *
-     * Skips when the config is null (runs without a database). Preserves
-     * the cause: a thrown driver error is chained, a false return becomes
-     * a clear message with no previous (nothing to chain).
      *
      * @param array<string, mixed>|null $databaseConfig Validated database config (array) or null to skip.
      * @return static Self for chaining.
@@ -515,16 +417,6 @@ class System
     /**
      * Pre processor
      *
-     * Runs canonical host redirects with the request logger so dropped
-     * hosts leave a trace in the same correlated log stream. forceNonWww=1
-     * strips www (example www.site -> site); forceNonWww=0 adds www
-     * (example site -> www.site). There is no "off" mode by design so one
-     * canonical host always wins.
-     *
-     * No-exit: PreProcessor returns a Response instead of exiting. When a
-     * redirect is needed this throws RedirectException carrying the
-     * response so the front controller emits it and still runs complete().
-     *
      * @return void
      * @throws Exceptions\RedirectException When a canonical redirect is needed.
      * @throws InvalidArgumentException When config lookup fails.
@@ -547,15 +439,6 @@ class System
     /**
      * Baseline security headers sent on every response.
      *
-     * Conservative fail-closed values: scripts and frames stay
-     * same-origin, MIME sniffing is off, referrers are limited, and HSTS
-     * pins https for a year (browsers ignore it over plain http, and
-     * sendSecurityHeaders() skips HSTS unless the request is https).
-     * Disable with SECURITY_HEADERS=0 only when a reverse proxy already
-     * sends equivalent headers. The CSP default-src 'self' blocks inline
-     * scripts/styles and remote Vite dev servers; override or extend the
-     * policy in the proxy or view layer when inline/Vite HMR is needed.
-     *
      * @return array<string, string> Header name to value map.
      */
     public static function securityHeaders(): array
@@ -571,9 +454,6 @@ class System
 
     /**
      * Return the per-request Content-Security-Policy script nonce.
-     *
-     * Lazily generates a 128-bit random base64 token once per request so
-     * securityHeaders() and rendered views share the same nonce value.
      *
      * @return string Base64-encoded CSP nonce.
      */
@@ -598,10 +478,6 @@ class System
 
     /**
      * Build the Content-Security-Policy header from config.
-     *
-     * Defaults to `default-src 'self'` and merges any configured `csp`
-     * directives from config/config.php. Never throws so early error
-     * responses before Config::set() still emit baseline CSP.
      *
      * @return string Formatted CSP header value.
      */
@@ -661,11 +537,6 @@ class System
     /**
      * Whether baseline security headers are enabled.
      *
-     * Config `securityHeaders` wins when a bool; otherwise falls back to
-     * Env `SECURITY_HEADERS` parsed with filter_var, then true, so
-     * setting `.env` alone takes effect without a config key. Never
-     * throws so a header failure can never break the request.
-     *
      * @return bool True when baseline headers should be sent.
      */
     public static function isSecurityHeadersEnabled(): bool
@@ -677,7 +548,6 @@ class System
                 return $configured;
             }
         } catch (Throwable) {
-            // Fall through to Env fallback below.
         }
 
         try {
@@ -695,11 +565,6 @@ class System
 
     /**
      * Send baseline security headers unless disabled or already sent.
-     *
-     * Reads the securityHeaders flag via isSecurityHeadersEnabled()
-     * (default on) and never throws so a header failure can never break
-     * the request. HSTS is only sent when the current request is https;
-     * over plain http it is skipped because browsers ignore it there.
      *
      * @return void
      */
@@ -730,14 +595,11 @@ class System
                 header($name . ': ' . $value);
             }
         } catch (\Throwable) {
-            // Headers must never break the request.
         }
     }
 
     /**
      * Register custom error
-     *
-     * Fail-closed: Whoops only in development, otherwise hide details.
      *
      * @return void
      */
@@ -759,16 +621,6 @@ class System
     /**
      * Register the shutdown fallback ensuring complete() always runs.
      *
-     * Even when code calls exit/die outside the Response flow, PHP still
-     * runs shutdown functions. The fallback calls complete() idempotently
-     * (disconnect plus temp cleanup) and never throws. The latest System
-     * instance wins so tests constructing many instances do not leak old
-     * connections into shutdown.
-     *
-     * L8 accepted: PHP cannot unregister shutdown functions, so only one
-     * handler is ever registered per process (guarded by
-     * $shutdownRegistered); re-construction only swaps the instance.
-     *
      * @return void
      */
     private function registerShutdownFallback(): void
@@ -785,7 +637,6 @@ class System
             try {
                 self::$shutdownInstance?->complete();
             } catch (Throwable) {
-                // Shutdown must never throw.
             }
         });
     }

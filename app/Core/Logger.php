@@ -7,21 +7,11 @@ use Throwable;
 
 /**
  * Minimal PSR-3 file logger.
- *
- * Bootstrap and exception-handler scope only. Each line carries the
- * per-request trace ID so bootstrap entries correlate with error entries.
- *
- * Never throws: directory creation and write failures fall back to error_log().
  */
 class Logger extends AbstractLogger
 {
     /**
      * Create a file logger for a trace ID.
-     *
-     * When disabled, routine levels (debug, info, notice) are dropped and
-     * warning and above (warning, error, critical, alert, emergency) are
-     * still written so crash visibility is never lost. Unknown levels are
-     * written (fail-open).
      *
      * @param string $logFile Absolute path of the log file.
      * @param string $traceId Per-request trace ID written on every line.
@@ -35,17 +25,6 @@ class Logger extends AbstractLogger
 
     /**
      * Resolve the default log file path.
-     *
-     * Env-only on purpose: the Logger is constructed in System::__construct
-     * before config validation runs, so Config::get('logPath') is not
-     * available yet. config/config.php exposes the same LOG_PATH value as
-     * `logPath` for post-validation consumers; both default to
-     * APP_ROOT/storage/logs/app.log.
-     *
-     * Allowed LOG_PATH values: non-empty path without null bytes or `..`
-     * traversal segments; `\` separators are normalized to `/`. Relative
-     * paths resolve against APP_ROOT. Invalid overrides fall back to the
-     * default so the logger never throws.
      *
      * @return string Absolute log file path.
      */
@@ -80,12 +59,6 @@ class Logger extends AbstractLogger
 
     /**
      * Resolve whether routine logs are enabled from the environment.
-     *
-     * Env-only on purpose: the Logger is constructed in System::__construct
-     * before config validation runs, so Config::get('logEnabled') is not
-     * available yet. config/config.php exposes the same LOG_ENABLED value as
-     * `logEnabled` for post-validation consumers; both default to false
-     * (unset or '0' means disabled).
      *
      * @return bool True when LOG_ENABLED is truthy, false by default.
      */
@@ -147,9 +120,6 @@ class Logger extends AbstractLogger
             $dir = dirname($this->logFile);
 
             if (!is_dir($dir)) {
-                // Race-safe without warning suppression: a scoped handler
-                // swallows only the mkdir TOCTOU race warning, the return
-                // value plus is_dir recheck still decide success.
                 set_error_handler(static function (): bool {
                     return true;
                 });
@@ -179,7 +149,6 @@ class Logger extends AbstractLogger
                     : str_replace(["\r", "\n"], ' ', (string) $message);
                 error_log('Logger fallback: ' . substr($fallback, 0, 500));
             } catch (Throwable) {
-                // Never throw from the logger.
             }
         }
     }
@@ -196,10 +165,6 @@ class Logger extends AbstractLogger
 
     /**
      * Check whether a level is routine output dropped when logging is disabled.
-     *
-     * Routine levels are debug, info, and notice (case-insensitive).
-     * Warning and above, plus unknown levels, return false so they are
-     * always written and crash visibility is never lost.
      *
      * @param mixed $level PSR-3 log level to classify.
      * @return bool True for routine levels, false otherwise.

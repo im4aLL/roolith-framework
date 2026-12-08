@@ -6,11 +6,6 @@ use Roolith\Configuration\Config;
 
 /**
  * HTTP host pre-processing redirects (www handling).
- *
- * Guards skip redirects when no HTTP host is present (CLI, tests) so
- * bootstrap stays runnable outside a web request. Hosts are validated
- * against the baseUrl allowlist so a spoofed Host header can never leak
- * into a Location redirect; mismatches are logged and dropped.
  */
 class PreProcessor
 {
@@ -23,12 +18,6 @@ class PreProcessor
 
     /**
      * Redirect www hosts to the bare domain.
-     *
-     * No-exit by design: returns a redirect Response instead of calling
-     * exit so System::complete() (disconnect plus temp cleanup) always runs.
-     * Callers must emit the response or throw RedirectException. No-op
-     * (null) when HTTP_HOST is unset, already bare, or not allowlisted.
-     * Mismatched hosts are logged and dropped without a redirect.
      *
      * @param LoggerInterface|null $logger Optional PSR-3 logger for host mismatches.
      * @param string|null $baseUrl Optional base URL override (tests); defaults to config baseUrl.
@@ -68,12 +57,6 @@ class PreProcessor
     /**
      * Redirect bare hosts to the www domain.
      *
-     * No-exit by design: returns a redirect Response instead of calling
-     * exit so System::complete() always runs. Callers must emit the
-     * response or throw RedirectException. No-op (null) when HTTP_HOST is
-     * unset, already has www, or not allowlisted. Mismatched hosts are
-     * logged and dropped without a redirect.
-     *
      * @param LoggerInterface|null $logger Optional PSR-3 logger for host mismatches.
      * @param string|null $baseUrl Optional base URL override (tests); defaults to config baseUrl.
      * @return Response|null Redirect response when a redirect is needed, null otherwise.
@@ -112,12 +95,6 @@ class PreProcessor
     /**
      * Check whether a Host header value is allowlisted by the base URL.
      *
-     * Comparison is case-insensitive on the hostname part and ignores the
-     * port so localhost:8080 still matches a localhost base URL. The
-     * allowlist is the base host plus its www/bare counterpart so
-     * canonical redirects keep working. Null or unparsable base URLs
-     * return true so CLI and tests without config stay runnable.
-     *
      * @param string $host Raw Host header value.
      * @param string|null $baseUrl Base URL to derive the allowlist from.
      * @return bool True when the host may be trusted for redirects and URL building.
@@ -153,9 +130,6 @@ class PreProcessor
 
     /**
      * List hostnames allowed for the given base URL.
-     *
-     * Contains the base host plus its www/bare counterpart, lowercased
-     * and without ports. Empty when the base URL has no parsable host.
      *
      * @param string $baseUrl Base URL to derive the allowlist from.
      * @return array<int, string> Allowed lowercase hostnames.
@@ -197,9 +171,6 @@ class PreProcessor
     /**
      * Build the non-www redirect target without sending headers (test seam).
      *
-     * Returns null when no redirect is needed so tests can assert the
-     * decision without triggering exit.
-     *
      * @param string $host Sanitized Host header value.
      * @param string $uri Raw request URI.
      * @param string $scheme URL scheme with no trailing ://.
@@ -217,9 +188,6 @@ class PreProcessor
     /**
      * Build the www redirect target without sending headers (test seam).
      *
-     * Returns null when no redirect is needed so tests can assert the
-     * decision without triggering exit.
-     *
      * @param string $host Sanitized Host header value.
      * @param string $uri Raw request URI.
      * @param string $scheme URL scheme with no trailing ://.
@@ -236,13 +204,6 @@ class PreProcessor
 
     /**
      * Resolve a redirect target to a safe Location value (test seam).
-     *
-     * Allows single-slash relative URLs (for example /dashboard) and absolute
-     * http/https URLs whose host is allowlisted by the base URL. All other
-     * inputs (protocol-relative //evil, other schemes like javascript:, unknown
-     * hosts, empty) fall back to / so open-redirect payloads such as
-     * ?next=https://evil.com can never escape. CR/LF is stripped first to
-     * block header injection.
      *
      * @param string $url Raw redirect target.
      * @param string|null $baseUrl Optional base URL override (tests); defaults to config baseUrl.
@@ -305,13 +266,6 @@ class PreProcessor
     /**
      * Encode a request URI for safe use in a Location header.
      *
-     * Strips CR/LF to block header injection, requires a leading slash
-     * (falling back to / otherwise), and percent-encodes each path
-     * segment. The query string and fragment are preserved verbatim after
-     * CR/LF stripping (only CR/LF removed, no percent-encoding) so = and &
-     * semantics survive; callers needing stricter query encoding should
-     * encode params before building the URI.
-     *
      * @param string $uri Raw request URI (path plus optional query).
      * @return string Encoded URI safe for a Location header.
      */
@@ -365,8 +319,6 @@ class PreProcessor
     /**
      * Extract the lowercase hostname without port for comparison.
      *
-     * Handles plain hosts, host:port, and bracketed IPv6.
-     *
      * @param string $host Sanitized Host header value.
      * @return string Lowercase hostname without port.
      */
@@ -414,9 +366,6 @@ class PreProcessor
     /**
      * Read the configured base URL without throwing.
      *
-     * Returns null when config is unavailable or empty so CLI and tests
-     * without a booted config stay runnable.
-     *
      * @return string|null Configured base URL or null when unavailable.
      */
     private static function configuredBaseUrl(): ?string
@@ -436,9 +385,6 @@ class PreProcessor
 
     /**
      * Log a dropped host mismatch without leaking CR/LF into logs.
-     *
-     * Prefers the injected PSR-3 logger and falls back to error_log so
-     * static redirect paths without a logger still leave a trail.
      *
      * @param string $host Sanitized Host header value.
      * @param LoggerInterface|null $logger Optional PSR-3 logger.

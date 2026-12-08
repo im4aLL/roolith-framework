@@ -281,10 +281,6 @@ class ResponsePipelineTest extends TestCase
     /**
      * Vendor native middleware must support next() and post-processing order.
      *
-     * Drives a real vendor Router: two next-style middlewares around a
-     * controller returning an App Response. Onion order plus the marker
-     * header prove pre/post hooks run in the vendor flow with no adapter.
-     *
      * @return void
      */
     public function testMiddlewareNextAndPostProcessing(): void

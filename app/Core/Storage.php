@@ -1,7 +1,6 @@
 <?php
 namespace App\Core;
 
-
 use Carbon\Carbon;
 use Roolith\Configuration\Config;
 use Throwable;
@@ -18,10 +17,6 @@ class Storage
     /**
      * Clear facade state for tests (test seam).
      *
-     * Storage holds no process cache besides the flash key name; this resets
-     * it to the default so a test that overrides the key cannot leak into
-     * the next test. Keeps the facade a thin proxy over $_SESSION/$_COOKIE.
-     *
      * @return void
      */
     public static function resetForTests(): void
@@ -31,10 +26,6 @@ class Storage
 
     /**
      * Set cookie with hardened defaults.
-     *
-     * Uses the options array so path, Secure, HttpOnly, and SameSite are
-     * always explicit. Values are cast to string and left for setcookie()
-     * to encode (no manual urlencode, which would double-encode).
      *
      * @param string $name Cookie name.
      * @param mixed $value Cookie value cast to string.
@@ -48,9 +39,6 @@ class Storage
 
     /**
      * Delete cookie using the same path and domain it was set with.
-     *
-     * Matching path/domain is required for browsers to actually clear the
-     * cookie. The superglobal is unset so same-request reads see the deletion.
      *
      * @param string $name Cookie name.
      * @return bool True when the expiry header was queued.
@@ -66,11 +54,6 @@ class Storage
 
     /**
      * Build hardened cookie options shared by set and delete.
-     *
-     * Pure and testable: no headers are sent. Each key reads Config
-     * first, then Env (COOKIE_PATH, COOKIE_DOMAIN, COOKIE_SECURE,
-     * COOKIE_SAMESITE), then a fail-closed default, so `.env` alone
-     * takes effect without a config key.
      *
      * @param int $expires Unix timestamp for expiry.
      * @return array{expires: int, path: string, domain: string, secure: bool, httponly: bool, samesite: string} Options for setcookie().
@@ -101,9 +84,6 @@ class Storage
     /**
      * Set session value, starting the session once via Session helper.
      *
-     * Returns the Session::start() result so callers can detect a failed
-     * startup; the value is only stored when the session is active.
-     *
      * @param string $name Session key.
      * @param mixed $value Session value.
      * @return bool True when stored, false when the session failed to start.
@@ -123,10 +103,6 @@ class Storage
 
     /**
      * Get session value by name
-     *
-     * Returns false when the key is missing. A stored null also reads as
-     * false (null coalescing) for BC; store a non-null sentinel when you
-     * must distinguish missing from null.
      *
      * @param string $name Session key.
      * @return mixed Session value or false when missing (including stored null).
@@ -214,10 +190,6 @@ class Storage
     /**
      * Read a string config key with a default, never throwing.
      *
-     * Config wins when present; otherwise falls back to Env
-     * (COOKIE_PATH, COOKIE_DOMAIN), then the hardcoded default, so
-     * setting `.env` alone takes effect without a config key.
-     *
      * @param string $key Config key to read.
      * @param string $default Fallback when missing or not a string.
      * @return string Configured string or the default.
@@ -245,9 +217,6 @@ class Storage
 
     /**
      * Read a bool config key with a default, never throwing.
-     *
-     * Config wins when a bool; otherwise falls back to Env
-     * `COOKIE_SECURE` parsed with filter_var, then the default.
      *
      * @param string $key Config key to read.
      * @param bool $default Fallback when missing or not a bool.
@@ -278,9 +247,6 @@ class Storage
 
     /**
      * Read the SameSite config with a Lax default.
-     *
-     * Config wins when allowlisted; otherwise falls back to Env
-     * `COOKIE_SAMESITE` allowlisted, then Lax. Never throws.
      *
      * @return string One of Lax, Strict, None.
      */

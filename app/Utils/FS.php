@@ -3,19 +3,11 @@ namespace App\Utils;
 
 /**
  * Filesystem helpers with deletion guards.
- *
- * removeDirectory(), removeFilesInDirectory(), and removeFile() all refuse
- * empty paths, filesystem root, and APP_ROOT via assertDeletablePath() so
- * a bad variable can never wipe the project or disk root.
  */
 class FS
 {
     /**
      * Upload a file via HTTP POST.
-     *
-     * Uses move_uploaded_file in production. Falls back to rename plus copy
-     * for CLI and test doubles where is_uploaded_file is false but the file
-     * exists, so unit tests can exercise validation without a real SAPI.
      *
      * @param string $file Source tmp path.
      * @param string $destination Destination path.
@@ -31,8 +23,6 @@ class FS
             $destDir = dirname($destination);
 
             try {
-                // Pre-checked for readability/writability so failures return
-                // false instead of relying on warning suppression.
                 if (is_dir($destDir) && is_writable($destDir) && rename($file, $destination)) {
                     return true;
                 }
@@ -50,10 +40,6 @@ class FS
 
     /**
      * Write deny-execution protection into an upload directory.
-     *
-     * Prefer storing outside the docroot; this .htaccess is defense in depth
-     * for web-accessible dirs. Existing files are left untouched so deployer
-     * customizations survive.
      *
      * @param string $directory Upload directory to protect.
      * @return bool True when the directory is protected or protection was written.
@@ -119,12 +105,6 @@ class FS
     /**
      * Remove a directory and all files within it.
      *
-     * Refuses empty paths, filesystem root (/), and APP_ROOT itself to
-     * prevent deletion mistakes. Handles dotfiles via scandir (glob misses
-     * them) and unlinks symlinks instead of recursing into them. Returns
-     * false when any entry or the final rmdir fails instead of swallowing
-     * errors.
-     *
      * @param string $path Directory to remove recursively.
      * @return bool True when the directory was fully removed.
      * @throws \InvalidArgumentException When the path is refused (empty, /, or APP_ROOT).
@@ -185,10 +165,6 @@ class FS
     /**
      * Remove a single file.
      *
-     * Refuses empty paths, filesystem root (/), and APP_ROOT itself via
-     * assertDeletablePath() to match removeDirectory() hardening. Returns
-     * false when no file exists; never throws for a missing file.
-     *
      * @param string $path File path to remove.
      * @return bool True when a file was removed.
      * @throws \InvalidArgumentException When the path is refused (empty, /, or APP_ROOT).
@@ -214,11 +190,6 @@ class FS
 
     /**
      * Delete top-level files in a directory (keeps subdirectories).
-     *
-     * Refuses empty paths, filesystem root (/), and APP_ROOT itself.
-     * Handles dotfiles via scandir and unlinks symlinked files instead of
-     * following them. Subdirectories are skipped. Returns false when any
-     * unlink fails.
      *
      * @param string $path Directory whose top-level files to delete.
      * @return bool True when all top-level files were removed.
@@ -276,10 +247,6 @@ class FS
 
     /**
      * Refuse dangerous deletion targets.
-     *
-     * Throws for empty/whitespace paths, filesystem root (/ or \), and
-     * APP_ROOT itself (compared via realpath when available, plus a
-     * normalized string fallback). Never throws for ordinary temp paths.
      *
      * @param string $path Candidate directory for deletion.
      * @return void

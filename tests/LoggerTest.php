@@ -189,7 +189,6 @@ class LoggerTest extends TestCase
      */
     public function testNeverThrowsOnUnwritablePath(): void
     {
-        // Block directory creation: parent path is a file, not a directory.
         $blocker = $this->tmpDir . '/blocker';
         file_put_contents($blocker, 'x');
         $logger = new Logger($blocker . '/nested/app.log', 'trace-fail');

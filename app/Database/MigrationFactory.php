@@ -7,15 +7,6 @@ use Roolith\Store\Interfaces\DatabaseInterface;
 
 /**
  * Factory for package-backed migration and seeder runners.
- *
- * Both runners share the single `migrations` status table (with a
- * `file_type` column) from `roolith/migration`, but scan separate
- * folders so the framework keeps `database/migrations` for schema
- * (`*.migration.php`) and `database/seeders` for data
- * (`*.seeder.php`). Each runner gets a fresh `Database` handle unless
- * a test double is injected, because the package `run()` disconnects
- * its handle when done and must never tear down the process-wide
- * `DatabaseFactory` singleton.
  */
 final class MigrationFactory
 {
@@ -60,9 +51,6 @@ final class MigrationFactory
 
     /**
      * Build a runner for seeder commands.
-     *
-     * Uses the same status table as migrations; rows are separated by
-     * the package `file_type` column.
      *
      * @param string|null $dir Absolute seeders dir (defaults to APP_ROOT/database/seeders).
      * @param DatabaseInterface|null $db Database connection (defaults to a fresh handle).

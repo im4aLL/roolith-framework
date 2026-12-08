@@ -91,10 +91,6 @@ class ConfigValidator
     /**
      * Validate optional logging keys when present.
      *
-     * Missing (null) values are skipped so the minimal config.php stays valid;
-     * defaults live in Logger::defaultLogPath() and Logger::defaultLogEnabled().
-     * Present values must match their expected shapes.
-     *
      * @return void
      * @throws Exception When a present logging key has the wrong shape.
      */
@@ -103,7 +99,6 @@ class ConfigValidator
         $logPath = Config::get('logPath');
 
         if ($logPath === null) {
-            // Optional: fall back to Logger::defaultLogPath().
         } elseif (!is_string($logPath) || trim($logPath) === '') {
             throw new Exception(
                 "Invalid configuration: 'logPath' must be a non-empty string. " .
@@ -137,9 +132,6 @@ class ConfigValidator
 
     /**
      * Validate optional cookie and session keys when present.
-     *
-     * Missing (null) values are skipped so pre-existing config seeds keep
-     * working; present values must match their expected shapes.
      *
      * @return void
      * @throws Exception When a present cookie key has the wrong shape.

@@ -117,17 +117,17 @@ class RedirectSafetyTest extends TestCase
     /**
      * Both redirect helpers must reuse the allowlist resolver.
      *
-     * The helpers exit, so this asserts delegation without triggering headers.
-     *
      * @return void
      */
     public function testRedirectHelpersReuseAllowlistResolver(): void
     {
         $requestSource = (string) file_get_contents(APP_ROOT . '/app/Core/Request.php');
+        $redirectSource = (string) file_get_contents(APP_ROOT . '/app/Support/Redirect.php');
         $helpersSource = (string) file_get_contents(APP_ROOT . '/app/Utils/functions.php');
 
         $this->assertStringContainsString('resolveSafeRedirectTarget', $requestSource);
-        $this->assertStringContainsString('resolveSafeRedirectTarget', $helpersSource);
+        $this->assertStringContainsString('resolveSafeRedirectTarget', $redirectSource);
+        $this->assertStringContainsString('RedirectSupport::to', $helpersSource);
     }
 
     /**
@@ -151,8 +151,6 @@ class RedirectSafetyTest extends TestCase
     /**
      * Www builders must use prefix checks, not substring search.
      *
-     * Hosts merely containing www. elsewhere must still redirect.
-     *
      * @return void
      */
     public function testWwwBuildersUsePrefixCheck(): void
@@ -175,9 +173,6 @@ class RedirectSafetyTest extends TestCase
 
     /**
      * System must handle both FORCE_NON_WWW modes.
-     *
-     * forceNonWww=1 strips www, =0 adds www; the else branch keeps the
-     * canonical redirect alive instead of disabling it.
      *
      * @return void
      */

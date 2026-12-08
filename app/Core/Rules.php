@@ -9,12 +9,6 @@ use ReflectionException;
 
 /**
  * Field validation rules used by Validator.
- *
- * Each method signature is (array $inputs, string $name, mixed $ruleValue)
- * so Validator can dispatch by rule name. Presence rules (required,
- * requiredArray, requiredIf) must run even when the key is missing;
- * Validator skips all other rules for missing keys to support optional
- * fields.
  */
 class Rules
 {
@@ -40,14 +34,6 @@ class Rules
 
     /**
      * Check that a field is present and non-empty.
-     *
-     * Explicit null and empty-string checks so falsy but present values
-     * pass: "0", 0, 0.0, false, and [0] are present; null, "", whitespace-
-     * only strings, and [] are missing. Strings are trimmed before the
-     * empty check (is_scalar guard ensures trim/strlen never run on arrays
-     * or objects); arrays pass when non-empty; any other scalar (int,
-     * float, bool) passes; non-scalar objects pass as present (non-null).
-     * A missing key reads as null via getValue() and therefore fails.
      *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name.
@@ -79,14 +65,6 @@ class Rules
 
     /**
      * Check that an array field and its sub-fields are present.
-     *
-     * Guards: missing or non-array $value fails; empty $ruleValue (no
-     * sub-fields) passes when $value is a non-empty array. Otherwise each
-     * named sub-field must exist in $value and be present per required()
-     * semantics ("0", 0, [0] pass; null, "", whitespace-only, [] fail).
-     * List values (for example ['a','']) require every element to be
-     * present; scalar values are checked directly. Never calls count() or
-     * strlen() on null.
      *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name holding the array.
@@ -145,11 +123,6 @@ class Rules
     /**
      * Check that a single value counts as present (shared by requiredArray).
      *
-     * Mirrors required(): null fails; strings fail when empty or
-     * whitespace-only; arrays fail when empty; any other scalar or object
-     * counts as present (so "0", 0, [0] pass). Never calls strlen/trim on
-     * non-strings.
-     *
      * @param mixed $value Value to check.
      * @return bool True when the value counts as present.
      */
@@ -188,10 +161,6 @@ class Rules
     /**
      * Check that a value meets a minimum length (multibyte-safe).
      *
-     * Guards: missing key, null, or array values fail without calling
-     * strlen() on null. Scalars are cast to string then measured with
-     * mb_strlen (fallback to strlen when mbstring is unavailable).
-     *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name.
      * @param mixed $ruleValue Minimum length (int-like).
@@ -221,10 +190,6 @@ class Rules
     /**
      * Check that a value stays within a maximum length (multibyte-safe).
      *
-     * Guards: missing key, null, or array values fail without calling
-     * strlen() on null. Scalars are cast to string then measured with
-     * mb_strlen (fallback to strlen when mbstring is unavailable).
-     *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name.
      * @param mixed $ruleValue Maximum length (int-like).
@@ -253,9 +218,6 @@ class Rules
 
     /**
      * Measure a scalar value length in characters (multibyte-safe).
-     *
-     * Casts to string first so ints, floats, and bools never reach
-     * strlen() as null. Uses mb_strlen when available, otherwise strlen.
      *
      * @param mixed $value Scalar or stringable value to measure.
      * @return int Character length.
@@ -288,14 +250,6 @@ class Rules
 
     /**
      * Require a field only when another field meets a condition.
-     *
-     * Condition struct is a 3-tuple [field, operator, value] (see
-     * ValidatorRules::isRequiredIf()). Supported operators (documented
-     * contract): `equals` (==), `less_than` (<), `less_than_equals_to`
-     * (<=), `greater_than` (>), `greater_than_equals_to` (>=). Unknown
-     * operators, malformed structs, or a missing condition field mean the
-     * condition is not met, so the field is not required and this returns
-     * true. When the condition is met, the field must satisfy required().
      *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name made required when the condition holds.
@@ -351,10 +305,6 @@ class Rules
     /**
      * The Same value doesn't exist in the table.
      *
-     * Fails closed on an invalid model class by throwing (consistent with
-     * Validator's loud failures) instead of returning false, so a typo in
-     * the model name cannot silently pass or fail.
-     *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name.
      * @param string|object $ruleValue Model class name or instance.
@@ -381,7 +331,6 @@ class Rules
             );
         }
 
-        /* @var $instance Model */
         $instance = $reflectionClass->newInstance();
 
         $count = $instance::orm()->select([
@@ -393,10 +342,6 @@ class Rules
 
     /**
      * Check if the value exists in the supplied model class and local key field.
-     *
-     * Fails closed on an invalid model class or malformed struct by throwing
-     * (consistent with Validator's loud failures) instead of returning
-     * false.
      *
      * @param array<string, mixed> $inputs Input data.
      * @param string $name Field name.
@@ -432,7 +377,6 @@ class Rules
             );
         }
 
-        /* @var $instance Model */
         $instance = $reflectionClass->newInstance();
 
         $count = $instance::orm()->select([

@@ -3,11 +3,6 @@ namespace App\Core;
 
 /**
  * Per-session CSRF token helper.
- *
- * Tokens are 64 hex chars from random_bytes(32), stored in the session under
- * a dedicated key so clearing the token does not disturb other session data.
- * Validation uses hash_equals to avoid timing leaks. All entry points start
- * the session via Session::start() so cookie flags stay consistent.
  */
 final class Csrf
 {
@@ -35,11 +30,6 @@ final class Csrf
     /**
      * Get the per-session CSRF token, generating it once per session.
      *
-     * Primary randomness is random_bytes(32). The fallback path is hardened
-     * (M3): random_bytes can still throw when the CSPRNG is unavailable, so
-     * the retry is guarded and degrades to random_int hex, then to a
-     * uniqid-based hex that never throws, keeping token generation total.
-     *
      * @return string 64-char hex token.
      */
     public static function token(): string
@@ -64,9 +54,6 @@ final class Csrf
 
                 $token = $fallback;
             } catch (\Throwable) {
-                // Last resort when even random_int fails: uniqid-based hex
-                // (unique per call, not cryptographic) so token creation
-                // never throws and the session still gets a 64-char token.
                 $token = hash('sha256', uniqid('', true) . mt_rand() . microtime(true));
             }
         }
@@ -106,9 +93,6 @@ final class Csrf
     /**
      * Render the hidden form field carrying the token.
      *
-     * Values are hex-only, so no escaping is needed, but the field is built
-     * with htmlspecialchars for defense in depth.
-     *
      * @return string Hidden input HTML.
      */
     public static function field(): string
@@ -122,9 +106,6 @@ final class Csrf
 
     /**
      * Extract the candidate token from the current request.
-     *
-     * Checks POST field, then X-CSRF-TOKEN and X-XSRF-TOKEN headers so HTML
-     * forms and fetch clients share one check.
      *
      * @return string|null Candidate token or null when absent.
      */

@@ -3,12 +3,6 @@ namespace App\Core;
 
 /**
  * Session-backed rate limiter bucket.
- *
- * 013a limits (documented, not yet migrated): attempts live in $_SESSION, so
- * an attacker clearing cookies gets a fresh bucket, and buckets do not work
- * across servers unless PHP sessions are externalized. 013b plan: add a
- * file/cache/DB driver using roolith/cache behind RateLimiterInterface and
- * swap call sites to the interface; this class already implements that seam.
  */
 class SessionRateLimiter implements RateLimiterInterface
 {
@@ -50,9 +44,6 @@ class SessionRateLimiter implements RateLimiterInterface
     /**
      * Create a rate limiter bucket backed by the session.
      *
-     * Session startup goes through the shared Session helper so cookie
-     * flags stay consistent across the app.
-     *
      * @param string $key Bucket key namespaced per feature (for example login:127.0.0.1).
      * @param int $maxAttempts Max attempts per window.
      * @param int $windowSeconds Window length in seconds.
@@ -82,10 +73,6 @@ class SessionRateLimiter implements RateLimiterInterface
     /**
      * Record one attempt and report whether the bucket is now blocked.
      *
-     * Prunes expired entries first, appends now, persists unconditionally,
-     * then reports count >= max. Call this on each state-changing attempt;
-     * use tooManyAttempts() for pure pre-checks.
-     *
      * @return bool True when the bucket reached the max after recording.
      */
     public function hit(): bool
@@ -101,10 +88,6 @@ class SessionRateLimiter implements RateLimiterInterface
     /**
      * Check whether the bucket is blocked without recording an attempt.
      *
-     * Prunes expired entries and always persists the pruned list, including
-     * on the blocked path, so blocked buckets shrink after the window
-     * instead of growing forever.
-     *
      * @return bool True when stored attempts reach the max.
      */
     public function tooManyAttempts(): bool
@@ -117,9 +100,6 @@ class SessionRateLimiter implements RateLimiterInterface
 
     /**
      * Count unexpired attempts (test seam plus remaining() support).
-     *
-     * Prunes expired entries and persists the pruned list (L6) so read-only
-     * checks also shrink storage instead of leaving stale timestamps.
      *
      * @return int Number of attempts inside the window.
      */

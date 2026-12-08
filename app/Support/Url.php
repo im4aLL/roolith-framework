@@ -8,21 +8,11 @@ use Throwable;
 
 /**
  * URL building helpers.
- *
- * Backs the global url(), route(), and getActiveRoute() functions.
- * Keeps slash normalization and fail-closed baseUrl handling in one
- * place so globals stay thin BC aliases.
  */
 final class Url
 {
     /**
      * Prefix the app base URL to a path with slash normalization.
-     *
-     * Joins as rtrim(base, '/') . '/' . ltrim(path, '/') so both
-     * baseUrl with/without trailing slash and paths with/without leading
-     * slash produce one slash. When baseUrl is missing or empty the
-     * misconfiguration is logged and in development throws so it fails
-     * fast; in production it falls back to a root-relative path.
      *
      * @param string $path Path to prefix (for example assets/css/app.css or /assets/css/app.css).
      * @return string Absolute URL when baseUrl exists, otherwise a root-relative path.
@@ -75,10 +65,6 @@ final class Url
     /**
      * Get URL by router name.
      *
-     * Thin proxy over the shared router so reverse routing stays
-     * centralized. Never throws for missing names; the vendor router
-     * returns the base URL unchanged.
-     *
      * @param string $name Route name.
      * @param array<string, mixed> $settings Route params keyed by placeholder.
      * @return string Absolute URL for the named route.
@@ -92,9 +78,6 @@ final class Url
 
     /**
      * Get active route.
-     *
-     * Returns the matched route with payload, or an empty array when
-     * nothing matches (the router returns null on no-match).
      *
      * @return array<string, mixed> Active route data or empty array.
      */
@@ -112,10 +95,6 @@ final class Url
     /**
      * Check whether the current environment is development.
      *
-     * Local seam so URL helpers fail fast in dev without depending on
-     * the global isDevEnvironment() function (which now delegates here
-     * in reverse). Fail-closed: only explicit development returns true.
-     *
      * @return bool True in development, false otherwise.
      */
     private static function isDev(): bool
@@ -126,9 +105,6 @@ final class Url
     /**
      * Log a URL misconfiguration without ever throwing.
      *
-     * Prefers the shared PSR-3 logger when booted, falls back to
-     * error_log so early-boot URL building still leaves a trail.
-     *
      * @param string $message Log message.
      * @return void
      */
@@ -137,7 +113,6 @@ final class Url
         try {
             \App\Core\Log::warning('[Roolith url] ' . $message);
         } catch (Throwable) {
-            // Fall through to error_log below.
         }
 
         error_log('[Roolith url] ' . $message);

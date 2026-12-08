@@ -3,10 +3,6 @@ namespace App\Core;
 
 /**
  * Immutable HTTP response value object.
- *
- * Controllers and helpers return this instead of calling exit/die or echoing
- * directly, so System::complete() (disconnect plus temp cleanup) always runs.
- * The front controller and RouterResponse emit it via send().
  */
 final class Response
 {
@@ -184,9 +180,6 @@ final class Response
     /**
      * Create a redirect response with a Location header and empty body.
      *
-     * The target must already be allowlisted via
-     * PreProcessor::resolveSafeRedirectTarget() by callers.
-     *
      * @param string $target Safe redirect target.
      * @param int $statusCode HTTP redirect code.
      * @param array<string, string> $headers Extra headers.
@@ -199,10 +192,6 @@ final class Response
 
     /**
      * Emit the response: status, headers, then body.
-     *
-     * Header emission is skipped when headers were already sent (CLI output,
-     * prior echo) so tests and embedded usage stay warning-free. The status
-     * is always stored for http_response_code() readers.
      *
      * @return void
      */

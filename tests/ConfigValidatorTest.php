@@ -110,7 +110,6 @@ class ConfigValidatorTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
 
-        // Keep a non-null instance so Config::get() does not reload from disk.
         $dummy = $ref->newInstanceWithoutConstructor();
 
         $instanceProp = $ref->getProperty('instance');
@@ -139,7 +138,6 @@ class ConfigValidatorTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
 
-        // Keep a non-null instance so Config::get() does not reload from disk.
         $dummy = $ref->newInstanceWithoutConstructor();
 
         $instanceProp = $ref->getProperty('instance');
@@ -173,7 +171,6 @@ class ConfigValidatorTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
 
-        // Keep a non-null instance so Config::get() does not reload from disk.
         $dummy = $ref->newInstanceWithoutConstructor();
 
         $instanceProp = $ref->getProperty('instance');
@@ -207,7 +204,6 @@ class ConfigValidatorTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
 
-        // Keep a non-null instance so Config::get() does not reload from disk.
         $dummy = $ref->newInstanceWithoutConstructor();
 
         $instanceProp = $ref->getProperty('instance');
@@ -242,7 +238,6 @@ class ConfigValidatorTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
 
-        // Keep a non-null instance so Config::get() does not reload from disk.
         $dummy = $ref->newInstanceWithoutConstructor();
 
         $instanceProp = $ref->getProperty('instance');
@@ -288,8 +283,6 @@ class ConfigValidatorTest extends TestCase
 
     /**
      * Missing logPath is optional and must pass validation.
-     *
-     * The minimal config.php omits logPath; Logger::defaultLogPath() supplies the default.
      *
      * @return void
      */
@@ -361,8 +354,6 @@ class ConfigValidatorTest extends TestCase
 
     /**
      * Missing logEnabled is optional and must pass validation.
-     *
-     * The minimal config.php omits logEnabled; Logger::defaultLogEnabled() supplies the default.
      *
      * @return void
      */

@@ -1,7 +1,6 @@
 <?php
 namespace App\Core\Interfaces;
 
-
 interface ValidatorRulesInterface
 {
     /**
@@ -57,11 +56,6 @@ interface ValidatorRulesInterface
 
     /**
      * Field will be required if it matches with condition.
-     *
-     * Condition is a `field:operator:value` string (split with limit 3 so
-     * values may contain colons) or a `[field, operator, value]` struct.
-     * Operators: equals, less_than, less_than_equals_to, greater_than,
-     * greater_than_equals_to.
      *
      * @param string|array<int, mixed> $condition Condition string or 3-tuple struct.
      * @return static Self for chaining.

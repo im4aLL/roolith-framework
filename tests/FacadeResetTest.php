@@ -14,10 +14,6 @@ use Roolith\Configuration\Config;
 
 /**
  * Proves static facade reset seams isolate tests.
- *
- * Each facade exposes resetForTests() (Config uses its existing reset())
- * so cached singletons do not leak across tests. Facades stay thin proxies:
- * reset only drops the cached instance, it does not inject dependencies.
  */
 class FacadeResetTest extends TestCase
 {

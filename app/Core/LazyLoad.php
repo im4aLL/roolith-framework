@@ -8,11 +8,6 @@ use Traversable;
 
 /**
  * Eager-load helper attaching related models to parent rows.
- *
- * Queues with() descriptors then materializes relations in get() via a
- * single keyed index (O(n+m)). Unknown models fail closed per row set, and
- * Traversable inputs are materialized once so generators are never consumed
- * by emptiness probes.
  */
 class LazyLoad
 {
@@ -53,10 +48,6 @@ class LazyLoad
 
     /**
      * Create a lazy loader for a result set.
-     *
-     * Traversable inputs (including generators) are materialized once via
-     * iterator_to_array so later emptiness checks plus relation loops can
-     * iterate repeatedly without losing the first element (M5).
      *
      * @param iterable<int|string, object> $data Parent rows to attach relations to.
      * @param array<string, mixed> $settings Optional flags (add_array).
@@ -103,10 +94,6 @@ class LazyLoad
     /**
      * Attach data and returns new result
      *
-     * Empty load queue or empty parent set returns early without warnings.
-     * Traversable results are materialized once before probing so generators
-     * stay intact.
-     *
      * @return iterable<int|string, object> Result set with relations attached.
      */
     public function get(): iterable
@@ -130,9 +117,6 @@ class LazyLoad
 
     /**
      * Check whether the parent result set is empty without consuming iterators.
-     *
-     * Traversable results are materialized once instead of probing with
-     * foreach, which would discard the first element of a Generator (M5).
      *
      * @return bool True when there are no parent rows to attach to.
      */
@@ -158,9 +142,6 @@ class LazyLoad
     /**
      * Materialize Traversable results once so generators can be re-iterated.
      *
-     * Converts data plus result from Traversable to array in place. Failures
-     * fall back to an empty array so get() stays total.
-     *
      * @return void
      */
     private function materializeResult(): void
@@ -184,13 +165,6 @@ class LazyLoad
 
     /**
      * Load additional data and inject into result
-     *
-     * Guards missing keys via null coalescing, normalizes IDs to string so
-     * int 1 matches string "1" deliberately, handles empty data early, then
-     * attaches via a keyed map indexed once (O(n+m) instead of
-     * O(n*m) filter per parent). Unknown or non-model classes plus ORM
-     * failures fail closed per descriptor (M4) so one bad with() never
-     * breaks the whole result set.
      *
      * @param object $dto Descriptor with model, foreignKey, and localKey strings.
      * @return void
@@ -296,9 +270,6 @@ class LazyLoad
 
     /**
      * Index related rows by their normalized string local key once.
-     *
-     * Rows missing the key (null or empty string) are skipped. IDs are cast
-     * to string so int and string forms collide deliberately.
      *
      * @param array<int|string, object> $rows Related rows to index.
      * @param string $localKey Property name holding the join key.
