@@ -143,36 +143,21 @@ final class Cli
     /**
      * List routes and lint string handlers.
      *
-     * Boots the router via System::processRequest() in a dry-run that
-     * never emits, prints the vendor ASCII table via
-     * formattedRouteList(), then validates Controller@method strings
-     * with class_exists plus method_exists.
+     * Boots the framework environment and constants, resets the router,
+     * loads app/Http/routes.php (including CMS routes when enabled),
+     * prints the vendor ASCII table via formattedRouteList(), then
+     * validates Controller@method strings with class_exists plus
+     * method_exists.
      * Exits 1 when any handler is invalid so CI can gate on it.
      *
      * @return int Exit code (0 valid, 1 invalid).
      */
     public static function routeList(): int
     {
-        if (!defined('APP_ROOT')) {
-            define('APP_ROOT', dirname(__DIR__, 2));
-        }
-
-        require_once (string) APP_ROOT . '/vendor/autoload.php';
-
-        if (!defined('ROOLITH_CONFIG_ROOT')) {
-            define('ROOLITH_CONFIG_ROOT', (string) APP_ROOT . '/config');
-        }
-
-        if (!defined('APP_VIEW_ROOT')) {
-            define('APP_VIEW_ROOT', (string) APP_ROOT . '/views');
-        }
-
-        if (!defined('APP_ENABLE_CMS')) {
-            define('APP_ENABLE_CMS', false);
-        }
+        $basePath = self::bootFramework();
 
         \App\Core\RouterFactory::reset();
-        $router = require (string) APP_ROOT . '/app/Http/routes.php';
+        $router = require $basePath . '/app/Http/routes.php';
 
         if (!is_object($router) || !method_exists($router, 'getRouteList')) {
             echo 'Router bootstrap failed: routes.php must return a router.' . PHP_EOL;
@@ -201,6 +186,38 @@ final class Cli
     }
 
     /**
+     * Boot framework paths, environment variables, constants, and helpers.
+     *
+     * Shared by routeList() and bootDatabaseConfig() so CLI commands
+     * follow the same Env -> constant.php -> cms-constant.php ->
+     * functions.php boot order as System::__construct().
+     *
+     * @return string Resolved application root path.
+     */
+    private static function bootFramework(): string
+    {
+        if (!defined('APP_ROOT')) {
+            define('APP_ROOT', dirname(__DIR__, 2));
+        }
+
+        $basePath = defined('APP_ROOT') ? (string) APP_ROOT : dirname(__DIR__, 2);
+
+        require_once $basePath . '/vendor/autoload.php';
+
+        \App\Core\Env::load($basePath);
+        require_once $basePath . '/constant.php';
+
+        $cmsConstantPath = $basePath . '/cms-constant.php';
+        if (defined('APP_ENABLE_CMS') && APP_ENABLE_CMS && is_file($cmsConstantPath) && is_readable($cmsConstantPath)) {
+            require_once $cmsConstantPath;
+        }
+
+        require_once $basePath . '/app/Utils/functions.php';
+
+        return $basePath;
+    }
+
+    /**
      * Boot framework paths plus config and return the database section.
      *
      * Shared by migrate() and seed() so Env loading, path defines, and
@@ -213,28 +230,8 @@ final class Cli
      */
     private static function bootDatabaseConfig(): array|null
     {
-        if (!defined('APP_ROOT')) {
-            define('APP_ROOT', dirname(__DIR__, 2));
-        }
-
-        require_once (string) APP_ROOT . '/vendor/autoload.php';
-
-        if (!defined('ROOLITH_CONFIG_ROOT')) {
-            define('ROOLITH_CONFIG_ROOT', (string) APP_ROOT . '/config');
-        }
-
-        if (!defined('APP_VIEW_ROOT')) {
-            define('APP_VIEW_ROOT', (string) APP_ROOT . '/views');
-        }
-
-        if (!defined('APP_ENABLE_CMS')) {
-            define('APP_ENABLE_CMS', false);
-        }
-
-        \App\Core\Env::load((string) APP_ROOT);
-        require_once (string) APP_ROOT . '/constant.php';
-        require_once (string) APP_ROOT . '/app/Utils/functions.php';
-        $config = require (string) APP_ROOT . '/config/config.php';
+        $basePath = self::bootFramework();
+        $config = require $basePath . '/config/config.php';
 
         if (!is_array($config)) {
             echo 'Invalid config/config.php.' . PHP_EOL;
