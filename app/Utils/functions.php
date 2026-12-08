@@ -554,7 +554,7 @@ function getVersion(): string
  */
 function cspNonce(): string
 {
-    return \App\Core\System::cspNonce();
+    return \App\Core\SecurityHeaders::cspNonce();
 }
 
 $cmsAdminFunctions = (defined('APP_ROOT') ? (string) APP_ROOT : dirname(__DIR__, 2)) . "/app/Utils/Admin/functions.php";

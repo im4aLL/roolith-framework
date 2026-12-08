@@ -4,7 +4,7 @@ namespace Tests;
 use App\Core\ConfigValidator;
 use App\Core\ErrorHandler;
 use App\Core\Exceptions\Exception as AppException;
-use App\Core\System;
+use App\Core\SecurityHeaders;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Roolith\Configuration\Config;
@@ -219,11 +219,11 @@ class SecurityHardeningTest extends TestCase
      */
     public function testErrorHandlerReusesSecurityHeaders(): void
     {
-        $this->assertSame(System::securityHeaders(), ErrorHandler::headersForErrorResponse());
+        $this->assertSame(SecurityHeaders::headers(), ErrorHandler::headersForErrorResponse());
 
         $source = (string) file_get_contents(APP_ROOT . '/app/Core/ErrorHandler.php');
 
-        $this->assertStringContainsString('System::securityHeaders', $source);
+        $this->assertStringContainsString('SecurityHeaders::headers', $source);
         $this->assertStringContainsString('headers_sent', $source);
     }
 

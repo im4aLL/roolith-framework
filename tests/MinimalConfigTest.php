@@ -4,7 +4,7 @@ namespace Tests;
 use App\Core\ConfigValidator;
 use App\Core\Session;
 use App\Core\Storage;
-use App\Core\System;
+use App\Core\SecurityHeaders;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Roolith\Configuration\Config;
@@ -289,7 +289,7 @@ class MinimalConfigTest extends TestCase
         $this->assertTrue($options['httponly']);
         $this->assertSame('Lax', $options['samesite']);
 
-        $this->assertTrue(System::isSecurityHeadersEnabled());
+        $this->assertTrue(SecurityHeaders::isEnabled());
     }
 
     /**
@@ -323,7 +323,7 @@ class MinimalConfigTest extends TestCase
         $this->assertTrue($options['secure']);
         $this->assertSame('Strict', $options['samesite']);
 
-        $this->assertFalse(System::isSecurityHeadersEnabled());
+        $this->assertFalse(SecurityHeaders::isEnabled());
     }
 
     /**
@@ -351,7 +351,7 @@ class MinimalConfigTest extends TestCase
         $this->assertSame('', $options['domain']);
         $this->assertSame('Lax', $options['samesite']);
 
-        $this->assertTrue(System::isSecurityHeadersEnabled());
+        $this->assertTrue(SecurityHeaders::isEnabled());
     }
 
     /**
@@ -382,7 +382,7 @@ class MinimalConfigTest extends TestCase
         $this->assertSame('Lax', $params['samesite']);
         $this->assertSame(30, $params['lifetime']);
 
-        $this->assertTrue(System::isSecurityHeadersEnabled());
+        $this->assertTrue(SecurityHeaders::isEnabled());
     }
 
     /**

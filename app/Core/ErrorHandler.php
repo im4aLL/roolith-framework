@@ -5,27 +5,47 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Front-controller exception handling for uncaught throwables.
+ * Front-controller error registration and uncaught exception handling.
  */
 final class ErrorHandler
 {
     /**
-     * Headers sent with the generic 500 response (test seam).
+     * Register PHP error handling for the active environment.
      *
-     * @return array<string, string> Header name to value map.
+     * @return void
+     */
+    public static function register(): void
+    {
+        if (Env::isDevelopment()) {
+            $whoops = new \Whoops\Run();
+            $whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler());
+            $whoops->register();
+
+            return;
+        }
+
+        ini_set('display_errors', '0');
+        ini_set('log_errors', '1');
+        error_reporting(E_ALL);
+    }
+
+    /**
+     * Return headers sent with the generic 500 error response.
+     *
+     * @return array<string, string>
      */
     public static function headersForErrorResponse(): array
     {
-        return System::securityHeaders();
+        return SecurityHeaders::headers();
     }
 
     /**
      * Handle an uncaught throwable from the front controller.
      *
-     * @param System|null $app Booted app (null when boot failed before System existed).
-     * @param Throwable $e Uncaught throwable.
+     * @param System|null $app
+     * @param Throwable $e
      * @return void
-     * @throws Throwable Rethrows $e unchanged when APP_ENV is exactly `development`.
+     * @throws Throwable
      */
     public static function handle(?System $app, Throwable $e): void
     {
@@ -70,7 +90,7 @@ final class ErrorHandler
             http_response_code(500);
 
             try {
-                foreach (System::securityHeaders() as $name => $value) {
+                foreach (SecurityHeaders::headers() as $name => $value) {
                     header($name . ': ' . $value);
                 }
             } catch (Throwable) {
@@ -83,8 +103,8 @@ final class ErrorHandler
     /**
      * Resolve the trace ID for the current request.
      *
-     * @param System|null $app Booted app or null.
-     * @return string Trace ID for the error response and log line.
+     * @param System|null $app
+     * @return string
      */
     public static function resolveTraceId(?System $app): string
     {
@@ -102,7 +122,7 @@ final class ErrorHandler
     /**
      * Generate a fresh trace ID with a non-crypto fallback.
      *
-     * @return string Random hex ID, or a uniqid fallback when randomness fails.
+     * @return string
      */
     public static function generateTraceId(): string
     {
@@ -116,9 +136,9 @@ final class ErrorHandler
     /**
      * Resolve the logger for error reporting.
      *
-     * @param System|null $app Booted app or null.
-     * @param string $traceId Trace ID for the fallback logger.
-     * @return LoggerInterface Logger to record the unhandled exception.
+     * @param System|null $app
+     * @param string $traceId
+     * @return LoggerInterface
      */
     public static function resolveLogger(?System $app, string $traceId): LoggerInterface
     {

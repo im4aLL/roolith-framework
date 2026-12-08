@@ -2,12 +2,10 @@
 
 namespace Tests;
 
-use App\Core\System;
+use App\Core\RequestTelemetry;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionProperty;
+use Psr\Log\NullLogger;
 use Roolith\Configuration\Config;
 use RuntimeException;
 
@@ -47,23 +45,23 @@ class AnalyticsTrackingTest extends TestCase
         parent::tearDown();
     }
 
-    public function testIsAdminRequestPathMatchesAdminRoutesOnly(): void
+    public function testIsAdminPathMatchesAdminRoutesOnly(): void
     {
-        $this->assertTrue(System::isAdminRequestPath('/admin', 'https://example.com'));
-        $this->assertTrue(System::isAdminRequestPath('/admin/', 'https://example.com'));
-        $this->assertTrue(System::isAdminRequestPath('/admin/login?next=/', 'https://example.com'));
-        $this->assertTrue(System::isAdminRequestPath('/ADMIN/analytics/overview', 'https://example.com'));
-        $this->assertTrue(System::isAdminRequestPath('/blog/admin/pages', 'https://example.com/blog'));
+        $this->assertTrue(RequestTelemetry::isAdminPath('/admin', 'https://example.com'));
+        $this->assertTrue(RequestTelemetry::isAdminPath('/admin/', 'https://example.com'));
+        $this->assertTrue(RequestTelemetry::isAdminPath('/admin/login?next=/', 'https://example.com'));
+        $this->assertTrue(RequestTelemetry::isAdminPath('/ADMIN/analytics/overview', 'https://example.com'));
+        $this->assertTrue(RequestTelemetry::isAdminPath('/blog/admin/pages', 'https://example.com/blog'));
 
-        $this->assertFalse(System::isAdminRequestPath('/', 'https://example.com'));
-        $this->assertFalse(System::isAdminRequestPath('/blog/my-post', 'https://example.com'));
-        $this->assertFalse(System::isAdminRequestPath('/api/posts', 'https://example.com'));
-        $this->assertFalse(System::isAdminRequestPath('/admin-guide', 'https://example.com'));
-        $this->assertFalse(System::isAdminRequestPath('/administrator', 'https://example.com'));
-        $this->assertFalse(System::isAdminRequestPath('/blog/posts', 'https://example.com/blog'));
+        $this->assertFalse(RequestTelemetry::isAdminPath('/', 'https://example.com'));
+        $this->assertFalse(RequestTelemetry::isAdminPath('/blog/my-post', 'https://example.com'));
+        $this->assertFalse(RequestTelemetry::isAdminPath('/api/posts', 'https://example.com'));
+        $this->assertFalse(RequestTelemetry::isAdminPath('/admin-guide', 'https://example.com'));
+        $this->assertFalse(RequestTelemetry::isAdminPath('/administrator', 'https://example.com'));
+        $this->assertFalse(RequestTelemetry::isAdminPath('/blog/posts', 'https://example.com/blog'));
     }
 
-    public function testTrackAnalyticsSkipsAdminRoutesAndUnsetRequestUri(): void
+    public function testTrackSkipsAdminRoutesAndUnsetRequestUri(): void
     {
         $calls = 0;
         $factory = static function () use (&$calls): object {
@@ -82,19 +80,18 @@ class AnalyticsTrackingTest extends TestCase
             };
         };
 
-        $system = $this->createSystemWithLogger();
-        $method = new ReflectionMethod($system, 'trackAnalytics');
+        $logger = new NullLogger();
 
         unset($_SERVER['REQUEST_URI']);
-        $method->invoke($system, $factory);
+        RequestTelemetry::track($logger, $factory);
         $this->assertSame(0, $calls);
 
         $_SERVER['REQUEST_URI'] = '/admin/dashboard';
-        $method->invoke($system, $factory);
+        RequestTelemetry::track($logger, $factory);
         $this->assertSame(0, $calls);
     }
 
-    public function testTrackAnalyticsTracksNonAdminRoutesAndEndpoints(): void
+    public function testTrackRecordsNonAdminRoutesAndEndpoints(): void
     {
         $calls = 0;
         $factory = static function () use (&$calls): object {
@@ -113,19 +110,18 @@ class AnalyticsTrackingTest extends TestCase
             };
         };
 
-        $system = $this->createSystemWithLogger();
-        $method = new ReflectionMethod($system, 'trackAnalytics');
+        $logger = new NullLogger();
 
         $_SERVER['REQUEST_URI'] = '/api/posts';
-        $method->invoke($system, $factory);
+        RequestTelemetry::track($logger, $factory);
 
         $_SERVER['REQUEST_URI'] = '/blog/hello-world';
-        $method->invoke($system, $factory);
+        RequestTelemetry::track($logger, $factory);
 
         $this->assertSame(2, $calls);
     }
 
-    public function testTrackAnalyticsLogsAndSwallowsTrackerExceptions(): void
+    public function testTrackLogsAndSwallowsTrackerExceptions(): void
     {
         $logger = new class extends AbstractLogger {
             /** @var array<int, array{level: mixed, message: string}> */
@@ -137,11 +133,8 @@ class AnalyticsTrackingTest extends TestCase
             }
         };
 
-        $system = $this->createSystemWithLogger($logger);
-        $method = new ReflectionMethod($system, 'trackAnalytics');
-
         $_SERVER['REQUEST_URI'] = '/api/posts';
-        $method->invoke($system, static function (): object {
+        RequestTelemetry::track($logger, static function (): object {
             return new class {
                 public function track(): void
                 {
@@ -153,23 +146,5 @@ class AnalyticsTrackingTest extends TestCase
         $this->assertCount(1, $logger->records);
         $this->assertSame('warning', $logger->records[0]['level']);
         $this->assertSame('analytics tracking failed', $logger->records[0]['message']);
-    }
-
-    /**
-     * Build a System instance without triggering global Whoops handler registration.
-     *
-     * @param \Psr\Log\LoggerInterface|null $logger Optional logger instance.
-     * @return System
-     */
-    private function createSystemWithLogger(?\Psr\Log\LoggerInterface $logger = null): System
-    {
-        $reflection = new ReflectionClass(System::class);
-        /** @var System $system */
-        $system = $reflection->newInstanceWithoutConstructor();
-
-        $loggerProp = new ReflectionProperty(System::class, 'logger');
-        $loggerProp->setValue($system, $logger ?? new \Psr\Log\NullLogger());
-
-        return $system;
     }
 }

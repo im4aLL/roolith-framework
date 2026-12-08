@@ -4,7 +4,7 @@ namespace Tests;
 
 use App\Core\ConfigValidator;
 use App\Core\Exceptions\Exception;
-use App\Core\System;
+use App\Core\SecurityHeaders;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Roolith\Configuration\Config;
@@ -24,12 +24,12 @@ class SecurityHeadersCspTest extends TestCase
         }
 
         Config::reset();
-        System::resetCspNonce();
+        SecurityHeaders::resetCspNonce();
     }
 
     protected function tearDown(): void
     {
-        System::resetCspNonce();
+        SecurityHeaders::resetCspNonce();
         Config::reset();
         parent::tearDown();
     }
@@ -59,8 +59,8 @@ class SecurityHeadersCspTest extends TestCase
             ],
         ]);
 
-        $headers = System::securityHeaders();
-        $nonce = System::cspNonce();
+        $headers = SecurityHeaders::headers();
+        $nonce = SecurityHeaders::cspNonce();
 
         $this->assertSame(
             "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; script-src 'self' https://cdn.jsdelivr.net 'nonce-{$nonce}'; connect-src 'self' https://cdn.jsdelivr.net",
@@ -70,14 +70,14 @@ class SecurityHeadersCspTest extends TestCase
 
     public function testCspNonceIsStableWithinRequestAndChangesAfterReset(): void
     {
-        $first = System::cspNonce();
-        $second = System::cspNonce();
+        $first = SecurityHeaders::cspNonce();
+        $second = SecurityHeaders::cspNonce();
 
         $this->assertSame($first, $second);
         $this->assertNotSame('', $first);
 
-        System::resetCspNonce();
-        $afterReset = System::cspNonce();
+        SecurityHeaders::resetCspNonce();
+        $afterReset = SecurityHeaders::cspNonce();
 
         $this->assertNotSame($first, $afterReset);
     }
@@ -92,7 +92,7 @@ class SecurityHeadersCspTest extends TestCase
 
         $this->assertSame(
             "default-src 'self'; script-src 'self' 'unsafe-inline'",
-            System::securityHeaders()['Content-Security-Policy']
+            SecurityHeaders::headers()['Content-Security-Policy']
         );
 
         $this->setConfigValues([
@@ -103,7 +103,7 @@ class SecurityHeadersCspTest extends TestCase
 
         $this->assertSame(
             "default-src 'self'; script-src 'none'",
-            System::securityHeaders()['Content-Security-Policy']
+            SecurityHeaders::headers()['Content-Security-Policy']
         );
     }
 
@@ -115,7 +115,7 @@ class SecurityHeadersCspTest extends TestCase
             'forceNonWww' => true,
         ]);
 
-        $headers = System::securityHeaders();
+        $headers = SecurityHeaders::headers();
 
         $this->assertSame("default-src 'self'", $headers['Content-Security-Policy']);
     }
@@ -128,7 +128,7 @@ class SecurityHeadersCspTest extends TestCase
             ],
         ]);
 
-        $headers = System::securityHeaders();
+        $headers = SecurityHeaders::headers();
 
         $this->assertSame(
             "default-src 'self'; style-src 'self' https://cdn.jsdelivr.net",
@@ -144,7 +144,7 @@ class SecurityHeadersCspTest extends TestCase
             ],
         ]);
 
-        $headers = System::securityHeaders();
+        $headers = SecurityHeaders::headers();
 
         $this->assertSame(
             "default-src 'self'; style-src 'self' https://cdn.jsdelivr.net",

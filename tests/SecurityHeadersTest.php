@@ -1,7 +1,7 @@
 <?php
 namespace Tests;
 
-use App\Core\System;
+use App\Core\SecurityHeaders;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,7 +16,7 @@ class SecurityHeadersTest extends TestCase
      */
     public function testSecurityHeadersContainBaseline(): void
     {
-        $headers = System::securityHeaders();
+        $headers = SecurityHeaders::headers();
 
         $this->assertSame("default-src 'self'", $headers['Content-Security-Policy']);
         $this->assertSame('nosniff', $headers['X-Content-Type-Options']);

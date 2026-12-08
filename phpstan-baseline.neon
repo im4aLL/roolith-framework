@@ -85,12 +85,6 @@ parameters:
 			path: app/Core/SessionRateLimiter.php
 
 		-
-			message: '#^Constant APP_ROOT not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: app/Core/System.php
-
-		-
 			message: '#^Constant APP_VIEW_ROOT not found\.$#'
 			identifier: constant.notFound
 			count: 1
