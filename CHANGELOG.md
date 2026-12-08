@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog (Added, Changed, Fixed).
 
+## [5.2.0] - 2026-12-07
+
+### Added
+
+- Security: configurable `csp` directives in `config/config.php` (validated by `ConfigValidator`) and per-request script nonces via `System::cspNonce()` and `cspNonce()`.
+- Config: `DB_PORT` environment variable support in `config/config.php` and `.env.example`.
+- CMS: interactive CLI installer `install-cms.php` for extracting `installer.zip`, resolving file conflicts, enabling `APP_ENABLE_CMS`, installing frontend dependencies, and cleaning up.
+- Dependencies: updated `roolith/router` to `^2.2` (adds `Roolith\Route\NextMiddleware` abstract base class with response helpers).
+- Docs: updated VitePress documentation for `install-cms.php`, `DB_PORT`, configurable CSP and `cspNonce()`, and `NextMiddleware`.
+
+### Changed
+
+- Utils: renamed `App\Utils\Arr` to `App\Utils\Util`.
+- CLI: unified framework bootstrap order in `Cli::bootFramework()`.
+
 ## Unreleased
 
 ### Added
