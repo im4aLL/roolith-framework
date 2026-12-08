@@ -674,7 +674,11 @@ class Util
         $result = [];
 
         foreach ($array as $key => $value) {
-            $newArray = self::dot($value);
+            if (!is_array($value) && !is_object($value)) {
+                continue;
+            }
+
+            $newArray = self::dot(self::_toArray($value));
 
             if (isset($newArray[$name])) {
                 $result[] = $newArray[$name];
@@ -682,6 +686,25 @@ class Util
         }
 
         return $result;
+    }
+
+    /**
+     * Recursively convert an array or object into an array
+     *
+     * @param array<mixed>|object $data Source array or object.
+     * @return array<mixed> Converted array.
+     */
+    private static function _toArray(array|object $data): array
+    {
+        $items = is_object($data) ? get_object_vars($data) : $data;
+
+        foreach ($items as $key => $item) {
+            if (is_array($item) || is_object($item)) {
+                $items[$key] = self::_toArray($item);
+            }
+        }
+
+        return $items;
     }
 
     /**

@@ -67,4 +67,23 @@ class ArrAndCollectionRegressionTest extends TestCase
         $this->assertEquals(4, Collection::make([1, 2, 3])->avg(fn($x) => $x * 2));
         $this->assertNull(Collection::make([])->avg());
     }
+
+    /**
+     * pluck() must convert stdClass items and nested objects to arrays before dot flattening.
+     *
+     * @return void
+     */
+    public function testPluckHandlesObjectsAndNestedObjects(): void
+    {
+        $rows = [
+            (object) ['category_id' => 10, 'meta' => (object) ['name' => 'News']],
+            (object) ['category_id' => 20, 'meta' => (object) ['name' => 'Tech']],
+            ['category_id' => 30, 'meta' => (object) ['name' => 'Guides']],
+            null,
+            'invalid',
+        ];
+
+        $this->assertSame([10, 20, 30], Util::pluck($rows, 'category_id'));
+        $this->assertSame(['News', 'Tech', 'Guides'], Util::pluck($rows, 'meta.name'));
+    }
 }
