@@ -8,6 +8,31 @@ Middleware runs a check before a route handler. Either it lets the request throu
 php roolith generate middleware AuthMiddleware
 ```
 
+Extend `Roolith\Route\NextMiddleware` for built-in response helpers (`toResponse()`, `redirect()`, `json()`, `html()`, `abort()`), or implement `Roolith\Route\Interfaces\NextMiddlewareInterface` directly when you prefer a pure contract:
+
+```php
+<?php
+namespace App\Middlewares;
+
+use Roolith\Route\NextMiddleware;
+use Roolith\Route\Request as RouterRequest;
+
+class CheckTokenMiddleware extends NextMiddleware
+{
+    public function process(RouterRequest $request, callable $next): mixed
+    {
+        if (!$request->get('token')) {
+            return $this->abort(403, 'Missing token.');
+        }
+
+        return $this->toResponse($next($request))
+            ->setHeader('X-Checked', '1');
+    }
+}
+```
+
+Or with `NextMiddlewareInterface` directly (without extending `NextMiddleware`):
+
 ```php
 <?php
 namespace App\Middlewares;
@@ -15,7 +40,7 @@ namespace App\Middlewares;
 use Roolith\Route\Interfaces\NextMiddlewareInterface;
 use Roolith\Route\Request as RouterRequest;
 
-class AuthMiddleware implements NextMiddlewareInterface
+class PassThroughMiddleware implements NextMiddlewareInterface
 {
     public function process(RouterRequest $request, callable $next): mixed
     {
@@ -24,7 +49,30 @@ class AuthMiddleware implements NextMiddlewareInterface
 }
 ```
 
-To block, return a response instead of calling `$next()`. Middleware classes live in `app/Middlewares`.
+Middleware classes live in `app/Middlewares`. Stacked middleware runs in registration order (outer group first) as an onion: `M1-pre -> M2-pre -> handler -> M2-post -> M1-post`. Not calling `$next($request)` stops the chain before the controller runs.
+
+### Response helpers (`NextMiddleware`)
+
+| Helper | What it does |
+| --- | --- |
+| `$this->toResponse($result)` | Normalizes any `$next($request)` return value into a `Roolith\Route\Response` instance |
+| `$this->redirect($url, $status = 302)` | Builds a redirect `Response` without emitting headers immediately |
+| `$this->json($data, $status = 200)` | Builds a JSON `Response` with the given status code |
+| `$this->html($content, $status = 200)` | Builds an HTML `Response` with the given status code |
+| `$this->abort($status = 403, $message = '')` | Builds an error `Response` with the given status code and body |
+
+### Return contract
+
+| Return value | Meaning |
+| --- | --- |
+| `false` (without calling `$next`) | Block with `Invalid request` and `$status_code` (default `403`) |
+| `Roolith\Route\Response` | Emit directly (status, headers, and body; `Location` / `3xx` = redirect) |
+| `string` / `array\|object` | Emit as HTML / JSON via `Response::body()` |
+| `true` / `null` | Continue chain automatically (same as `return $next($request)`) |
+| `return $next($request)` | Pass downstream result through, optionally transformed |
+| `throw` | Logged and converted to a generic `500` response |
+
+Legacy `Roolith\Route\Middleware` (`process(Request $request, Response $response): bool`) continues to work as a gate inside mixed chains.
 
 ## Attaching to routes
 
