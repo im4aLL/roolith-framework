@@ -4,7 +4,7 @@ namespace App\Core;
 
 use App\Core\Interfaces\FileInterface;
 use App\Core\Interfaces\RequestInterface;
-use App\Utils\Arr;
+use App\Utils\Util;
 
 /**
  * HTTP request facade over POST, GET, and php://input streams.
@@ -404,7 +404,7 @@ class Request implements RequestInterface
     {
         $inputs = self::all();
 
-        return Arr::only($inputs, $name);
+        return Util::only($inputs, $name);
     }
 
     /**
@@ -417,7 +417,7 @@ class Request implements RequestInterface
     {
         $inputs = self::all();
 
-        return Arr::except($inputs, $name);
+        return Util::except($inputs, $name);
     }
 
     /**

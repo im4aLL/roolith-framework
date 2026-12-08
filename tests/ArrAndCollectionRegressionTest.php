@@ -1,7 +1,7 @@
 <?php
 namespace Tests;
 
-use App\Utils\Arr;
+use App\Utils\Util;
 use App\Utils\Collection;
 use PHPUnit\Framework\TestCase;
 
@@ -18,7 +18,7 @@ class ArrAndCollectionRegressionTest extends TestCase
     public function testBcAliasResolvesToArr(): void
     {
         $this->assertTrue(class_exists('App\Utils\_'));
-        $this->assertTrue(is_a('App\Utils\_', 'App\Utils\Arr', true));
+        $this->assertTrue(is_a('App\Utils\_', 'App\Utils\Util', true));
     }
 
     /**
@@ -28,7 +28,7 @@ class ArrAndCollectionRegressionTest extends TestCase
      */
     public function testBcAliasDelegatesToArr(): void
     {
-        $this->assertSame(Arr::join(['a', 'b'], ','), \App\Utils\_::join(['a', 'b'], ','));
+        $this->assertSame(Util::join(['a', 'b'], ','), \App\Utils\_::join(['a', 'b'], ','));
     }
 
     /**

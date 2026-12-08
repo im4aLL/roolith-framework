@@ -22,7 +22,7 @@ Request::except('password');
 
 `all()` returns raw inputs split by method: POST merges raw `$_POST` plus files under `_files` only when at least one file is present, GET returns raw `$_GET`, and all other methods return the parsed stream inputs. Values stay raw unless you pass `['sanitize' => true]`, which is only for narrow slug or email paths.
 
-`only()` plus `except()` accept a string or array via `Arr::only` plus `Arr::except`. Use `Sanitize::param()`, `Sanitize::params()`, or `Sanitize::email()` only for those narrow slug or email cases.
+`only()` plus `except()` accept a string or array via `Util::only` plus `Util::except`. Use `Sanitize::param()`, `Sanitize::params()`, or `Sanitize::email()` only for those narrow slug or email cases.
 
 ```php
 use App\Core\Request;

@@ -1,15 +1,15 @@
 # Array Helpers
 
-The `Arr` utility class provides handy array methods (`App\Utils\Arr`). `App\Utils\_` remains as a BC alias via `class_alias` but is deprecated since PHP 8.4 which deprecates `_` as a standalone class name, so new code should use `Arr`.
+The `Util` utility class provides handy array methods (`App\Utils\Util`). `App\Utils\_` remains as a BC alias via `class_alias` but is deprecated since PHP 8.4 which deprecates `_` as a standalone class name, so new code should use `Util`.
 
 ```php
-use App\Utils\Arr;
+use App\Utils\Util;
 
-Arr::only(['name' => 'hadi', 'age' => 33], 'name');
+Util::only(['name' => 'hadi', 'age' => 33], 'name');
 
-Arr::only(['name' => 'hadi', 'age' => 33, 'something' => 'else'], ['name', 'something']);
+Util::only(['name' => 'hadi', 'age' => 33, 'something' => 'else'], ['name', 'something']);
 
-Arr::drop([1, 2, 3, 4, 5]);
+Util::drop([1, 2, 3, 4, 5]);
 ```
 
 ## Method List
@@ -68,17 +68,17 @@ Arr::drop([1, 2, 3, 4, 5]);
 ## Additional Signatures
 
 ```php
-Arr::exceptByValue(array $array, array $values): array;
-Arr::compareArrays(array $oldArray, array $newArray): array; // ['added', 'removed', 'unchanged', 'summary']
-Arr::isJson(mixed $string): bool;
-Arr::toCamelCase(string $text): string;
-Arr::toTitleCase(string $text): string;
-Arr::countObject(object $object): int;
-Arr::pascalCaseToSnakeCase(string $input): string;
-Arr::arrayToObject(array $array): object;
-Arr::slug(string $title): string;
-Arr::isAssociativeArray(array $array): bool;
-Arr::isSameArray(array $array1, array $array2): bool;
+Util::exceptByValue(array $array, array $values): array;
+Util::compareArrays(array $oldArray, array $newArray): array; // ['added', 'removed', 'unchanged', 'summary']
+Util::isJson(mixed $string): bool;
+Util::toCamelCase(string $text): string;
+Util::toTitleCase(string $text): string;
+Util::countObject(object $object): int;
+Util::pascalCaseToSnakeCase(string $input): string;
+Util::arrayToObject(array $array): object;
+Util::slug(string $title): string;
+Util::isAssociativeArray(array $array): bool;
+Util::isSameArray(array $array1, array $array2): bool;
 ```
 
 ## Quirks

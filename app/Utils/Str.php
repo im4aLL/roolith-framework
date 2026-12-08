@@ -18,6 +18,6 @@ class Str
         $languageInstance = Lang::getInstance();
         $messages = $languageInstance->getMessages($lang);
 
-        return Arr::get($messages, $name);
+        return Util::get($messages, $name);
     }
 }

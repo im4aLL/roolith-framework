@@ -170,9 +170,9 @@ The base `Model` binds one class to one table (`protected string $table`) plus p
 
 `Language` lazy-loads `lang/{locale}/message.php` dictionaries; the global `trans()` helper (with `__()` as a BC alias) resolves dotted keys for the active locale from `Settings::getLang()`. Missing keys or locales return null so views fall back. Adding a locale is adding one directory plus message file, with no code change.
 
-### 6.10 Standard utilities (`app/Utils/Arr.php` plus `_` BC alias, `Collection.php`, `Str.php`, `FS.php`, `functions.php`, `app/Support/*`, `ApiResponseTransformer.php`)
+### 6.10 Standard utilities (`app/Utils/Util.php` plus `_` BC alias, `Collection.php`, `Str.php`, `FS.php`, `functions.php`, `app/Support/*`, `ApiResponseTransformer.php`)
 
-Framework-wide helpers with no HTTP or DB dependencies: array manipulation (`Arr`), fluent lists (`Collection`), strings and messages (`Str`), filesystem (`FS`), and namespaced supports (`App\Support\Debug` for CLI-aware `p()`, `Url` for `url()` plus `route()`, `Translator` for `trans()` plus `__()`, `Redirect` for `redirect()`, `Html` for `escape()`, `IdGenerator` for crypto IDs) with thin global BC aliases in `functions.php`, plus IP detection, dates via Carbon, and Vite tags. `ApiResponseTransformer` standardizes JSON-style envelopes as `{status, payload, message}` for API actions.
+Framework-wide helpers with no HTTP or DB dependencies: array manipulation (`Util`), fluent lists (`Collection`), strings and messages (`Str`), filesystem (`FS`), and namespaced supports (`App\Support\Debug` for CLI-aware `p()`, `Url` for `url()` plus `route()`, `Translator` for `trans()` plus `__()`, `Redirect` for `redirect()`, `Html` for `escape()`, `IdGenerator` for crypto IDs) with thin global BC aliases in `functions.php`, plus IP detection, dates via Carbon, and Vite tags. `ApiResponseTransformer` standardizes JSON-style envelopes as `{status, payload, message}` for API actions.
 
 ### 6.11 Platform packages (`vendor/roolith/*`, `vendor/nesbot/carbon`, `vendor/filp/whoops`)
 

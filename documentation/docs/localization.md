@@ -13,7 +13,7 @@ lang/
 
 ## Getting a Message
 
-Use the `trans()` helper (with `__()` as a BC alias) with a dot path key. `Translator::trans(string $key): mixed` calls `Str::getMessage()` which resolves `Arr::get()` dot notation against the active locale catalog. Missing keys or locales return null, so coalesce to a default.
+Use the `trans()` helper (with `__()` as a BC alias) with a dot path key. `Translator::trans(string $key): mixed` calls `Str::getMessage()` which resolves `Util::get()` dot notation against the active locale catalog. Missing keys or locales return null, so coalesce to a default.
 
 ```php
 trans('errors.required') ?? 'This field is required'; // This field is required

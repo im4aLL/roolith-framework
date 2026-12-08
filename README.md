@@ -195,7 +195,7 @@ View files are in `views/` and view files are straight forward [documentation](h
 
 ### Request
 
-`Request::input()` returns raw values (no stripping); validate by type, escape at render with `escape()`. `only()` plus `except()` accept a string or array via `_::only` plus `_::except`. JSON bodies parse via `php://input`; `all()` returns raw plus `_files` on POST. Pass `['sanitize' => true]` only for narrow slug or email paths.
+`Request::input()` returns raw values (no stripping); validate by type, escape at render with `escape()`. `only()` plus `except()` accept a string or array via `Util::only` plus `Util::except`. JSON bodies parse via `php://input`; `all()` returns raw plus `_files` on POST. Pass `['sanitize' => true]` only for narrow slug or email paths.
 
 ```php
 Request::input('page');
@@ -360,9 +360,9 @@ escape($raw); // render-time escaping for views
 
 Example:
 ```php
-_::only(['name' => 'hadi', 'age' => 33], 'name');
-_::only(['name' => 'hadi', 'age' => 33, 'something' => 'else'], ['name', 'something']);
-_::drop([1, 2, 3, 4, 5]);
+Util::only(['name' => 'hadi', 'age' => 33], 'name');
+Util::only(['name' => 'hadi', 'age' => 33, 'something' => 'else'], ['name', 'something']);
+Util::drop([1, 2, 3, 4, 5]);
 ```
 
 List of methods - 

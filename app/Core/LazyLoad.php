@@ -2,7 +2,7 @@
 namespace App\Core;
 
 use App\Models\Model;
-use App\Utils\Arr;
+use App\Utils\Util;
 use Throwable;
 use Traversable;
 
@@ -91,7 +91,7 @@ class LazyLoad
      */
     public function with(string $model, string $foreignKey, string $localKey = 'id'): static
     {
-        $this->loadArray[] = Arr::arrayToObject([
+        $this->loadArray[] = Util::arrayToObject([
             'model' => $model,
             'foreignKey' => $foreignKey,
             'localKey' => $localKey,
@@ -216,7 +216,7 @@ class LazyLoad
             return;
         }
 
-        $key = Arr::pascalCaseToSnakeCase($last);
+        $key = Util::pascalCaseToSnakeCase($last);
         $ids = [];
 
         foreach ($this->result as $item) {

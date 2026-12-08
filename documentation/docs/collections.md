@@ -63,7 +63,7 @@ Other chainable calls you will use often: `filter`, `map`, `where`, `sort` / `so
 
 ## Str
 
-`Str` is intentionally small: `Str::getMessage()` reads one dotted key from the active locale catalog (see [Localization](/localization)). It resolves the locale via `Settings::getLang()`, loads the catalog, and applies `Arr::get()` dot notation. Missing keys return `null`.
+`Str` is intentionally small: `Str::getMessage()` reads one dotted key from the active locale catalog (see [Localization](/localization)). It resolves the locale via `Settings::getLang()`, loads the catalog, and applies `Util::get()` dot notation. Missing keys return `null`.
 
 ```php
 use App\Utils\Str;
