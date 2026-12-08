@@ -650,5 +650,18 @@ function printNextSteps(bool $envEnabled, array $missingPackages, bool $assetsBu
         $step++;
     }
 
+    fwrite(STDOUT, "{$step}. Add the following \"csp\" configuration in config/config.php:\n");
+    fwrite(STDOUT, <<<'TEXT'
+    "csp" => [
+        "style-src" => ["'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
+        "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
+        "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
+        "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+        "connect-src" => ["https://cdn.jsdelivr.net"]
+    ]
+
+TEXT);
+    $step++;
+
     fwrite(STDOUT, "{$step}. Remove install-cms.php once installation is complete.\n\n");
 }

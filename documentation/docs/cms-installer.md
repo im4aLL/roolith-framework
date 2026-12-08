@@ -26,7 +26,7 @@ What `install-cms.php` does:
 3. Offers to set `APP_ENABLE_CMS=1` in `.env`.
 4. Inspects `package.json` for CMS frontend dependencies (`jquery`, `quill`, `roolith-css`), and in interactive mode offers to run `npm install` for missing packages and `npm run build` (skipped under `--yes` and printed in next steps instead).
 5. Offers to delete `installer.zip` once extraction succeeds.
-6. Prints the remaining manual steps: import `cms-install.sql` (clean) or `cms-with-sample-data.sql` (with sample data), log in at the admin panel with `admin@roolith.com` / `123456` and change the password immediately, run any skipped `npm` steps, and delete `install-cms.php` when finished.
+6. Prints the remaining manual steps: import `cms-install.sql` (clean) or `cms-with-sample-data.sql` (with sample data), log in at the admin panel with `admin@roolith.com` / `123456` and change the password immediately, run any skipped `npm` steps, add the CMS `csp` configuration to `config/config.php`, and delete `install-cms.php` when finished.
 
 ## Enabling CMS
 
@@ -37,7 +37,19 @@ What `install-cms.php` does:
 APP_ENABLE_CMS=1
 ```
 
-3. Core mounts `app/Http/cms-routes.php` plus `app/Utils/Admin/functions.php` only when the flag is on and those files exist. Missing files are skipped so core boots without the asset. The legacy `cms-constant.php` file is still loaded when present for existing deploys.
+3. Add the CMS `csp` configuration in `config/config.php`:
+
+```php
+"csp" => [
+    "style-src" => ["'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
+    "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
+    "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
+    "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+    "connect-src" => ["https://cdn.jsdelivr.net"]
+]
+```
+
+4. Core mounts `app/Http/cms-routes.php` plus `app/Utils/Admin/functions.php` only when the flag is on and those files exist. Missing files are skipped so core boots without the asset. The legacy `cms-constant.php` file is still loaded when present for existing deploys.
 
 ## Release asset flow
 
