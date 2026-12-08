@@ -17,7 +17,7 @@ Set `database` to `null` to run without a database (see [Configuration](/configu
 
 ## Supported Databases
 
-MySQL is the default; PostgreSQL (`pgsql`) and SQLite work via `type` plus `port` keys, and any other PDO driver works with a raw DSN string such as `$db->connect('sqlite::memory:');`.
+MySQL is the default (configure `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, and optional `DB_PORT` in `.env`); PostgreSQL (`pgsql`) and SQLite work via `type` plus `port` keys, and any other PDO driver works with a raw DSN string such as `$db->connect('sqlite::memory:');`.
 
 ## Raw Query
 

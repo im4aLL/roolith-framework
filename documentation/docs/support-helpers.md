@@ -10,6 +10,7 @@ The `App\Support` classes handle URLs, redirects, HTML escaping, translations, d
 | Translations | `App\Support\Translator` | `trans()`, `__()` | Dotted-key messages for the active locale |
 | Debugging | `App\Support\Debug` | `p()` | Inspect values during development |
 | IDs | `App\Support\IdGenerator` | `generateUniqueAlphaNumericNumber()`, `generateUniqueNumber()` | Crypto-random identifiers |
+| CSP nonces | `App\Core\System::cspNonce()` | `cspNonce()` | Per-request `Content-Security-Policy` script nonce (see [Security](/security)) |
 
 ## URLs
 

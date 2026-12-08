@@ -18,6 +18,7 @@ DB_HOST=localhost
 DB_NAME=roolith_cms
 DB_USER=root
 DB_PASS=
+# DB_PORT=
 ```
 
 Commit `.env.example` with dummy values so collaborators know what is required. Never commit `.env`.

@@ -12,7 +12,7 @@ cp .env.example .env
 | --- | --- | --- |
 | Site URL | `APP_URL` | `http://localhost:8080/` |
 | Environment | `APP_ENV` | `production` (only exact `development` enables verbose errors) |
-| Database host / name / user / pass | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` | empty (runs without a database) |
+| Database host / name / user / pass / port | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_PORT` | empty (runs without a database; `DB_PORT` optional) |
 | Force non-www (`1`) or www (`0`) | `FORCE_NON_WWW` | `1` |
 | Asset version | `APP_VERSION` | `time()` in development, `1.0.0` otherwise |
 | Vite dev server | `VITE_DEV_SERVER` | empty (uses built assets) |
@@ -83,6 +83,7 @@ These keys are optional. You do not need them in `config/config.php` - setting `
 | `sessionLifetime` | `SESSION_LIFETIME` | `0` (until browser closes) |
 | `trustedProxies` | `TRUSTED_PROXIES` | empty (trust none) |
 | `securityHeaders` | `SECURITY_HEADERS` | `true` (on) |
+| `csp` | none (`config/config.php` only) | `[]` (`default-src 'self'`) |
 
 ### logPath
 
@@ -180,6 +181,21 @@ TRUSTED_PROXIES=10.0.0.1,10.0.0.2
 ```php
 'securityHeaders' => filter_var(Env::get('SECURITY_HEADERS', '1'), FILTER_VALIDATE_BOOLEAN),
 ```
+
+### csp
+
+- Env: none; configured in `config/config.php`, default `[]` (`default-src 'self'` via `App\Core\System::securityHeaders()`)
+- Allowed: associative array mapping non-empty directive names (e.g. `style-src`, `font-src`, `img-src`, `script-src`) to non-empty arrays of source strings (`'self'` is prepended automatically unless `'none'` is present; `script-src` also receives a per-request `'nonce-...'` token unless `'none'` or `'unsafe-inline'` is set)
+- Override:
+
+```php
+'csp' => [
+    'style-src' => ['https://cdn.jsdelivr.net'],
+    'img-src' => ['data:'],
+],
+```
+
+See [Security](/security) for per-request nonces via `cspNonce()`.
 
 ## Going further
 

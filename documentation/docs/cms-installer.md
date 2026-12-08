@@ -1,13 +1,39 @@
-# CMS installer (release asset)
+# CMS installer
 
-The optional CMS admin sources ship as `installer.zip`, which stays tracked in git for reference and local install (231K, owner decision Sep 2026). The zip is opaque and cannot be reviewed, so it is omitted from distribution artifacts via `composer create-project` exclusions. CMS mode is an explicit opt-in via the `APP_ENABLE_CMS` env flag.
+The optional CMS admin sources ship as `installer.zip`, which stays tracked in git for reference and local install (218K, owner decision Sep 2026). The zip is opaque and cannot be reviewed, so it is omitted from distribution artifacts via `composer create-project` exclusions. CMS mode is an explicit opt-in via the `APP_ENABLE_CMS` env flag.
+
+## Interactive CLI installer (`install-cms.php`)
+
+For local installs, run the interactive CLI installer from the project root (requires PHP CLI with the `zip` extension):
+
+```bash
+php install-cms.php
+```
+
+Available options:
+
+| Option | Description |
+| --- | --- |
+| `--zip=<path>` | Path to `installer.zip` (default: `./installer.zip`) |
+| `--target=<dir>` | Target project root directory (default: script directory) |
+| `-y`, `--yes` | Skip confirmation prompts when there are no file conflicts |
+| `-h`, `--help` | Show usage help |
+
+What `install-cms.php` does:
+
+1. Extracts `installer.zip` into the target directory, stripping the leading `installer/` prefix and guarding against path traversal.
+2. Checks for existing files that would be overwritten and, when conflicts exist, prompts once to `[o]verwrite`, `[k]eep both (.new)`, or `[a]bort`.
+3. Offers to set `APP_ENABLE_CMS=1` in `.env`.
+4. Inspects `package.json` for CMS frontend dependencies (`jquery`, `quill`, `roolith-css`), and in interactive mode offers to run `npm install` for missing packages and `npm run build` (skipped under `--yes` and printed in next steps instead).
+5. Offers to delete `installer.zip` once extraction succeeds.
+6. Prints the remaining manual steps: import `cms-install.sql` (clean) or `cms-with-sample-data.sql` (with sample data), log in at the admin panel with `admin@roolith.com` / `123456` and change the password immediately, run any skipped `npm` steps, and delete `install-cms.php` when finished.
 
 ## Enabling CMS
 
-1. Install the CMS release asset for your version (see Release asset below).
-2. Set in `.env`:
+1. Run `php install-cms.php` or manually extract the CMS release asset for your version (see Release asset flow below).
+2. Set in `.env` (done automatically if you accept the installer prompt):
 
-```
+```ini
 APP_ENABLE_CMS=1
 ```
 
@@ -23,17 +49,16 @@ gh release upload v1.2.0 installer.zip --clobber
 shasum -a 256 installer.zip
 # paste the printed hash into the release notes as the checksum
 
-# Deployer: fetch plus verify plus install
+# Deployer: fetch plus verify plus extract
 gh release download v1.2.0 --pattern 'installer.zip' --dir /tmp
 shasum -a 256 /tmp/installer.zip  # compare with the hash in the release notes
-unzip -o /tmp/installer.zip -d /tmp/cms-asset
-cp -R /tmp/cms-asset/installer/* /path/to/app/
+php install-cms.php --zip=/tmp/installer.zip
 ```
 
 Tracked binary (kept in git per owner decision Sep 2026, for reference and local install only - never ships in dist):
 
-- Size: 231K, 660620 bytes unpacked, 128 files
-- SHA256: `8f9dba0725e509a321002c6db0a41086f6f64717d83b3017a669938659bcd45b`
+- Size: 218K, 654275 bytes unpacked, 96 files
+- SHA256: `abbd5959991ee2e1bc33924f2ac11267d3a42df1e40d6fd7a739552ab66e35cc`
 - Top paths: `installer/cms-constant.php`, `installer/cms-install.sql`, `installer/cms-with-sample-data.sql`, `installer/install.md`, `installer/app/Http/cms-routes.php`, `installer/app/Controllers/Admin/`, `installer/app/Models/Admin/`, `installer/app/Utils/Admin/`, `installer/source/js/admin/admin.js`, `installer/source/scss/admin/admin.scss`, `installer/views/admin/`
 
 New releases MUST publish a fresh checksum; do not reuse the hash above.

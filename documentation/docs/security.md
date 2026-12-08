@@ -16,7 +16,29 @@ This page is the central reference. Feature pages link here instead of repeating
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Same-origin requests send the full URL. Cross-origin requests send only the origin on https, and nothing on https-to-http downgrades. |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | Pins https for one year including subdomains. Sent only on https requests because browsers ignore it over plain http. |
 
-The `default-src 'self'` policy blocks inline `<script>` and `<style>` blocks and remote hosts such as a Vite dev server. When you need inline code or Vite HMR, extend or override the policy in your reverse proxy or view layer.
+The `default-src 'self'` policy blocks inline `<script>` and `<style>` blocks and remote hosts such as a Vite dev server. When your app needs external assets or inline scripts, configure the `csp` key in `config/config.php` (or override the header in your reverse proxy).
+
+### Content-Security-Policy and nonces
+
+Add an optional `csp` map in `config/config.php` (or an environment override such as `config/development.config.php`). `default-src 'self'` is always included as the baseline, `'self'` is prepended automatically to every configured directive unless `'none'` is present, and `ConfigValidator` validates the shape at boot:
+
+```php
+// config/config.php
+'csp' => [
+    'style-src' => ['https://cdn.jsdelivr.net'],
+    'font-src' => ['https://fonts.gstatic.com'],
+    'img-src' => ['data:'],
+    'script-src' => ['https://cdn.jsdelivr.net'],
+],
+```
+
+When `script-src` is configured without `'none'` or `'unsafe-inline'`, `App\Core\System::securityHeaders()` automatically appends a per-request `'nonce-<token>'` generated once per request by `App\Core\System::cspNonce()`. Use the global `cspNonce()` helper in your views so inline `<script>` tags match the response header:
+
+```php
+<script nonce="<?= escape(cspNonce()) ?>">
+    // inline script allowed by the per-request CSP nonce
+</script>
+```
 
 ### Turning headers off
 
