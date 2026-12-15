@@ -657,7 +657,8 @@ function printNextSteps(bool $envEnabled, array $missingPackages, bool $assetsBu
         "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
         "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
         "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-        "connect-src" => ["https://cdn.jsdelivr.net"]
+        "connect-src" => ["https://cdn.jsdelivr.net"],
+        "frame-src" => ["https://youtube.com", "https://www.youtube.com", "https://www.youtube-nocookie.com"]
     ]
 
 TEXT);
