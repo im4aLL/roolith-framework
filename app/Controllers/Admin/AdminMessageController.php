@@ -3,6 +3,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\ApiResponseTransformer;
 use App\Core\Request;
+use App\Core\Response;
 use App\Core\Rules;
 use App\Core\Validator;
 use App\Models\Admin\AdminMessage;
@@ -57,19 +58,19 @@ class AdminMessageController extends AdminBaseController
     {
     }
 
-    public function update($id): void
+    public function update($id): Response
     {
         $message = AdminMessage::orm()->find($id);
         AdminMessage::orm()->update(['is_seen' => $message->is_seen === 1 ? 0 : 1], ['id' => $id]);
 
-        redirectToRoute('admin.messages.index');
+        return redirectToRoute('admin.messages.index');
     }
 
-    public function destroy($id): void
+    public function destroy($id): Response
     {
         AdminMessage::orm()->delete(['id' => $id]);
 
-        redirectToRoute('admin.messages.index');
+        return redirectToRoute('admin.messages.index');
     }
 
     /**

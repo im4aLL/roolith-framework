@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 use App\Core\ApiResponseTransformer;
 use App\Core\Exceptions\Exception;
 use App\Core\Request;
+use App\Core\Response;
 use App\Core\Rules;
 use App\Core\Storage;
 use App\Core\Validator;
@@ -56,7 +57,7 @@ class AdminModuleSettingController extends AdminBaseController
         return $this->view('admin/module-setting/admin-module-setting-create', $data);
     }
 
-    public function store(): string
+    public function store(): Response|string
     {
         $data = Request::all();
 
@@ -68,7 +69,7 @@ class AdminModuleSettingController extends AdminBaseController
 
         if ($validator->fails()) {
             Storage::temp($this->formErrorKey, $validator->errors());
-            redirectToRoute('admin.module-settings.create');
+            return redirectToRoute('admin.module-settings.create');
         }
 
         $data['settings'] = json_encode($data['settings']);
@@ -76,7 +77,7 @@ class AdminModuleSettingController extends AdminBaseController
         $insert = AdminModuleSetting::orm()->insert($data);
 
         if ($insert->success()) {
-            redirectToRoute('admin.module-settings.index');
+            return redirectToRoute('admin.module-settings.index');
         }
 
         return 'We tried really hard... and still failed. Classic us!';
@@ -105,7 +106,7 @@ class AdminModuleSettingController extends AdminBaseController
         return $this->view('admin/module-setting/admin-module-setting-edit', $data);
     }
 
-    public function update($id): string
+    public function update($id): Response|string
     {
         $moduleSetting = AdminModuleSetting::orm()->find($id);
 
@@ -119,7 +120,7 @@ class AdminModuleSettingController extends AdminBaseController
 
         if ($validator->fails()) {
             Storage::temp($this->formErrorKey, $validator->errors());
-            redirectToRoute('admin.module-settings.edit', ['param' => $moduleSetting->id]);
+            return redirectToRoute('admin.module-settings.edit', ['param' => $moduleSetting->id]);
         }
 
         $data['settings'] = json_encode($data['settings']);
@@ -127,7 +128,7 @@ class AdminModuleSettingController extends AdminBaseController
         $insert = AdminModuleSetting::orm()->update($data, ['id' => $moduleSetting->id]);
 
         if ($insert->success()) {
-            redirectToRoute('admin.module-settings.index');
+            return redirectToRoute('admin.module-settings.index');
         }
 
         return 'We tried really hard... and still failed. Classic us!';
