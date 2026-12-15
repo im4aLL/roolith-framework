@@ -1,4 +1,4 @@
-<div id="block-svg-map-tooltip" class="region-map-tooltip"></div>
+<div class="block-svg-map-tooltip" id="region-map-tooltip"></div>
 <div class="block-svg-map" id="region-map">
     <svg enable_background="new 0 0 1000 647" height="647px" pretty_print="False"
         style="stroke-linejoin: round; stroke:#000; fill: none;" version="1.1" viewBox="0 0 1000 647" width="1000px"

@@ -46,7 +46,7 @@
                 const numberIndex = uniqueNumbers.indexOf(country.pageviews);
                 const color = colorShade[numberIndex];
 
-                $('#svg-world-map path[data-id="' + country.country + '"]').css({
+                $('#region-map path[data-id="' + country.country + '"]').css({
                     fill: color,
                 }).attr('data-pageviews', country.pageviews).attr('data-unique-visitors', country.unique_visitors).attr('data-visits', country.visits);
             });
@@ -74,7 +74,7 @@
             getData();
 
             AppEvent.listen('periodChange', () => {
-                $('#svg-world-map path').removeAttr('data-pageviews').removeAttr('data-unique-visitors').removeAttr('data-visits').css({
+                $('#region-map path').removeAttr('data-pageviews').removeAttr('data-unique-visitors').removeAttr('data-visits').css({
                     fill: '',
                 });
 

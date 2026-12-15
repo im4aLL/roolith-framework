@@ -1,10 +1,13 @@
 export class SvgMap {
     constructor() {
+        this.tooltipSelector = "#region-map-tooltip";
+        this.mapSelector = "#region-map";
+
         this._init();
     }
 
     _init() {
-        const $tooltip = $("#region-map-tooltip");
+        const $tooltip = $(this.tooltipSelector);
 
         if ($tooltip.length === 0) {
             return;
@@ -60,7 +63,7 @@ export class SvgMap {
             return html;
         };
 
-        $("#svg-world-map path").on({
+        $(`${this.mapSelector} path`).on({
             mouseenter: (evt) => {
                 const tooltipHtml = getTooltipHtml(evt.currentTarget);
                 $tooltip.html(tooltipHtml).addClass("show");
