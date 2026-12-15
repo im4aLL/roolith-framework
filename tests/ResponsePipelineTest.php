@@ -235,10 +235,8 @@ class ResponsePipelineTest extends TestCase
     {
         $ref = new ReflectionClass(\Roolith\Configuration\Config::class);
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $originalInstance = $instanceProp->getValue();
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $originalConfig = $configProp->getValue();
 
         try {
@@ -504,7 +502,6 @@ class ResponsePipelineTest extends TestCase
         };
 
         $prop = new ReflectionProperty(\App\Controllers\Controller::class, 'templateEngine');
-        $prop->setAccessible(true);
         $prop->setValue($controller, $stub);
 
         try {

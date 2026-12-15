@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d57921876dbc16cfcef45e9a89cff081",
+    "content-hash": "e19c19f561bb0290592aadbfe254905f",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -793,16 +793,16 @@
         },
         {
             "name": "roolith/database",
-            "version": "2.0.0",
+            "version": "2.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/im4aLL/roolith-database.git",
-                "reference": "fdb8d3141b4490a5cedac2cfd5285ec2bbd89b7b"
+                "reference": "4a37177415798ce944dc59e987041434085002f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/im4aLL/roolith-database/zipball/fdb8d3141b4490a5cedac2cfd5285ec2bbd89b7b",
-                "reference": "fdb8d3141b4490a5cedac2cfd5285ec2bbd89b7b",
+                "url": "https://api.github.com/repos/im4aLL/roolith-database/zipball/4a37177415798ce944dc59e987041434085002f4",
+                "reference": "4a37177415798ce944dc59e987041434085002f4",
                 "shasum": ""
             },
             "require": {
@@ -832,9 +832,9 @@
             "description": "PHP database driver",
             "support": {
                 "issues": "https://github.com/im4aLL/roolith-database/issues",
-                "source": "https://github.com/im4aLL/roolith-database/tree/2.0.0"
+                "source": "https://github.com/im4aLL/roolith-database/tree/2.0.1"
             },
-            "time": "2026-09-03T21:34:13+00:00"
+            "time": "2026-12-07T01:06:19+00:00"
         },
         {
             "name": "roolith/event",

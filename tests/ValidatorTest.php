@@ -23,7 +23,6 @@ class ValidatorTest extends TestCase
 
         $ref = new \ReflectionClass($rules);
         $prop = $ref->getProperty('rules');
-        $prop->setAccessible(true);
         $prop->setValue($rules, ['noSuchRule' => true]);
 
         $validator = new Validator();

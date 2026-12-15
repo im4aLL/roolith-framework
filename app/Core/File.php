@@ -189,7 +189,6 @@ class File implements FileInterface
 
                 if ($info !== false) {
                     $mime = finfo_file($info, $path);
-                    finfo_close($info);
 
                     if (is_string($mime) && $mime !== '') {
                         return strtolower(trim(explode(';', $mime)[0]));

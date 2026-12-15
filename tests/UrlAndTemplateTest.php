@@ -65,10 +65,8 @@ class UrlAndTemplateTest extends TestCase
 
         $ref = new ReflectionClass(Config::class);
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $this->originalInstance = $instanceProp->getValue();
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $this->originalConfigArray = $configProp->getValue();
         $this->originalEnv = getenv(Config::ENV_KEY);
 
@@ -88,10 +86,8 @@ class UrlAndTemplateTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, $this->originalInstance);
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $configProp->setValue(null, $this->originalConfigArray);
 
         if ($this->originalEnv === false) {
@@ -128,10 +124,8 @@ class UrlAndTemplateTest extends TestCase
         $ref = new ReflectionClass(Config::class);
         $dummy = $ref->newInstanceWithoutConstructor();
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, $dummy);
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $configProp->setValue(null, ['default' => $defaultConfig]);
     }
 

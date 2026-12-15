@@ -144,7 +144,6 @@ class RequestTest extends TestCase
 
         $ref = new ReflectionClass(Request::class);
         $rawProp = $ref->getProperty('rawInputOverride');
-        $rawProp->setAccessible(true);
         $rawProp->setValue(null, '{"a":2}');
 
         $this->assertSame(1, Request::input('a'), 'Second read must use the cached parse, not re-read the body.');

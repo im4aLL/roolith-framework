@@ -13,7 +13,7 @@
     "require": {
         "roolith/cache": "^2.0",
         "roolith/config": "^2.0",
-        "roolith/database": "^2.0",
+        "roolith/database": "^2.0.1",
         "roolith/event": "^2.0",
         "roolith/generator": "^2.0",
         "roolith/router": "^2.2",
