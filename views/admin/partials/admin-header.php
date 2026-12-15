@@ -1,5 +1,9 @@
+<?php
+$theme = getUiStateByKey('theme');
+$themeClass = in_array($theme, ['theme-light', 'theme-dark'], true) ? $theme : '';
+?>
 <!doctype html>
-<html lang="en">
+<html lang="en"<?= $themeClass !== '' ? ' class="' . $themeClass . '"' : '' ?>>
 
 <head>
     <meta charset="UTF-8">
@@ -29,4 +33,4 @@
     <?= viteJs('source/js/admin/admin.js', 'assets/build/js/admin.js') ?>
 </head>
 
-<body class="<?= getUiStateByKey('theme') ?? null ?>">
+<body>

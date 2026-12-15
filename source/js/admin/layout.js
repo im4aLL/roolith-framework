@@ -38,39 +38,42 @@ export class Layout {
     }
 
     toggleDarkMode() {
-        // settings
         const lightModeIcon = "iconoir-half-moon";
         const darkModeIcon = "iconoir-sun-light";
         const darkModeClass = "theme-dark";
         const lightModeClass = "theme-light";
-
-        // Add event listener for dark mode toggle
+        const rootEl = document.documentElement;
         const toggleDarkModeEl = document.getElementById("js-toggle-mode");
+
+        if (!toggleDarkModeEl) {
+            return;
+        }
+
+        const icon = toggleDarkModeEl.querySelector("i");
+        const isDarkActive = () =>
+            rootEl.classList.contains(darkModeClass) ||
+            (!rootEl.classList.contains(lightModeClass) &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+        const syncIcon = () => {
+            if (icon) {
+                icon.className = isDarkActive() ? darkModeIcon : lightModeIcon;
+            }
+        };
+
+        syncIcon();
 
         toggleDarkModeEl.addEventListener("click", (event) => {
             event.preventDefault();
 
-            if (document.body.classList.contains(darkModeClass)) {
-                document.body.classList.remove(darkModeClass);
-                document.body.classList.add(lightModeClass);
-            } else {
-                document.body.classList.remove(lightModeClass);
-                document.body.classList.add(darkModeClass);
-            }
+            const nextTheme = isDarkActive() ? lightModeClass : darkModeClass;
+            rootEl.classList.remove(darkModeClass, lightModeClass);
+            rootEl.classList.add(nextTheme);
 
-            // Update the icon based on the current theme
-            const icon = toggleDarkModeEl.querySelector("i");
-            if (document.body.classList.contains(darkModeClass)) {
-                icon.className = darkModeIcon;
-            } else {
-                icon.className = lightModeIcon;
-            }
+            syncIcon();
 
-            // store the ui state
             this._storeUiState({
-                theme: document.body.classList.contains(darkModeClass)
-                    ? darkModeClass
-                    : lightModeClass,
+                theme: nextTheme,
             });
         });
     }

@@ -61,7 +61,7 @@
         <ul class="nav nav-icon-only layout-header-nav">
             <li class="nav-item">
                 <a href="#" class="nav-link" id="js-toggle-mode">
-                    <i class="iconoir-half-moon"></i>
+                    <i class="<?= getUiStateByKey('theme') === 'theme-dark' ? 'iconoir-sun-light' : 'iconoir-half-moon' ?>"></i>
                 </a>
             </li>
             <li class="nav-item">

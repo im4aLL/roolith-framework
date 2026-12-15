@@ -227,10 +227,6 @@
     max-height: 100vh;
     overflow-y: auto;
     @include mixin.nice-scroll();
-
-    .theme-dark & {
-        @include mixin.nice-scroll(var(--r-color-light), var(--r-color-light-lighten-10));
-    }
 }
 
 .layout-secondary .table-responsive {
