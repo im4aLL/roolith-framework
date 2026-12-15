@@ -93,6 +93,15 @@ if (is_array($activeRouteNameArray) && isset($activeRouteNameArray[1])) {
                     </span>
                 </a>
             </li>
+            <li class="sidebar-nav-list-item<?= $activeRouteName === 'custom-fields' ? ' is-active' : '' ?>">
+                <a href="<?= route('admin.custom-fields.index') ?>" class="sidebar-nav-list-link">
+                    <i class="iconoir-input-field"></i>
+                    <span class="sidebar-nav-list-label">Custom Fields</span>
+                    <span class="sidebar-nav-list-badge badge">
+                        <?= $global['custom_field_count'] ?>
+                    </span>
+                </a>
+            </li>
             <li class="sidebar-nav-list-item<?= $activeRouteName === 'siteSettings' ? ' is-active' : '' ?>">
                 <a href="<?= route('admin.siteSettings') ?>" class="sidebar-nav-list-link">
                     <i class="iconoir-settings"></i>

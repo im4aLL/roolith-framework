@@ -4,6 +4,7 @@ namespace App\Models\Content;
 use App\Models\Model;
 use App\Models\User;
 use App\Utils\Collection;
+use App\Utils\Util;
 use stdClass;
 
 class Page extends Model
@@ -72,6 +73,7 @@ class Page extends Model
         $blog->modules = self::_getPageModules($blog->id);
         $blog->user_name = self::_getUserNameById($blog->user_id);
         $blog->categories = self::_getCategories($blog->id);
+        $blog->custom_fields = self::_getCustomFields($blog->id);
 
         return $blog;
     }
@@ -91,6 +93,7 @@ class Page extends Model
         }
 
         $page->modules = self::_getPageModules($page->id);
+        $page->custom_fields = self::_getCustomFields($page->id);
 
         return $page;
     }
@@ -162,5 +165,41 @@ class Page extends Model
         return Category::raw()
             ->query("SELECT * FROM " . Category::tableName() . " WHERE id IN (" . implode(",", $pageCategoryIds) . ")")
             ->get();
+    }
+
+    /**
+     * Get custom fields by page or blog id.
+     *
+     * @param int $blogId
+     * @return array<string, mixed>
+     */
+    private static function _getCustomFields(int $blogId): array
+    {
+        $rows = CustomFieldValue::orm()
+            ->where("entity_id", $blogId)
+            ->where("entity_type", "page")
+            ->get();
+
+        if (count($rows) === 0) {
+            return [];
+        }
+
+        $customFields = [];
+
+        foreach ($rows as $row) {
+            $value = $row->field_value;
+
+            if (is_string($value) && Util::isJson($value)) {
+                $decoded = json_decode($value, true);
+
+                if (is_array($decoded)) {
+                    $value = $decoded;
+                }
+            }
+
+            $customFields[$row->field_key] = $value;
+        }
+
+        return $customFields;
     }
 }

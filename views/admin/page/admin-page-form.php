@@ -25,7 +25,7 @@
 
 <div class="spacer-20"></div>
 
-<form action="<?= $form_action_url ?>" method="<?= $form_action_url_method ?>" class="form" data-ajax="true">
+<form action="<?= $form_action_url ?>" method="<?= $form_action_url_method ?>" class="form" enctype="multipart/form-data" data-ajax="true">
     <div class="form-field">
         <label for="title" class="form-label">Title</label>
         <input type="text" name="title" id="title" class="form-input"
@@ -98,6 +98,11 @@
             <?php endif; ?>
         </select>
     </div>
+
+    <?php $this->inject('admin/partials/admin-custom-field-form-fields', [
+        "customFields" => $customFields ?? [],
+        "customFieldValues" => $customFieldValues ?? [],
+    ]); ?>
 
     <div class="form-field">
         <div class="block-repeater">

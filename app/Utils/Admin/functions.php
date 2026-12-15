@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Storage;
+use App\Support\Html;
 use Carbon\Carbon;
 
 /**
@@ -116,4 +117,25 @@ function generateFilterUrlString(array $array): string
     }
 
     return implode('&', $url_string_array);
+}
+
+/**
+ * Get an escaped form field value from form data.
+ *
+ * @param object|array<string, mixed>|null $formData
+ * @param string $field
+ * @param string $default
+ * @return string
+ */
+function formValue(object|array|null $formData, string $field, string $default = ''): string
+{
+    if (is_array($formData)) {
+        $value = $formData[$field] ?? $default;
+    } elseif (is_object($formData)) {
+        $value = $formData->{$field} ?? $default;
+    } else {
+        $value = $default;
+    }
+
+    return Html::escape($value);
 }

@@ -79,7 +79,7 @@ export class Post {
 
         if (fileCount > 0) {
             $.each(formData, (key, value) => {
-                jsFormData.append(key, value);
+                this._appendToFormData(jsFormData, key, value);
             });
 
             $.ajax({
@@ -124,6 +124,35 @@ export class Post {
                     console.log(error);
                 },
             });
+        }
+    }
+
+    /**
+     * Append a value to FormData, expanding arrays and objects with bracket notation.
+     *
+     * @param {FormData} jsFormData Target FormData instance.
+     * @param {string} key Field key name.
+     * @param {*} value Field value to append.
+     */
+    _appendToFormData(jsFormData, key, value) {
+        if (Array.isArray(value)) {
+            value.forEach((item, index) => {
+                const nextKey =
+                    item !== null && typeof item === "object"
+                        ? `${key}[${index}]`
+                        : `${key}[]`;
+                this._appendToFormData(jsFormData, nextKey, item);
+            });
+        } else if (value !== null && typeof value === "object") {
+            Object.entries(value).forEach(([nestedKey, nestedValue]) => {
+                this._appendToFormData(
+                    jsFormData,
+                    `${key}[${nestedKey}]`,
+                    nestedValue
+                );
+            });
+        } else {
+            jsFormData.append(key, value ?? "");
         }
     }
 

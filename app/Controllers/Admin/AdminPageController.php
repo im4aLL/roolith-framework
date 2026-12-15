@@ -5,11 +5,14 @@ namespace App\Controllers\Admin;
 use App\Controllers\Admin\Traits\AdminFilterTrait;
 use App\Core\ApiResponseTransformer;
 use App\Core\Exceptions\Exception;
+use App\Core\Interfaces\FileInterface;
 use App\Core\LazyLoad;
 use App\Core\Request;
 use App\Core\Rules;
 use App\Core\Validator;
 use App\Models\Admin\AdminCategory;
+use App\Models\Admin\AdminCustomField;
+use App\Models\Admin\AdminCustomFieldValue;
 use App\Models\Admin\AdminModule;
 use App\Models\Admin\AdminPage;
 use App\Models\Admin\AdminPageCategory;
@@ -20,6 +23,18 @@ use App\Utils\Util;
 class AdminPageController extends AdminBaseController
 {
     use AdminFilterTrait;
+
+    private string $_uploadDir = APP_ADMIN_FILE_MANAGER_MODULE_DATA_DIR;
+
+    /**
+     * @var array<int, string>
+     */
+    private array $_acceptedImages = APP_ADMIN_ALLOWED_IMAGE_TYPES;
+
+    /**
+     * @var array<int, string>
+     */
+    private array $_acceptedFiles = APP_ADMIN_ALLOWED_FILE_TYPES;
 
     /**
      * Show a list of pages with pagination
@@ -74,12 +89,16 @@ class AdminPageController extends AdminBaseController
     {
         $categories = AdminCategory::all();
         $modules = AdminModule::all();
+        $customFields = AdminCustomField::allPageFields();
 
         $data = [
             'title' => 'Create Page',
             'loadEditor' => true,
             'categories' => $categories,
             'modules' => $modules,
+            'customFields' => $customFields,
+            'acceptedImages' => $this->_getExtensionString($this->_acceptedImages),
+            'acceptedFiles' => $this->_getExtensionString($this->_acceptedFiles),
         ];
 
         return $this->view('admin/page/admin-page-create', $data);
@@ -117,8 +136,10 @@ class AdminPageController extends AdminBaseController
 
         $insert = AdminPage::orm()->insert($formData, ['slug']);
         if ($insert->success()) {
-            $this->_addCategoryToPage($categoryIds, $insert->insertedId());
-            $this->_addModuleToPage($moduleIds, $insert->insertedId());
+            $pageId = $insert->insertedId();
+            $this->_addCategoryToPage($categoryIds, $pageId);
+            $this->_addModuleToPage($moduleIds, $pageId);
+            $this->_addCustomFieldValuesToPage($pageId);
 
             return ApiResponseTransformer::success(['redirect' => route('admin.pages.index')]);
         } elseif ($insert->isDuplicate()) {
@@ -161,6 +182,8 @@ class AdminPageController extends AdminBaseController
 
         $categories = AdminCategory::all();
         $modules = AdminModule::all();
+        $customFields = AdminCustomField::allPageFields();
+        $customFieldValues = AdminCustomFieldValue::getByEntity((int) $page->id, 'page');
 
         $data = [
             'title' => 'Edit Page - ' . $page->title,
@@ -168,6 +191,10 @@ class AdminPageController extends AdminBaseController
             'loadEditor' => true,
             'categories' => $categories,
             'modules' => $modules,
+            'customFields' => $customFields,
+            'customFieldValues' => $customFieldValues,
+            'acceptedImages' => $this->_getExtensionString($this->_acceptedImages),
+            'acceptedFiles' => $this->_getExtensionString($this->_acceptedFiles),
         ];
 
         return $this->view('admin/page/admin-page-edit', $data);
@@ -193,7 +220,7 @@ class AdminPageController extends AdminBaseController
         $pageModules = AdminPageModule::orm()->where('page_id', $id)->get();
         $oldModuleIds = Util::pluck($pageModules, 'module_id');
 
-        $formData = Request::all();
+        $formData = Request::only(['title', 'type', 'status', 'body', 'category_id', 'slug', 'module_id']);
 
         $validator = new Validator();
         $validator->check($formData, [
@@ -233,6 +260,8 @@ class AdminPageController extends AdminBaseController
                 $this->_updatePageModules($newModuleIds, $page->id);
             }
 
+            $this->_updateCustomFieldValuesForPage((int) $page->id);
+
             return ApiResponseTransformer::success(['redirect' => route('admin.pages.edit', ['param' => $page->id])]);
         }
 
@@ -258,6 +287,7 @@ class AdminPageController extends AdminBaseController
 
         $this->_removeCategoryFromPage($categoryIds, $page->id);
         $this->_deleteAllPageModules($page->id);
+        $this->_deleteAllPageCustomFieldValues((int) $page->id);
         $delete = AdminPage::orm()->delete(['id' => $id]);
 
         if (!$delete->success()) {
@@ -450,5 +480,337 @@ class AdminPageController extends AdminBaseController
         }
 
         return $isModuleChanged;
+    }
+
+    /**
+     * Save custom field values for a page.
+     *
+     * @param int $pageId
+     * @return void
+     */
+    private function _addCustomFieldValuesToPage(int $pageId): void
+    {
+        $customFields = AdminCustomField::allPageFields();
+
+        if (count($customFields) === 0) {
+            return;
+        }
+
+        $customFieldInputs = Request::allKeyStartsWith('custom_field_');
+        $uploadedFiles = Request::allFiles();
+
+        foreach ($customFields as $customField) {
+            $inputName = 'custom_field_' . $customField->field_key;
+            $fieldValue = $this->_resolveCustomFieldValue(
+                $customField->field_type,
+                $inputName,
+                $customFieldInputs,
+                $uploadedFiles
+            );
+
+            if ($fieldValue === null) {
+                continue;
+            }
+
+            AdminCustomFieldValue::orm()->insert([
+                'custom_field_id' => $customField->id,
+                'field_key' => $customField->field_key,
+                'field_value' => $fieldValue,
+                'entity_id' => $pageId,
+                'entity_type' => $customField->entity_type,
+            ]);
+        }
+    }
+
+    /**
+     * Update custom field values for a page.
+     *
+     * @param int $pageId
+     * @return void
+     */
+    private function _updateCustomFieldValuesForPage(int $pageId): void
+    {
+        $customFields = AdminCustomField::allPageFields();
+
+        if (count($customFields) === 0) {
+            return;
+        }
+
+        $existingValues = AdminCustomFieldValue::getByEntity($pageId, 'page');
+        $customFieldInputs = Request::allKeyStartsWith('custom_field_');
+        $uploadedFiles = Request::allFiles();
+
+        foreach ($customFields as $customField) {
+            $inputName = 'custom_field_' . $customField->field_key;
+            $existing = $existingValues[(int) $customField->id] ?? null;
+            $isFileField = in_array($customField->field_type, ['image', 'image-multiple', 'file', 'file-multiple'], true);
+
+            if ($isFileField) {
+                $newFileValue = $this->_uploadCustomFieldFiles($customField->field_type, $inputName, $uploadedFiles);
+
+                if ($newFileValue === null) {
+                    continue;
+                }
+
+                if ($existing !== null) {
+                    $finalValue = $newFileValue;
+
+                    if (in_array($customField->field_type, ['image-multiple', 'file-multiple'], true)) {
+                        $existingFiles = Util::isJson($existing->field_value)
+                            ? (array) json_decode($existing->field_value, true)
+                            : [];
+                        $newlyUploaded = (array) json_decode($newFileValue, true);
+                        $encoded = json_encode(array_values(array_merge($existingFiles, $newlyUploaded)));
+                        $finalValue = $encoded !== false ? $encoded : $newFileValue;
+                    } else {
+                        $this->_deleteUploadedFile((string) $existing->field_value);
+                    }
+
+                    AdminCustomFieldValue::orm()->update([
+                        'field_key' => $customField->field_key,
+                        'field_value' => $finalValue,
+                    ], [
+                        'id' => $existing->id,
+                    ]);
+                } else {
+                    AdminCustomFieldValue::orm()->insert([
+                        'custom_field_id' => $customField->id,
+                        'field_key' => $customField->field_key,
+                        'field_value' => $newFileValue,
+                        'entity_id' => $pageId,
+                        'entity_type' => $customField->entity_type,
+                    ]);
+                }
+
+                continue;
+            }
+
+            if (!array_key_exists($inputName, $customFieldInputs)) {
+                continue;
+            }
+
+            $fieldValue = $this->_resolveCustomFieldValue(
+                $customField->field_type,
+                $inputName,
+                $customFieldInputs,
+                $uploadedFiles
+            );
+
+            if ($fieldValue === null) {
+                if ($existing !== null) {
+                    AdminCustomFieldValue::orm()->delete(['id' => $existing->id]);
+                }
+
+                continue;
+            }
+
+            if ($existing !== null) {
+                if ($existing->field_value !== $fieldValue || $existing->field_key !== $customField->field_key) {
+                    AdminCustomFieldValue::orm()->update([
+                        'field_key' => $customField->field_key,
+                        'field_value' => $fieldValue,
+                    ], [
+                        'id' => $existing->id,
+                    ]);
+                }
+            } else {
+                AdminCustomFieldValue::orm()->insert([
+                    'custom_field_id' => $customField->id,
+                    'field_key' => $customField->field_key,
+                    'field_value' => $fieldValue,
+                    'entity_id' => $pageId,
+                    'entity_type' => $customField->entity_type,
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Delete all custom field values and uploaded files for a page.
+     *
+     * @param int $pageId
+     * @return void
+     */
+    private function _deleteAllPageCustomFieldValues(int $pageId): void
+    {
+        $existingValues = AdminCustomFieldValue::getByEntity($pageId, 'page');
+
+        if (count($existingValues) === 0) {
+            return;
+        }
+
+        $customFields = AdminCustomField::allPageFields();
+        $fieldTypesById = [];
+
+        foreach ($customFields as $customField) {
+            $fieldTypesById[(int) $customField->id] = $customField->field_type;
+        }
+
+        foreach ($existingValues as $customFieldId => $valueRow) {
+            $fieldType = $fieldTypesById[$customFieldId] ?? null;
+
+            if ($fieldType === 'image' || $fieldType === 'file') {
+                $this->_deleteUploadedFile((string) $valueRow->field_value);
+            } elseif ($fieldType === 'image-multiple' || $fieldType === 'file-multiple') {
+                if (Util::isJson($valueRow->field_value)) {
+                    $files = json_decode($valueRow->field_value, true);
+
+                    if (is_array($files)) {
+                        foreach ($files as $fileName) {
+                            $this->_deleteUploadedFile((string) $fileName);
+                        }
+                    }
+                }
+            }
+        }
+
+        AdminCustomFieldValue::orm()->delete([
+            'entity_id' => $pageId,
+            'entity_type' => 'page',
+        ]);
+    }
+
+    /**
+     * Delete an uploaded file from the upload directory.
+     *
+     * @param string $fileName
+     * @return bool
+     */
+    private function _deleteUploadedFile(string $fileName): bool
+    {
+        if (trim($fileName) === '') {
+            return false;
+        }
+
+        $path = $this->_uploadDir . basename($fileName);
+
+        if (is_file($path)) {
+            return unlink($path);
+        }
+
+        return false;
+    }
+
+    /**
+     * Resolve a single custom field value from request inputs or uploaded files.
+     *
+     * @param string $fieldType
+     * @param string $inputName
+     * @param array<int|string, mixed> $customFieldInputs
+     * @param array<string, mixed> $uploadedFiles
+     * @return string|null
+     */
+    private function _resolveCustomFieldValue(
+        string $fieldType,
+        string $inputName,
+        array $customFieldInputs,
+        array $uploadedFiles
+    ): ?string {
+        if (in_array($fieldType, ['image', 'image-multiple', 'file', 'file-multiple'], true)) {
+            return $this->_uploadCustomFieldFiles($fieldType, $inputName, $uploadedFiles);
+        }
+
+        if (!array_key_exists($inputName, $customFieldInputs)) {
+            return null;
+        }
+
+        $value = $customFieldInputs[$inputName];
+
+        if ($value === null) {
+            return null;
+        }
+
+        if (is_array($value)) {
+            $compacted = Util::compact($value);
+
+            if (count($compacted) === 0) {
+                return null;
+            }
+
+            $encoded = json_encode($compacted);
+
+            return $encoded !== false ? $encoded : null;
+        }
+
+        $stringValue = (string) $value;
+
+        return trim($stringValue) !== '' ? $stringValue : null;
+    }
+
+    /**
+     * Upload single or multiple files for a custom field.
+     *
+     * @param string $fieldType
+     * @param string $inputName
+     * @param array<string, mixed> $uploadedFiles
+     * @return string|null
+     */
+    private function _uploadCustomFieldFiles(string $fieldType, string $inputName, array $uploadedFiles): ?string
+    {
+        if (!isset($uploadedFiles[$inputName])) {
+            return null;
+        }
+
+        $fileInput = $uploadedFiles[$inputName];
+        $allowedTypes = in_array($fieldType, ['image', 'image-multiple'], true)
+            ? $this->_acceptedImages
+            : $this->_acceptedFiles;
+
+        if (is_array($fileInput)) {
+            $storedFiles = [];
+
+            foreach ($fileInput as $file) {
+                if (!$file instanceof FileInterface) {
+                    continue;
+                }
+
+                $file->setAllowedFileTypes($allowedTypes);
+                $uploadedFileName = $file->upload($this->_uploadDir);
+
+                if ($uploadedFileName !== false) {
+                    $storedFiles[] = $uploadedFileName;
+                }
+            }
+
+            if (count($storedFiles) === 0) {
+                return null;
+            }
+
+            $encoded = json_encode($storedFiles);
+
+            return $encoded !== false ? $encoded : null;
+        }
+
+        if (!$fileInput instanceof FileInterface) {
+            return null;
+        }
+
+        $fileInput->setAllowedFileTypes($allowedTypes);
+        $uploadedFileName = $fileInput->upload($this->_uploadDir);
+
+        if ($uploadedFileName === false) {
+            return null;
+        }
+
+        if (in_array($fieldType, ['image-multiple', 'file-multiple'], true)) {
+            $encoded = json_encode([$uploadedFileName]);
+
+            return $encoded !== false ? $encoded : null;
+        }
+
+        return $uploadedFileName;
+    }
+
+    /**
+     * Get a string of accepted file extensions for input field.
+     *
+     * @param array<int, string> $extensions
+     * @return string
+     */
+    private function _getExtensionString(array $extensions): string
+    {
+        return implode(', ', array_map(function ($ext) {
+            return '.' . $ext;
+        }, $extensions));
     }
 }

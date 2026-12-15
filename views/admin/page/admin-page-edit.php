@@ -17,7 +17,7 @@
         <?php
         $this->inject('admin/page/admin-page-form', [
             'form_action_url' => route('admin.pages.update', ['param' => $page->id]),
-            'form_action_url_method' => 'put',
+            'form_action_url_method' => 'post',
             'form_button_text' => 'Save changes',
             'form_header' => 'Edit page - ' . $page->title,
             'form_data' => $page,

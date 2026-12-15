@@ -15,6 +15,7 @@ use App\Controllers\Content\PageController;
 use App\Core\RouterFactory;
 use App\Middlewares\Admin\AdminAuthMiddleware;
 use App\Controllers\Admin\AdminAnalyticsController;
+use App\Controllers\Admin\AdminCustomFieldController;
 
 $router = RouterFactory::getInstance();
 
@@ -49,6 +50,11 @@ $router->group(
          */
         $router->crud("/modules", AdminModuleController::class);
         $router->delete("/module/file", AdminModuleController::class . "@deleteFile")->name("module.file.delete");
+
+        /**
+         * Custom field
+         */
+        $router->crud("/custom-fields", AdminCustomFieldController::class);
 
         /**
          * Module settings

@@ -5,6 +5,7 @@ namespace App\Controllers\Admin;
 use App\Controllers\Controller;
 use App\Core\DatabaseFactory;
 use App\Models\Admin\AdminCategory;
+use App\Models\Admin\AdminCustomField;
 use App\Models\Admin\AdminMessage;
 use App\Models\Admin\AdminModule;
 use App\Models\Admin\AdminModuleSetting;
@@ -33,6 +34,7 @@ class AdminBaseController extends Controller
             'module_count' => $count->module_count,
             'unread_message_count' => $count->unread_message_count,
             'module_settings_count' => $count->module_settings_count,
+            'custom_field_count' => $count->custom_field_count,
             'media_size' => $this->_getMediaFolderSize(),
             'user' => AdminUser::current(),
             'isAnalyticsEnabled' => $isAnalyticsEnabled,
@@ -54,7 +56,8 @@ class AdminBaseController extends Controller
                         (SELECT COUNT(*) FROM " . AdminCategory::tableName() . ") as category_count,
                         (SELECT COUNT(*) FROM " . AdminModule::tableName() . " WHERE status = 'published') as module_count,
                         (SELECT COUNT(*) FROM " . AdminModuleSetting::tableName() . ") as module_settings_count,
-                        (SELECT COUNT(*) FROM " . AdminMessage::tableName() . " WHERE is_seen = 0) as unread_message_count")->first();
+                        (SELECT COUNT(*) FROM " . AdminMessage::tableName() . " WHERE is_seen = 0) as unread_message_count,
+                        (SELECT COUNT(*) FROM " . AdminCustomField::tableName() . ") as custom_field_count")->first();
     }
 
     /**

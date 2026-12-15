@@ -345,6 +345,23 @@ class Request implements RequestInterface
     }
 
     /**
+     * Filter request inputs to entries whose key starts with the given prefix.
+     *
+     * @param string $startsWith Key prefix to match.
+     * @return array<int|string, mixed> Matching entries with keys preserved.
+     */
+    public static function allKeyStartsWith(string $startsWith): array
+    {
+        $inputs = self::all();
+
+        return array_filter(
+            $inputs,
+            static fn(int|string $key): bool => str_starts_with((string) $key, $startsWith),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
      * Build a redirect response for the given URL with an explicit temporary code.
      *
      * @param string $url Redirect target.
