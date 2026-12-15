@@ -88,7 +88,7 @@ class AdminPageController extends AdminBaseController
     /**
      * Save new page
      *
-     * @return array
+     * @return array{status: string, payload: mixed, message: string}
      */
     public function store(): array
     {
@@ -130,8 +130,11 @@ class AdminPageController extends AdminBaseController
 
     /**
      * @throws Exception
+     *
+     * @param int|string $id
+     * @return int
      */
-    public function show($id): int
+    public function show(int|string $id): int
     {
         throw new Exception("Nothing here for page id $id");
     }
@@ -139,12 +142,17 @@ class AdminPageController extends AdminBaseController
     /**
      * Show an edit form for a page
      *
-     * @param $id
+     * @param int|string $id
      * @return bool|string
      */
-    public function edit($id): bool|string
+    public function edit(int|string $id): bool|string
     {
         $page = AdminPage::orm()->find($id);
+
+        if (!is_object($page)) {
+            throw new Exception("Page $id not found");
+        }
+
         $pageCategories = AdminPageCategory::orm()->where('page_id', $id)->get();
         $page->category_ids = Util::pluck($pageCategories, 'category_id');
         $page->modules = AdminPageModule::orm()->select([
@@ -168,14 +176,14 @@ class AdminPageController extends AdminBaseController
     /**
      * Update a page
      *
-     * @param $id
-     * @return array
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
      */
-    public function update($id): array
+    public function update(int|string $id): array
     {
         $page = AdminPage::orm()->find($id);
 
-        if (!$page) {
+        if (!is_object($page)) {
             return ApiResponseTransformer::error(null, 'Well, this is awkward. Looks like the page you\'re looking for went on a coffee break and forgot to tell anyone.');
         }
 
@@ -234,14 +242,14 @@ class AdminPageController extends AdminBaseController
     /**
      * Delete a page
      *
-     * @param $id
-     * @return array
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
      */
-    public function destroy($id): array
+    public function destroy(int|string $id): array
     {
         $page = AdminPage::orm()->find($id);
 
-        if (!$page) {
+        if (!is_object($page)) {
             return ApiResponseTransformer::error(null, 'Well, this is awkward. You\'re trying to delete a page that\'s already living its best ghost life.');
         }
 
@@ -270,7 +278,7 @@ class AdminPageController extends AdminBaseController
     /**
      * Add categories to a page
      *
-     * @param array $categoryIds
+     * @param array<int, mixed> $categoryIds
      * @param int $pageId
      * @return void
      */
@@ -294,7 +302,7 @@ class AdminPageController extends AdminBaseController
     /**
      * Add module to pages
      *
-     * @param array $moduleIds
+     * @param array<int, mixed> $moduleIds
      * @param int $pageId
      * @return void
      */
@@ -319,7 +327,7 @@ class AdminPageController extends AdminBaseController
     /**
      * Remove categories from a page
      *
-     * @param array $categoryIds
+     * @param array<int, mixed> $categoryIds
      * @param int $pageId
      * @return void
      */
@@ -343,7 +351,7 @@ class AdminPageController extends AdminBaseController
     /**
      * Attach category names to a paginated result
      *
-     * @param array $paginatedData
+     * @param array<int|string, mixed> $paginatedData
      * @return void
      */
     private function _attachCategoryNames(array $paginatedData): void
@@ -391,7 +399,7 @@ class AdminPageController extends AdminBaseController
     /**
      * Remove page modules and add new modules
      *
-     * @param array $moduleIds
+     * @param array<int, mixed> $moduleIds
      * @param int $pageId
      * @return void
      */
@@ -422,8 +430,8 @@ class AdminPageController extends AdminBaseController
     /**
      * Is module order changed or added new modules?
      *
-     * @param array $oldModuleArray
-     * @param array $newModuleArray
+     * @param array<int, mixed> $oldModuleArray
+     * @param array<int, mixed> $newModuleArray
      * @return bool
      */
     private function _isModuleChanged(array $oldModuleArray, array $newModuleArray): bool

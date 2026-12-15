@@ -5,6 +5,10 @@ namespace App\Utils\Admin;
 class FileManager
 {
     private string $basePath;
+
+    /**
+     * @var array<int, string>
+     */
     private array $allowedExtensions = [
         "txt",
         "pdf",
@@ -61,13 +65,13 @@ class FileManager
      * Scan a directory and return its contents.
      *
      * @param string $path The path to scan.
-     * @return array An array containing directories and files.
+     * @return array{directories: array<int, array<string, mixed>>, files: array<int, array<string, mixed>>} An array containing directories and files.
      */
     public function scanDirectory(string $path = ""): array
     {
         $fullPath = $this->getFullPath($path);
         if (!$this->isPathValid($fullPath) || !is_dir($fullPath)) {
-            return [];
+            return ["directories" => [], "files" => []];
         }
 
         $items = scandir($fullPath);
@@ -117,8 +121,8 @@ class FileManager
      * Upload a file to the specified path.
      *
      * @param string $path The path to upload the file to.
-     * @param array $file The file data array from the $_FILES superglobal.
-     * @return array An array with success status and message.
+     * @param array{name: string, tmp_name: string, size: int, error: int} $file The file data array from the $_FILES superglobal.
+     * @return array{success: bool, message: string} An array with success status and message.
      */
     public function uploadFile(string $path, array $file): array
     {

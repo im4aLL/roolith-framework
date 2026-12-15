@@ -14,6 +14,9 @@ class AdminAnalytics extends Model
     private Carbon|null $_currentPeriodEnd = null;
     private Carbon|null $_previousPeriodStart = null;
     private Carbon|null $_previousPeriodEnd = null;
+    /**
+     * @var array<int, string>
+     */
     public array $periods = [
         "today",
         "yesterday",
@@ -118,7 +121,7 @@ class AdminAnalytics extends Model
      *
      * @param Carbon $start
      * @param Carbon $end
-     * @return array
+     * @return array<string, string>
      */
     public function setPeriodByDate(Carbon $start, Carbon $end): array
     {
@@ -171,8 +174,23 @@ class AdminAnalytics extends Model
             WHERE visit_time BETWEEN '$startDateStr' AND '$endDateStr'";
         $basic = self::raw()->query($basicQueryString)->first();
 
+        if (!$basic) {
+            return [
+                "unique_visitors" => 0,
+                "total_visits" => 0,
+                "pageviews" => 0,
+                "pages_per_visit" => 0.0,
+                "bounce_rate" => 0.0,
+                "avg_duration" => 0.0,
+            ];
+        }
+
+        $uniqueVisitors = (int) $basic->unique_visitors;
+        $totalVisits = (int) $basic->total_visits;
+        $pageviews = (int) $basic->pageviews;
+
         // Pages per visit
-        $pagesPerVisit = $basic->total_visits > 0 ? round($basic->pageviews / $basic->total_visits, 2) : 0;
+        $pagesPerVisit = $totalVisits > 0 ? round($pageviews / $totalVisits, 2) : 0;
 
         // Bounce rate (sessions with only 1-page view)
         $bounceRateQueryString = "
@@ -185,8 +203,9 @@ class AdminAnalytics extends Model
                 HAVING page_count = 1
             ) bounce
         ";
-        $bounces = self::raw()->query($bounceRateQueryString)->first()->bounce_sessions ?? 0;
-        $bounceRate = $basic->total_visits > 0 ? round(($bounces / $basic->total_visits) * 100, 1) : 0;
+        $bounceRow = self::raw()->query($bounceRateQueryString)->first();
+        $bounces = $bounceRow ? (int) ($bounceRow->bounce_sessions ?? 0) : 0;
+        $bounceRate = $totalVisits > 0 ? round(($bounces / $totalVisits) * 100, 1) : 0;
 
         // Average session duration (simplified - time between first and last page in session)
         $avgDurationQueryString = "
@@ -202,12 +221,13 @@ class AdminAnalytics extends Model
                 HAVING COUNT(*) > 1
             ) sessions
         ";
-        $avgDuration = self::raw()->query($avgDurationQueryString)->first()->avg_duration ?? 0;
+        $avgRow = self::raw()->query($avgDurationQueryString)->first();
+        $avgDuration = $avgRow ? (float) ($avgRow->avg_duration ?? 0) : 0.0;
 
         return [
-            "unique_visitors" => (int) $basic->unique_visitors,
-            "total_visits" => (int) $basic->total_visits,
-            "pageviews" => (int) $basic->pageviews,
+            "unique_visitors" => $uniqueVisitors,
+            "total_visits" => $totalVisits,
+            "pageviews" => $pageviews,
             "pages_per_visit" => $pagesPerVisit,
             "bounce_rate" => $bounceRate,
             "avg_duration" => round($avgDuration, 1),
@@ -226,7 +246,7 @@ class AdminAnalytics extends Model
      *     avg_visits_per_day: float,
      *     avg_pageviews_per_day: float,
      *     first_visit: string,
-     *     last_visit: string
+     *     last_visit: string|null
      * }
      */
     public function getLifetimeStats(): array
@@ -243,21 +263,39 @@ class AdminAnalytics extends Model
         ";
         $basic = self::raw()->query($queryString)->first();
 
+        if (!$basic) {
+            return [
+                "unique_visitors" => 0,
+                "total_visits" => 0,
+                "pageviews" => 0,
+                "days_tracking" => 0,
+                "avg_visitors_per_day" => 0.0,
+                "avg_visits_per_day" => 0.0,
+                "avg_pageviews_per_day" => 0.0,
+                "first_visit" => "",
+                "last_visit" => null,
+            ];
+        }
+
+        $uniqueVisitors = (int) $basic->unique_visitors;
+        $totalVisits = (int) $basic->total_visits;
+        $pageviews = (int) $basic->pageviews;
+
         // Calculate days since the first visit
-        $firstVisit = Carbon::parse($basic->first_visit);
+        $firstVisit = Carbon::parse((string) $basic->first_visit);
         $now = Carbon::now();
-        $daysSinceStart = $firstVisit->diffInDays($now) + 1; // +1 to include today
+        $daysSinceStart = (int) $firstVisit->diffInDays($now) + 1; // +1 to include today
 
         return [
-            "unique_visitors" => (int) $basic->unique_visitors,
-            "total_visits" => (int) $basic->total_visits,
-            "pageviews" => (int) $basic->pageviews,
+            "unique_visitors" => $uniqueVisitors,
+            "total_visits" => $totalVisits,
+            "pageviews" => $pageviews,
             "days_tracking" => $daysSinceStart,
-            "avg_visitors_per_day" => $daysSinceStart > 0 ? round($basic->unique_visitors / $daysSinceStart, 1) : 0,
-            "avg_visits_per_day" => $daysSinceStart > 0 ? round($basic->total_visits / $daysSinceStart, 1) : 0,
-            "avg_pageviews_per_day" => $daysSinceStart > 0 ? round($basic->pageviews / $daysSinceStart, 1) : 0,
+            "avg_visitors_per_day" => $daysSinceStart > 0 ? round($uniqueVisitors / $daysSinceStart, 1) : 0,
+            "avg_visits_per_day" => $daysSinceStart > 0 ? round($totalVisits / $daysSinceStart, 1) : 0,
+            "avg_pageviews_per_day" => $daysSinceStart > 0 ? round($pageviews / $daysSinceStart, 1) : 0,
             "first_visit" => $firstVisit->toDateTimeString(),
-            "last_visit" => $basic->last_visit ? Carbon::parse($basic->last_visit)->toDateTimeString() : null,
+            "last_visit" => $basic->last_visit ? Carbon::parse((string) $basic->last_visit)->toDateTimeString() : null,
         ];
     }
 
@@ -285,7 +323,7 @@ class AdminAnalytics extends Model
     /**
      * Get overview stats
      *
-     * @return array|bool
+     * @return array<string, mixed>|false
      */
     public function getOverviewStats(): array|bool
     {
@@ -316,7 +354,7 @@ class AdminAnalytics extends Model
      * Get top pages
      *
      * @param int $limit
-     * @return array
+     * @return array{data: array<int|string, mixed>, start_date: string|null, end_date: string|null}
      */
     public function getTopPages(int $limit = 10): array
     {
@@ -345,7 +383,7 @@ class AdminAnalytics extends Model
      * Get top sources
      *
      * @param int $limit
-     * @return array
+     * @return array{data: array<int|string, mixed>, start_date: string|null, end_date: string|null}
      */
     public function getTopSources(int $limit = 10): array
     {
@@ -380,7 +418,7 @@ class AdminAnalytics extends Model
      * Get location stats
      *
      * @param int $limit
-     * @return array
+     * @return array{data: array<int|string, mixed>, start_date: string|null, end_date: string|null}
      */
     public function getLocationStats(int $limit = 10): array
     {
@@ -410,7 +448,7 @@ class AdminAnalytics extends Model
      * Get device stats
      *
      * @param string $deviceType
-     * @return array
+     * @return array{data: array<int|string, mixed>, start_date: string|null, end_date: string|null}
      */
     public function getDeviceStats(string $deviceType = ""): array
     {
@@ -443,7 +481,7 @@ class AdminAnalytics extends Model
     /**
      * Get daily trends
      *
-     * @return array
+     * @return array{data: array<int|string, mixed>, start_date: string|null, end_date: string|null}
      */
     public function getDailyTrends(): array
     {
@@ -486,9 +524,9 @@ class AdminAnalytics extends Model
      * Get period name
      *
      * @return array{
-     *     start: string,
-     *     end: string,
-     *     label: string,
+     *     start: string|null,
+     *     end: string|null,
+     *     label: string|null,
      *     name: string
      * }
      */
@@ -498,7 +536,7 @@ class AdminAnalytics extends Model
         if (Storage::hasSession($this->_periodSessionKey)) {
             $sessionData = Storage::getSession($this->_periodSessionKey);
 
-            $name = $sessionData["periodName"];
+            $name = (string) ($sessionData["periodName"] ?? $name);
         }
 
         if (!$this->_currentPeriodStart && !$this->_currentPeriodEnd) {
@@ -522,7 +560,7 @@ class AdminAnalytics extends Model
      * Get hourly stats for a day
      *
      * @param Carbon|null $date
-     * @return array
+     * @return array{data: array<int|string, mixed>, date: string}
      */
     // $analytics->getHourlyTrends(Carbon::yesterday());
     public function getHourlyTrends(?Carbon $date = null): array

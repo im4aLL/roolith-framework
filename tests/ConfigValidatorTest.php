@@ -34,20 +34,6 @@ class ConfigValidatorTest extends TestCase
     private string|false $originalEnv = false;
 
     /**
-     * Whether this test defined APP_ROOT.
-     *
-     * @var bool
-     */
-    private bool $definedAppRoot = false;
-
-    /**
-     * Whether this test defined ROOLITH_CONFIG_ROOT.
-     *
-     * @var bool
-     */
-    private bool $definedConfigRoot = false;
-
-    /**
      * Snapshot Config singleton state before each test.
      *
      * @return void
@@ -56,12 +42,10 @@ class ConfigValidatorTest extends TestCase
     {
         if (!defined('APP_ROOT')) {
             define('APP_ROOT', dirname(__DIR__));
-            $this->definedAppRoot = true;
         }
 
         if (!defined('ROOLITH_CONFIG_ROOT')) {
             define('ROOLITH_CONFIG_ROOT', APP_ROOT . '/config');
-            $this->definedConfigRoot = true;
         }
 
         $ref = new ReflectionClass(Config::class);
@@ -278,7 +262,7 @@ class ConfigValidatorTest extends TestCase
 
         ConfigValidator::validate();
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     /**
@@ -351,7 +335,7 @@ class ConfigValidatorTest extends TestCase
 
         ConfigValidator::validate();
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     /**

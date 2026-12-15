@@ -16,6 +16,11 @@ class AdminModuleSetting extends Model
     public static function getById(int $id): object|bool
     {
         $data = self::orm()->find($id);
+
+        if (!$data) {
+            return false;
+        }
+
         $data->settings = json_decode($data->settings);
 
         return $data;
@@ -25,7 +30,7 @@ class AdminModuleSetting extends Model
      * Search for module setting by name.
      *
      * @param string $name The name to search for.
-     * @return array An array of module settings that match the name.
+     * @return array<int|string, mixed> An array of module settings that match the name.
      */
     public static function searchByName(string $name): array
     {

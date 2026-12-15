@@ -11,7 +11,7 @@ class AdminModule extends Model
     /**
      * Get all unique groups
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getAllGroups(): array
     {
@@ -31,7 +31,7 @@ class AdminModule extends Model
      * Search for modules by title.
      *
      * @param string $title The title to search for.
-     * @return array An array of modules that match the title.
+     * @return array<int|string, mixed> An array of modules that match the title.
      */
     public static function searchByTitle(string $title): array
     {

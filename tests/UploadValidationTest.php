@@ -95,7 +95,7 @@ class UploadValidationTest extends TestCase
             $this->assertStringContainsString('Require all denied', $htaccess);
 
             foreach ([$shellTmp, $textTmp, $validTmp] as $leftover) {
-                if (is_string($leftover) && is_file($leftover)) {
+                if (is_file($leftover)) {
                     unlink($leftover);
                 }
             }

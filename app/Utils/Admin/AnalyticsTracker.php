@@ -54,7 +54,7 @@ class AnalyticsTracker
      */
     private function _generateId(): string
     {
-        return md5(uniqid(rand(), true));
+        return md5(uniqid('', true));
     }
 
     /**

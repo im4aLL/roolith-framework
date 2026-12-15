@@ -32,10 +32,14 @@ class AdminController extends AdminBaseController
         $categoryCount = AdminCategory::raw()->query("SELECT COUNT(id) as total from " . AdminCategory::tableName())->first();
         $unreadMessageCount = AdminMessage::raw()->query("SELECT COUNT(id) as total from " . AdminMessage::tableName() . " WHERE is_seen = '0'")->first();
 
+        $lastLoggedIn = is_object($currentUser)
+            ? Carbon::parse($currentUser->last_logged_in)->toDayDateTimeString()
+            : '';
+
         $data = [
             'content' => 'Welcome to Roolith admin!',
             'title' => 'Roolith Admin',
-            'lastLoggedIn' => Carbon::parse($currentUser->last_logged_in)->toDayDateTimeString(),
+            'lastLoggedIn' => $lastLoggedIn,
             'pageCount' => $pageCount,
             'moduleCount' => $moduleCount,
             'moduleSettingsCount' => $moduleSettingsCount,

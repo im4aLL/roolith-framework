@@ -62,8 +62,8 @@ class AdminUser extends Model
     {
         $user = self::current();
 
-        if ($user) {
-            return $user->id;
+        if (is_object($user) && isset($user->id)) {
+            return (int) $user->id;
         }
 
         return false;

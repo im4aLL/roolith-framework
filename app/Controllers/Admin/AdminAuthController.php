@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\Request;
+use App\Core\Response;
 use App\Core\Rules;
 use App\Core\SessionRateLimiter;
 use App\Core\Storage;
@@ -26,11 +27,11 @@ class AdminAuthController extends AdminBaseController
     }
 
     /**
+     * Show the login form
      *
-     *
-     * @return string
+     * @return string|Response
      */
-    public function login()
+    public function login(): string|Response
     {
         // if user already logged in
         if (Storage::hasSession(APP_ADMIN_SESSION_KEY)) {
@@ -53,9 +54,9 @@ class AdminAuthController extends AdminBaseController
     /**
      * Verify user credentials
      *
-     * @return string
+     * @return string|Response
      */
-    public function verifyCredential()
+    public function verifyCredential(): string|Response
     {
         $data = Request::all();
 
@@ -93,9 +94,9 @@ class AdminAuthController extends AdminBaseController
     /**
      * Sign out
      *
-     * @return void
+     * @return Response
      */
-    public function logout()
+    public function logout(): Response
     {
         $this->user->destroySession();
 
@@ -130,9 +131,9 @@ class AdminAuthController extends AdminBaseController
     /**
      * Update password for admin user
      *
-     * @return void
+     * @return Response
      */
-    public function updatePassword()
+    public function updatePassword(): Response
     {
         $changePasswordRouteName = 'admin.auth.changePassword';
         $postedData = Request::only(['current_password', 'new_password', 're_new_password']);
@@ -148,6 +149,11 @@ class AdminAuthController extends AdminBaseController
         }
 
         $user = AdminUser::current();
+
+        if (!is_object($user)) {
+            Storage::temp($this->_changePassErrorMessageKey, 'Current password does not match');
+            return redirectToRoute($changePasswordRouteName);
+        }
 
         if (!password_verify($postedData['current_password'], $user->password)) {
             Storage::temp($this->_changePassErrorMessageKey, 'Current password does not match');

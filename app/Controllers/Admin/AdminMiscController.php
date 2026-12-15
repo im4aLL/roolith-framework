@@ -105,7 +105,7 @@ class AdminMiscController extends AdminBaseController
     /**
      * Global search
      *
-     * @return array
+     * @return array{status: string, payload: mixed, message: string}
      */
     public function globalSearch(): array
     {

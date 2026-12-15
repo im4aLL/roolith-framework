@@ -187,10 +187,11 @@ class CsrfTest extends TestCase
      */
     public function testWelcomeControllerExposesFormMethods(): void
     {
-        $this->assertTrue(method_exists(WelcomeController::class, 'form'));
-        $this->assertTrue(method_exists(WelcomeController::class, 'formSubmit'));
-
         $ref = new ReflectionClass(WelcomeController::class);
+
+        $this->assertTrue($ref->hasMethod('form'));
+        $this->assertTrue($ref->hasMethod('formSubmit'));
+
         $form = $ref->getMethod('form');
         $submit = $ref->getMethod('formSubmit');
 

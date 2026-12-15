@@ -28,6 +28,11 @@ class AdminSettingController extends AdminBaseController
         return $this->view('admin/misc/admin-site-settings', $data);
     }
 
+    /**
+     * Store a new setting
+     *
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function store(): array
     {
         $formData = Request::only(['item', 'value']);
@@ -55,7 +60,13 @@ class AdminSettingController extends AdminBaseController
         return ApiResponseTransformer::success(['id' => $insert->insertedId()], "Settings saved successfully.");
     }
 
-    public function update($id): array
+    /**
+     * Update a setting
+     *
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function update(int|string $id): array
     {
         $data = AdminSetting::orm()->find($id);
 
@@ -88,7 +99,13 @@ class AdminSettingController extends AdminBaseController
         return ApiResponseTransformer::success(null, "Settings saved successfully.");
     }
 
-    public function destroy($id): array
+    /**
+     * Delete a setting
+     *
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function destroy(int|string $id): array
     {
         $data = AdminSetting::orm()->find($id);
 
@@ -108,7 +125,7 @@ class AdminSettingController extends AdminBaseController
     /**
      * Turn on or off a feature in site settings
      *
-     * @return array
+     * @return array{status: string, payload: mixed, message: string}
      */
     public function toggleFeature(): array
     {

@@ -162,6 +162,7 @@ class RulesHardeningTest extends TestCase
     public function testExistsInTableThrowsOnMalformedStruct(): void
     {
         try {
+            /** @phpstan-ignore argument.type */
             Rules::existsInTable(['id' => 1], 'id', []);
             $this->fail('Expected InvalidArgumentException for malformed struct.');
         } catch (\InvalidArgumentException $e) {

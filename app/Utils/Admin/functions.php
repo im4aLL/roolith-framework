@@ -39,8 +39,8 @@ function getModuleImageUrl(string $imageName): string
 /**
  * Whether data changed in an associative array
  *
- * @param array $updatedDataArray
- * @param array $originalDataArray
+ * @param array<string, mixed> $updatedDataArray
+ * @param array<string, mixed> $originalDataArray
  * @return bool
  */
 function isDataChanged(array $updatedDataArray, array $originalDataArray): bool
@@ -104,7 +104,7 @@ function getGravatarUrl(): string
 /**
  * Generate filter url string
  *
- * @param array $array
+ * @param array<string, mixed> $array
  * @return string
  */
 function generateFilterUrlString(array $array): string

@@ -83,14 +83,31 @@ class AdminModuleSettingController extends AdminBaseController
         return 'We tried really hard... and still failed. Classic us!';
     }
 
-    public function show($id)
+    /**
+     * Show a single module setting
+     *
+     * @param int|string $id
+     * @return void
+     */
+    public function show(int|string $id): void
     {
         throw new Exception("Nothing here for module settings id $id");
     }
 
-    public function edit($id): bool|string
+    /**
+     * Show the module setting edit form
+     *
+     * @param int|string $id
+     * @return bool|string
+     */
+    public function edit(int|string $id): bool|string
     {
         $moduleSetting = AdminModuleSetting::orm()->find($id);
+
+        if (!is_object($moduleSetting)) {
+            throw new Exception("Module setting $id not found");
+        }
+
         $moduleSetting->settings = json_decode($moduleSetting->settings);
         $errors = Storage::getTemp($this->formErrorKey);
 
@@ -106,9 +123,19 @@ class AdminModuleSettingController extends AdminBaseController
         return $this->view('admin/module-setting/admin-module-setting-edit', $data);
     }
 
-    public function update($id): Response|string
+    /**
+     * Update a module setting
+     *
+     * @param int|string $id
+     * @return Response|string
+     */
+    public function update(int|string $id): Response|string
     {
         $moduleSetting = AdminModuleSetting::orm()->find($id);
+
+        if (!is_object($moduleSetting)) {
+            throw new Exception("Module setting $id not found");
+        }
 
         $data = Request::all();
 
@@ -134,7 +161,13 @@ class AdminModuleSettingController extends AdminBaseController
         return 'We tried really hard... and still failed. Classic us!';
     }
 
-    public function destroy($id): array
+    /**
+     * Delete a module setting
+     *
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function destroy(int|string $id): array
     {
         $moduleSetting = AdminModuleSetting::orm()->find($id);
 

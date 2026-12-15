@@ -13,7 +13,7 @@ class AdminPage extends Model
      * Search for pages by title.
      *
      * @param string $title The title to search for.
-     * @return array An array of pages that match the title.
+     * @return array<int|string, mixed> An array of pages that match the title.
      */
     public static function searchByTitle(string $title): array
     {

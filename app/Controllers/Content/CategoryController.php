@@ -6,6 +6,11 @@ use App\Models\Content\Category;
 
 class CategoryController extends Controller
 {
+    /**
+     * List all categories.
+     *
+     * @return array<int|string, mixed>
+     */
     public function index(): array
     {
         return Category::all();

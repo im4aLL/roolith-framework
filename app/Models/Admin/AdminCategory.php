@@ -11,7 +11,7 @@ class AdminCategory extends Model
      * Search for category by name.
      *
      * @param string $name The name to search for.
-     * @return array An array of categories that match the name.
+     * @return array<int|string, mixed> An array of categories that match the name.
      */
     public static function searchByName(string $name): array
     {

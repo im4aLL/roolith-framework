@@ -2,6 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ApiResponseTransformer;
+use App\Core\Exceptions\Exception;
 use App\Core\Request;
 use App\Core\Rules;
 use App\Core\Validator;
@@ -43,6 +44,11 @@ class AdminCategoryController extends AdminBaseController
         return $this->view('admin/category/admin-category-create', $data);
     }
 
+    /**
+     * Store a new category
+     *
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function store(): array
     {
         $formData = Request::only(['name', 'body']);
@@ -70,13 +76,29 @@ class AdminCategoryController extends AdminBaseController
         return ApiResponseTransformer::error(null, 'Uh-oh! Our page-maker just took a coffee break. Try again in a bit.');
     }
 
-    public function show($id)
+    /**
+     * Show a single category
+     *
+     * @param int|string $id
+     * @return void
+     */
+    public function show(int|string $id): void
     {
     }
 
-    public function edit($id): bool|string
+    /**
+     * Show the category edit form
+     *
+     * @param int|string $id
+     * @return bool|string
+     */
+    public function edit(int|string $id): bool|string
     {
         $category = AdminCategory::orm()->find($id);
+
+        if (!is_object($category)) {
+            throw new Exception("Category $id not found");
+        }
 
         $data = [
             'title' => 'Edit Category - ' . $category->name,
@@ -87,11 +109,17 @@ class AdminCategoryController extends AdminBaseController
         return $this->view('admin/category/admin-category-edit', $data);
     }
 
-    public function update($id): array
+    /**
+     * Update a category
+     *
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function update(int|string $id): array
     {
         $category = AdminCategory::orm()->find($id);
 
-        if (!$category) {
+        if (!is_object($category)) {
             return ApiResponseTransformer::error(null, 'Well, this is awkward. Looks like the category you\'re looking for went on a coffee break and forgot to tell anyone.');
         }
 
@@ -122,11 +150,17 @@ class AdminCategoryController extends AdminBaseController
         return ApiResponseTransformer::error(null, 'We checked. It\'s perfect. Nothing to update here!');
     }
 
-    public function destroy($id): array
+    /**
+     * Delete a category
+     *
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function destroy(int|string $id): array
     {
         $category = AdminCategory::orm()->find($id);
 
-        if (!$category) {
+        if (!is_object($category)) {
             return ApiResponseTransformer::error(null, 'Well, this is awkward. You\'re trying to delete a category that\'s already living its best ghost life.');
         }
 

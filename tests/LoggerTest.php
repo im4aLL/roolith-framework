@@ -195,7 +195,7 @@ class LoggerTest extends TestCase
 
         try {
             $logger->info('should not throw');
-            $this->assertTrue(true);
+            $this->addToAssertionCount(1);
         } catch (\Throwable $e) {
             $this->fail('Logger must never throw, got: ' . get_class($e) . ': ' . $e->getMessage());
         }

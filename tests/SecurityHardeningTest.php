@@ -165,7 +165,7 @@ class SecurityHardeningTest extends TestCase
 
         ConfigValidator::validate();
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     /**

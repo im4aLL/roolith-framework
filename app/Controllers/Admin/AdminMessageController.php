@@ -2,6 +2,7 @@
 namespace App\Controllers\Admin;
 
 use App\Core\ApiResponseTransformer;
+use App\Core\Exceptions\Exception;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Rules;
@@ -33,17 +34,38 @@ class AdminMessageController extends AdminBaseController
         return $this->view('admin/message/admin-message', $data);
     }
 
-    public function create()
+    /**
+     * Show the message create form
+     *
+     * @return void
+     */
+    public function create(): void
     {
     }
 
-    public function store()
+    /**
+     * Store a new message
+     *
+     * @return void
+     */
+    public function store(): void
     {
     }
 
-    public function show($id): bool|string
+    /**
+     * Show a single message
+     *
+     * @param int|string $id
+     * @return bool|string
+     */
+    public function show(int|string $id): bool|string
     {
         $message = AdminMessage::orm()->find($id);
+
+        if (!is_object($message)) {
+            throw new Exception("Message $id not found");
+        }
+
         $message->fields = json_decode($message->fields, true);
 
         $data = [
@@ -54,19 +76,40 @@ class AdminMessageController extends AdminBaseController
         return $this->view('admin/message/admin-message-show', $data);
     }
 
-    public function edit($id)
+    /**
+     * Show the message edit form
+     *
+     * @param int|string $id
+     * @return void
+     */
+    public function edit(int|string $id): void
     {
     }
 
-    public function update($id): Response
+    /**
+     * Toggle the seen state of a message
+     *
+     * @param int|string $id
+     * @return Response
+     */
+    public function update(int|string $id): Response
     {
         $message = AdminMessage::orm()->find($id);
-        AdminMessage::orm()->update(['is_seen' => $message->is_seen === 1 ? 0 : 1], ['id' => $id]);
+
+        if (is_object($message)) {
+            AdminMessage::orm()->update(['is_seen' => $message->is_seen === 1 ? 0 : 1], ['id' => $id]);
+        }
 
         return redirectToRoute('admin.messages.index');
     }
 
-    public function destroy($id): Response
+    /**
+     * Delete a message
+     *
+     * @param int|string $id
+     * @return Response
+     */
+    public function destroy(int|string $id): Response
     {
         AdminMessage::orm()->delete(['id' => $id]);
 
@@ -76,7 +119,7 @@ class AdminMessageController extends AdminBaseController
     /**
      * Store message from api
      *
-     * @return array
+     * @return array{status: string, payload: mixed, message: string}
      */
     public function sendMessage(): array
     {

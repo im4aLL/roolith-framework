@@ -94,8 +94,8 @@ class SeederTest extends TestCase
      */
     public function testBcInterfacesExtendVendor(): void
     {
-        $this->assertTrue(is_subclass_of(\App\Database\MigrationInterface::class, \Roolith\Migration\Interfaces\MigrationInterface::class));
-        $this->assertTrue(is_subclass_of(\App\Database\SeederInterface::class, \Roolith\Migration\Interfaces\SeederInterface::class));
+        $this->assertTrue((new \ReflectionClass(\App\Database\MigrationInterface::class))->isSubclassOf(\Roolith\Migration\Interfaces\MigrationInterface::class));
+        $this->assertTrue((new \ReflectionClass(\App\Database\SeederInterface::class))->isSubclassOf(\Roolith\Migration\Interfaces\SeederInterface::class));
     }
 
     /**
@@ -349,13 +349,20 @@ class SeederTest extends TestCase
         $this->assertTrue(Cli::isFrameworkCommand('migrate:run'));
         $this->assertFalse(Cli::isFrameworkCommand('bogus:command'));
 
-        $keys = ['DB_HOST', 'DB_NAME'];
+        $keys = ['DB_HOST', 'DB_PORT', 'DB_NAME'];
+        $overrides = [
+            'DB_HOST' => '127.0.0.1',
+            'DB_PORT' => '1',
+            'DB_NAME' => '__roolith_test_nonexistent__',
+        ];
         $saved = [];
 
         foreach ($keys as $key) {
             $saved[$key] = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null];
-            putenv($key);
-            unset($_ENV[$key], $_SERVER[$key]);
+            $value = $overrides[$key];
+            putenv($key . '=' . $value);
+            $_ENV[$key] = $value;
+            $_SERVER[$key] = $value;
         }
 
         try {
@@ -387,6 +394,6 @@ class SeederTest extends TestCase
         }
 
         $this->assertSame(1, $exit);
-        $this->assertStringContainsString('Database connection failed.', $output);
+        $this->assertStringContainsString('Migration failed:', $output);
     }
 }

@@ -144,10 +144,9 @@ class FacadeResetTest extends TestCase
      */
     public function testVendorConfigResetExists(): void
     {
-        $this->assertTrue(method_exists(Config::class, 'reset'));
+        $ref = new \ReflectionClass(Config::class);
+        $this->assertTrue($ref->hasMethod('reset'));
 
         Config::reset(false);
-
-        $this->assertTrue(true);
     }
 }

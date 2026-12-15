@@ -12,7 +12,7 @@ class AdminModuleData extends Model
      * Simplify module data by key value pair
      *
      * @param int $moduleId
-     * @return array
+     * @return array<string, mixed>
      */
     public static function getAllByModuleId(int $moduleId): array
     {

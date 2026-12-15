@@ -348,12 +348,11 @@ class InMemorySeederDatabase implements DatabaseInterface
     {
         $affected = 0;
         $data = is_array($array) ? $array : [];
-        $where = is_array($whereArray) ? $whereArray : [];
 
         foreach ($this->tables[$this->table] ?? [] as $row) {
             $match = true;
 
-            foreach ($where as $column => $value) {
+            foreach ($whereArray as $column => $value) {
                 if (!isset($row->{$column}) || $row->{$column} != $value) {
                     $match = false;
 

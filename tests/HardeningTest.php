@@ -267,6 +267,6 @@ class HardeningTest extends TestCase
     {
         $active = Url::activeRoute();
 
-        $this->assertIsArray($active);
+        $this->assertSame([], $active);
     }
 }

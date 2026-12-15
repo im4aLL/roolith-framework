@@ -177,9 +177,7 @@ class ErrorHandlerTest extends TestCase
             ErrorHandler::handle($app, new RuntimeException('boom'));
             $output = (string) ob_get_clean();
         } catch (\Throwable $e) {
-            if (ob_get_level() > 0) {
-                ob_end_clean();
-            }
+            ob_end_clean();
 
             throw $e;
         }
@@ -211,9 +209,7 @@ class ErrorHandlerTest extends TestCase
             ErrorHandler::handle(null, new RuntimeException('null app boom'));
             $output = (string) ob_get_clean();
         } catch (\Throwable $e) {
-            if (ob_get_level() > 0) {
-                ob_end_clean();
-            }
+            ob_end_clean();
 
             throw $e;
         }

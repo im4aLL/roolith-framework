@@ -47,6 +47,21 @@ class ResponsePipelineTest extends TestCase
     private bool $hadSession = false;
 
     /**
+     * @var string|false
+     */
+    private string|false $appEnvBackup = false;
+
+    /**
+     * @var mixed
+     */
+    private mixed $envAppEnvBackup = null;
+
+    /**
+     * @var bool
+     */
+    private bool $hadEnvAppEnv = false;
+
+    /**
      * @return void
      */
     protected function setUp(): void
@@ -75,6 +90,14 @@ class ResponsePipelineTest extends TestCase
         $this->postBackup = $_POST;
         $this->hadSession = isset($_SESSION);
         $this->sessionBackup = $this->hadSession ? $_SESSION : null;
+        $this->appEnvBackup = getenv('APP_ENV');
+        $this->hadEnvAppEnv = array_key_exists('APP_ENV', $_ENV);
+        $this->envAppEnvBackup = $this->hadEnvAppEnv ? $_ENV['APP_ENV'] : null;
+
+        putenv('APP_ENV=production');
+        $_ENV['APP_ENV'] = 'production';
+        $_SERVER['APP_ENV'] = 'production';
+
         $_SESSION = [];
         $_POST = [];
 
@@ -90,6 +113,18 @@ class ResponsePipelineTest extends TestCase
     {
         $_SERVER = $this->serverBackup;
         $_POST = $this->postBackup;
+
+        if ($this->appEnvBackup === false) {
+            putenv('APP_ENV');
+        } else {
+            putenv('APP_ENV=' . $this->appEnvBackup);
+        }
+
+        if ($this->hadEnvAppEnv) {
+            $_ENV['APP_ENV'] = $this->envAppEnvBackup;
+        } else {
+            unset($_ENV['APP_ENV']);
+        }
 
         if ($this->hadSession) {
             $_SESSION = $this->sessionBackup ?? [];
@@ -176,8 +211,6 @@ class ResponsePipelineTest extends TestCase
 
         $system->complete();
         $system->complete();
-
-        $this->assertTrue(true);
     }
 
     /**
@@ -307,7 +340,7 @@ class ResponsePipelineTest extends TestCase
              * @param array<int, string> $order
              * @param mixed $seen
              */
-            public function __construct(private array &$order, private mixed &$seen) {}
+            public function __construct(public array &$order, public mixed &$seen) {}
 
             /**
              * @param RouterRequest $request
@@ -334,7 +367,7 @@ class ResponsePipelineTest extends TestCase
             /**
              * @param array<int, string> $order
              */
-            public function __construct(private array &$order) {}
+            public function __construct(public array &$order) {}
 
             /**
              * @param RouterRequest $request

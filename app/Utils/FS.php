@@ -27,7 +27,7 @@ class FS
                     return true;
                 }
 
-                if (is_file($file) && is_dir($destDir) && is_writable($destDir) && copy($file, $destination)) {
+                if (is_dir($destDir) && is_writable($destDir) && copy($file, $destination)) {
                     return true;
                 }
             } catch (\Throwable) {

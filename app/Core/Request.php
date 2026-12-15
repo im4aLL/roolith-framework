@@ -108,11 +108,7 @@ class Request implements RequestInterface
         }
 
         if (self::isJsonContentType()) {
-            try {
-                $decoded = json_decode($raw, true);
-            } catch (\Throwable) {
-                $decoded = null;
-            }
+            $decoded = json_decode($raw, true);
 
             if (is_array($decoded)) {
                 self::$streamInputsCache = $decoded;
@@ -130,10 +126,6 @@ class Request implements RequestInterface
         try {
             parse_str($raw, $var);
         } catch (\Throwable) {
-            $var = [];
-        }
-
-        if (!is_array($var)) {
             $var = [];
         }
 

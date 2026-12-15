@@ -27,6 +27,9 @@ class AdminAnalyticsController extends AdminBaseController
         return $this->view('admin/analytics/admin-analytics', $data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function overview(): array
     {
         $data = $this->analytics->getOverviewStats();
@@ -38,6 +41,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function lifetimeOverview(): array
     {
         $data = $this->analytics->getLifetimeStats();
@@ -45,6 +51,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function topPages(): array
     {
         $data = $this->analytics->getTopPages();
@@ -52,6 +61,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function topSources(): array
     {
         $data = $this->analytics->getTopSources();
@@ -59,6 +71,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function locationStats(): array
     {
         $data = $this->analytics->getLocationStats();
@@ -66,6 +81,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function deviceStats(): array
     {
         $type = Request::input('by') ?? '';
@@ -74,6 +92,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function dailyTrends(): array
     {
         $data = $this->analytics->getDailyTrends();
@@ -81,6 +102,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function periodName(): array
     {
         $data = $this->analytics->getPeriodName();
@@ -88,6 +112,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function hourlyTrends(): array
     {
         $date = Request::input('date') ?? Carbon::now()->toDateString();
@@ -96,6 +123,9 @@ class AdminAnalyticsController extends AdminBaseController
         return ApiResponseTransformer::success($data);
     }
 
+    /**
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function setPeriod(): array
     {
         $period = Request::input('period');

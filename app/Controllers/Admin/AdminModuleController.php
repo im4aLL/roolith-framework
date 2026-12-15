@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\Admin\Traits\AdminFilterTrait;
 use App\Core\ApiResponseTransformer;
+use App\Core\Exceptions\Exception;
 use App\Core\Interfaces\ValidatorInterface;
 use App\Core\LazyLoad;
 use App\Core\Request;
@@ -19,7 +20,15 @@ class AdminModuleController extends AdminBaseController
     use AdminFilterTrait;
 
     private string $_uploadDir = APP_ADMIN_FILE_MANAGER_MODULE_DATA_DIR;
+
+    /**
+     * @var array<int, string>
+     */
     private array $_acceptedImages = APP_ADMIN_ALLOWED_IMAGE_TYPES;
+
+    /**
+     * @var array<int, string>
+     */
     private array $_acceptedFiles = APP_ADMIN_ALLOWED_FILE_TYPES;
 
     /**
@@ -113,6 +122,11 @@ class AdminModuleController extends AdminBaseController
         return $this->view('admin/module/admin-module-create', $data);
     }
 
+    /**
+     * Store a new module
+     *
+     * @return array{status: string, payload: mixed, message: string}
+     */
     public function store(): array
     {
         $formData = Request::all(['skipSanitization' => true]);
@@ -174,7 +188,7 @@ class AdminModuleController extends AdminBaseController
     /**
      * Validate storing form data
      *
-     * @param array $formData
+     * @param array<string, mixed> $formData
      * @return ValidatorInterface
      */
     private function _validateStore(array $formData): ValidatorInterface
@@ -193,8 +207,8 @@ class AdminModuleController extends AdminBaseController
     /**
      * Upload files from form data
      *
-     * @param array $formData
-     * @return array
+     * @param array<string, mixed> $formData
+     * @return array<string, mixed>
      */
     private function _uploadFormDataFiles(array $formData): array
     {
@@ -217,13 +231,30 @@ class AdminModuleController extends AdminBaseController
         return $uploaded;
     }
 
-    public function show($id)
+    /**
+     * Show a single module
+     *
+     * @param int|string $id
+     * @return void
+     */
+    public function show(int|string $id): void
     {
     }
 
-    public function edit($id): bool|string
+    /**
+     * Show the module edit form
+     *
+     * @param int|string $id
+     * @return bool|string
+     */
+    public function edit(int|string $id): bool|string
     {
         $module = AdminModule::orm()->find($id);
+
+        if (!is_object($module)) {
+            throw new Exception("Module $id not found");
+        }
+
         $moduleSetting = AdminModuleSetting::getById($module->module_setting_id);
         $moduleData = AdminModuleData::getAllByModuleId($module->id);
 
@@ -241,9 +272,20 @@ class AdminModuleController extends AdminBaseController
         return $this->view('admin/module/admin-module-edit', $data);
     }
 
-    public function update($id): array
+    /**
+     * Update a module
+     *
+     * @param int|string $id
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function update(int|string $id): array
     {
         $module = AdminModule::orm()->find($id);
+
+        if (!is_object($module)) {
+            throw new Exception("Module $id not found");
+        }
+
         $originalModuleData = AdminModuleData::getAllByModuleId($module->id);
 
         $formData = Request::all(['skipSanitization' => true]);
@@ -333,7 +375,7 @@ class AdminModuleController extends AdminBaseController
     /**
      * Validate storing form data
      *
-     * @param array $formData
+     * @param array<string, mixed> $formData
      * @return ValidatorInterface
      */
     private function _validateUpdate(array $formData): ValidatorInterface
@@ -347,14 +389,20 @@ class AdminModuleController extends AdminBaseController
         return $validator;
     }
 
-    public function destroy($id)
+    /**
+     * Delete a module
+     *
+     * @param int|string $id
+     * @return void
+     */
+    public function destroy(int|string $id): void
     {
     }
 
     /**
      * Delete file and record
      *
-     * @return array
+     * @return array{status: string, payload: mixed, message: string}
      */
     public function deleteFile(): array
     {
@@ -382,7 +430,7 @@ class AdminModuleController extends AdminBaseController
         // get module data
         $moduleData = AdminModuleData::findFile($data['moduleId'], $data['fileName']);
 
-        if (!$moduleData) {
+        if (!is_object($moduleData)) {
             return ApiResponseTransformer::error(null, 'File does not have any record');
         }
 
@@ -418,13 +466,17 @@ class AdminModuleController extends AdminBaseController
     /**
      * Fix false valued filename in module data
      *
-     * @param array $data
+     * @param array<string, mixed> $data
      * @return void
      */
     private function _fixFalseFilenameInModuleData(array $data): void
     {
         $moduleDataId = $data['moduleDataId'];
         $moduleData = AdminModuleData::orm()->find($moduleDataId);
+
+        if (!is_object($moduleData)) {
+            return;
+        }
 
         $fileData = Util::isJson($moduleData->field_data) ? json_decode($moduleData->field_data) : $moduleData->field_data;
 
@@ -465,7 +517,7 @@ class AdminModuleController extends AdminBaseController
     /**
      * Get a string of accepted file extensions for input field
      *
-     * @param array $extensions
+     * @param array<int, string> $extensions
      * @return string
      */
     private function _getExtensionString(array $extensions): string
