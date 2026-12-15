@@ -56,6 +56,7 @@ class ValidatorErrorsToStringTest extends TestCase
             'settings' => [['requiredArray', ['field_name', 'field_type']]],
             'items' => [['requiredArray', []]],
             'field_key' => [['requiredIf', ['entity_type', 'equals', 'post']]],
+            'entity_type' => [['isEnum', ['page', 'category']]],
             'custom' => ['unknownRule'],
         ];
 
@@ -63,6 +64,7 @@ class ValidatorErrorsToStringTest extends TestCase
             'Settings must include: Field name, Field type.',
             'Items is required.',
             'Field key is required when Entity type equals post.',
+            'Entity type must be one of: page, category.',
             'Custom is invalid (unknownRule).',
         ]);
 
@@ -78,16 +80,19 @@ class ValidatorErrorsToStringTest extends TestCase
         $validator->check([
             'email' => 'not-an-email',
             'website' => 'not-a-url',
+            'status' => 'archived',
         ], [
             'entity_type' => Rules::set()->isRequired(),
             'email' => Rules::set()->isEmail(),
             'website' => Rules::set()->isUrl(),
+            'status' => Rules::set()->isEnum('draft', 'published'),
         ]);
 
         $expected = implode('<br>', [
             'Entity type is required.',
             'Email must be a valid email address.',
             'Website must be a valid URL.',
+            'Status must be one of: draft, published.',
         ]);
 
         $this->assertSame($expected, Validator::errorsToString($validator->errors()));

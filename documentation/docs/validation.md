@@ -107,6 +107,29 @@ $validator->check(
 );
 ```
 
+### `isEnum('page', 'category')`
+
+Passes when the value strictly matches (`in_array(..., true)`) one of the allowed scalar values. Accepts either variadic arguments or a single array of allowed values. Throws `InvalidArgumentException` if no allowed values are provided. The key may be absent when the field is optional; combine with `isRequired()` to also require presence.
+
+```php
+use App\Core\Rules;
+use App\Core\Validator;
+
+// Variadic form.
+$validator = new Validator();
+$validator->check(
+    ['entity_type' => 'page'],
+    ['entity_type' => Rules::set()->isRequired()->isEnum('page', 'category')]
+);
+
+// Array form.
+$validator = new Validator();
+$validator->check(
+    ['entity_type' => 'category'],
+    ['entity_type' => Rules::set()->isRequired()->isEnum(['page', 'category'])]
+);
+```
+
 ### `isArray()`
 
 Passes when the value is an array (`is_array`). Fails for a missing key (reads as `null`), `null`, strings, ints, and objects. Use it when you only need the shape, without requiring sub-fields.

@@ -2,6 +2,7 @@
 namespace App\Core;
 
 use App\Core\Interfaces\ValidatorRulesInterface;
+use InvalidArgumentException;
 
 /**
  * Fluent builder for Validator rule maps.
@@ -161,6 +162,26 @@ class ValidatorRules implements ValidatorRulesInterface
     public function isNumeric(): static
     {
         $this->rules['numeric'] = true;
+
+        return $this;
+    }
+
+    /**
+     * @inheritDoc
+     *
+     * @throws InvalidArgumentException When no allowed values are supplied.
+     */
+    public function isEnum(mixed ...$values): static
+    {
+        $allowed = count($values) === 1 && is_array($values[0])
+            ? array_values($values[0])
+            : array_values($values);
+
+        if (count($allowed) === 0) {
+            throw new InvalidArgumentException('isEnum requires at least one allowed value.');
+        }
+
+        $this->rules['isEnum'] = $allowed;
 
         return $this;
     }

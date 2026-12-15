@@ -51,7 +51,7 @@ class Validator implements ValidatorInterface
                 if (!method_exists(Rules::class, $ruleItem)) {
                     throw new InvalidArgumentException(
                         "Unknown validation rule '{$ruleItem}' for field '{$inputKey}'. " .
-                        "Did you mean one of: required, requiredArray, email, minLength, maxLength, isArray, requiredIf, notExistsInTable, existsInTable, url, numeric?"
+                        "Did you mean one of: required, requiredArray, email, minLength, maxLength, isArray, requiredIf, notExistsInTable, existsInTable, url, numeric, isEnum?"
                     );
                 }
 
@@ -156,6 +156,12 @@ class Validator implements ValidatorInterface
             'isArray' => "{$fieldLabel} must be an array.",
             'url' => "{$fieldLabel} must be a valid URL.",
             'numeric' => "{$fieldLabel} must be numeric.",
+            'isEnum' => is_array($ruleValue) && count($ruleValue) > 0
+                ? "{$fieldLabel} must be one of: " . implode(', ', array_map(
+                    fn (mixed $allowed): string => is_scalar($allowed) ? (string) $allowed : '',
+                    $ruleValue
+                )) . '.'
+                : "{$fieldLabel} is invalid.",
             'notExistsInTable' => "{$fieldLabel} already exists.",
             'existsInTable' => "{$fieldLabel} does not exist.",
             'requiredArray' => is_array($ruleValue) && count($ruleValue) > 0

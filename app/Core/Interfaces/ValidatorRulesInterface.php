@@ -103,6 +103,16 @@ interface ValidatorRulesInterface
     public function isNumeric(): static;
 
     /**
+     * Is value one of the allowed enum values.
+     *
+     * @param mixed ...$values Allowed values as variadic arguments or a single array.
+     * @return static Self for chaining.
+     * @uses Rules::set()->isEnum('page', 'category')
+     * @uses Rules::set()->isEnum(['page', 'category'])
+     */
+    public function isEnum(mixed ...$values): static;
+
+    /**
      * Get rules.
      *
      * @return array<string, mixed> Rule name to rule value map.
