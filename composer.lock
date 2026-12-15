@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e19c19f561bb0290592aadbfe254905f",
+    "content-hash": "a9fa1249f8f0e32546e20ea1072b6317",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -881,16 +881,16 @@
         },
         {
             "name": "roolith/generator",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/im4aLL/roolith-generator.git",
-                "reference": "d4e487b59d083e6f10159de175c3e9d91595088a"
+                "reference": "f6dbabb8d470c7513530dea95662b370465de9f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/im4aLL/roolith-generator/zipball/d4e487b59d083e6f10159de175c3e9d91595088a",
-                "reference": "d4e487b59d083e6f10159de175c3e9d91595088a",
+                "url": "https://api.github.com/repos/im4aLL/roolith-generator/zipball/f6dbabb8d470c7513530dea95662b370465de9f4",
+                "reference": "f6dbabb8d470c7513530dea95662b370465de9f4",
                 "shasum": ""
             },
             "require": {
@@ -918,9 +918,9 @@
             "description": "Generate php file using php",
             "support": {
                 "issues": "https://github.com/im4aLL/roolith-generator/issues",
-                "source": "https://github.com/im4aLL/roolith-generator/tree/2.0.0"
+                "source": "https://github.com/im4aLL/roolith-generator/tree/2.1.0"
             },
-            "time": "2026-09-07T04:26:51+00:00"
+            "time": "2026-12-11T07:01:27+00:00"
         },
         {
             "name": "roolith/migration",
