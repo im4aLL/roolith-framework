@@ -181,7 +181,7 @@ class ResponsePipelineTest extends TestCase
     }
 
     /**
-     * System::complete() must run after a redirect flow and clear temp.
+     * System::complete() must age flash data across a redirect and clear it on the next request.
      *
      * @return void
      */
@@ -202,11 +202,16 @@ class ResponsePipelineTest extends TestCase
 
         $system->complete();
 
+        $this->assertSame('flash_value', Storage::getTemp('flash_key'));
+
+        $system->resetCompletionForTests();
+        $system->complete();
+
         $this->assertFalse(Storage::getTemp('flash_key'));
     }
 
     /**
-     * RedirectException via ErrorHandler must emit and still complete.
+     * RedirectException via ErrorHandler must emit and age flash data across the redirect.
      *
      * @return void
      */
@@ -222,8 +227,13 @@ class ResponsePipelineTest extends TestCase
         $output = (string) ob_get_clean();
 
         $this->assertSame('', $output);
-        $this->assertFalse(Storage::getTemp('flash_redirect'));
+        $this->assertSame('v', Storage::getTemp('flash_redirect'));
         $this->assertSame(302, $exception->getResponse()->status());
+
+        $system->resetCompletionForTests();
+        $system->complete();
+
+        $this->assertFalse(Storage::getTemp('flash_redirect'));
     }
 
     /**
