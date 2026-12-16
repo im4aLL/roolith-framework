@@ -27,7 +27,7 @@ class FS
                     return true;
                 }
 
-                if (is_file($file) && is_dir($destDir) && is_writable($destDir) && copy($file, $destination)) {
+                if (is_dir($destDir) && is_writable($destDir) && copy($file, $destination)) {
                     return true;
                 }
             } catch (\Throwable) {
@@ -60,7 +60,9 @@ class FS
             $contents = "# Roolith upload protection.\n"
                 . "# Prefer storing outside the docroot; this denies script execution\n"
                 . "# when the directory is web-accessible.\n"
-                . "php_flag engine off\n"
+                . "<IfModule mod_php.c>\n"
+                . "    php_flag engine off\n"
+                . "</IfModule>\n"
                 . "RemoveHandler .php .phtml .phar\n"
                 . "RemoveType .php .phtml .phar\n"
                 . "<FilesMatch \"\\.(php|phtml|phar|php[0-9]+|htaccess)$\">\n"

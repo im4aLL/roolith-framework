@@ -29,11 +29,7 @@ final class Session
             return false;
         }
 
-        try {
-            return session_start();
-        } catch (Throwable) {
-            return false;
-        }
+        return session_start();
     }
 
     /**
@@ -113,12 +109,8 @@ final class Session
                 continue;
             }
 
-            if ($key === 'samesite') {
-                if (in_array($value, ['Lax', 'Strict', 'None'], true)) {
-                    $params[$key] = $value;
-                }
-
-                continue;
+            if (in_array($value, ['Lax', 'Strict', 'None'], true)) {
+                $params['samesite'] = $value;
             }
         }
 

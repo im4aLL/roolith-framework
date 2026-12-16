@@ -194,9 +194,7 @@ class ErrorPagesTest extends TestCase
             ErrorHandler::handle($app, new RuntimeException('secret detail'));
             $output = (string) ob_get_clean();
         } catch (\Throwable $e) {
-            if (ob_get_level() > 0) {
-                ob_end_clean();
-            }
+            ob_end_clean();
 
             throw $e;
         }

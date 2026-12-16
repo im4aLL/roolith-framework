@@ -2,6 +2,7 @@
 namespace App\Core;
 
 use App\Core\Exceptions\Exception;
+use App\Core\OpenApi\OpenApiConfig;
 use Roolith\Configuration\Config;
 
 /**
@@ -86,6 +87,7 @@ class ConfigValidator
         self::validateOptionalProxyConfig();
         self::validateOptionalSecurityHeadersConfig();
         self::validateOptionalCspConfig();
+        self::validateOptionalApiDocsConfig();
     }
 
     /**
@@ -275,6 +277,78 @@ class ConfigValidator
                     );
                 }
             }
+        }
+    }
+
+    /**
+     * Validate optional OpenAPI documentation keys when present.
+     *
+     * @return void
+     * @throws Exception When a present apiDocs* key has an invalid shape.
+     */
+    private static function validateOptionalApiDocsConfig(): void
+    {
+        $enabled = Config::get('apiDocsEnabled');
+
+        if ($enabled !== null && !is_bool($enabled)) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsEnabled' must be a boolean. " .
+                "Set API_DOCS_ENABLED in .env (1/0) or 'apiDocsEnabled' in config/config.php."
+            );
+        }
+
+        $docsPath = Config::get('apiDocsPath');
+
+        if ($docsPath !== null && (!is_string($docsPath) || trim($docsPath) === '' || !str_starts_with(trim($docsPath), '/'))) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsPath' must be a non-empty string starting with '/'. " .
+                "Set API_DOCS_PATH in .env (e.g. /api/docs) or 'apiDocsPath' in config/config.php."
+            );
+        }
+
+        $prefix = Config::get('apiDocsPrefix');
+
+        if ($prefix !== null && !is_string($prefix)) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsPrefix' must be a string. " .
+                "Set API_DOCS_PREFIX in .env (e.g. /api) or 'apiDocsPrefix' in config/config.php."
+            );
+        }
+
+        $title = Config::get('apiDocsTitle');
+
+        if ($title !== null && (!is_string($title) || trim($title) === '')) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsTitle' must be a non-empty string. " .
+                "Set API_DOCS_TITLE in .env or 'apiDocsTitle' in config/config.php."
+            );
+        }
+
+        $version = Config::get('apiDocsVersion');
+
+        if ($version !== null && (!is_string($version) || trim($version) === '')) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsVersion' must be a non-empty string. " .
+                "Set API_DOCS_VERSION in .env or 'apiDocsVersion' in config/config.php."
+            );
+        }
+
+        $description = Config::get('apiDocsDescription');
+
+        if ($description !== null && !is_string($description)) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsDescription' must be a string. " .
+                "Set API_DOCS_DESCRIPTION in .env or 'apiDocsDescription' in config/config.php."
+            );
+        }
+
+        $ui = Config::get('apiDocsUi');
+
+        if ($ui !== null && (!is_string($ui) || !in_array(strtolower(trim($ui)), OpenApiConfig::ALLOWED_UIS, true))) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsUi' must be one of scalar, swagger. " .
+                "Set API_DOCS_UI in .env (scalar/swagger) or 'apiDocsUi' in config/config.php."
+            );
         }
     }
 }

@@ -11,5 +11,10 @@
     "postcss": "^8.5.26",
     "sass": "^1.50.1",
     "vite": "^8.2.2"
+  },
+  "dependencies": {
+    "jquery": "^4.1.0",
+    "quill": "^2.0.3",
+    "roolith-css": "^4.1.1"
   }
 }

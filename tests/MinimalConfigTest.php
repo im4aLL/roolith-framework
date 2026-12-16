@@ -103,11 +103,9 @@ class MinimalConfigTest extends TestCase
         $ref = new ReflectionClass(Config::class);
 
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $this->originalInstance = $instanceProp->getValue();
 
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $this->originalConfigArray = $configProp->getValue();
 
         $this->originalEnv = getenv(Config::ENV_KEY);
@@ -131,11 +129,9 @@ class MinimalConfigTest extends TestCase
         $ref = new ReflectionClass(Config::class);
 
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, $this->originalInstance);
 
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $configProp->setValue(null, $this->originalConfigArray);
 
         if ($this->originalEnv === false) {
@@ -179,11 +175,9 @@ class MinimalConfigTest extends TestCase
         $dummy = $ref->newInstanceWithoutConstructor();
 
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, $dummy);
 
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $configProp->setValue(null, ['default' => $defaultConfig]);
     }
 
@@ -242,17 +236,17 @@ class MinimalConfigTest extends TestCase
     }
 
     /**
-     * Real config.php must keep the 5-key minimal shape.
+     * Real config.php must keep the 6-key minimal shape.
      *
      * @return void
      */
-    public function testRealConfigFileHasFiveKeys(): void
+    public function testRealConfigFileHasExpectedKeys(): void
     {
         $data = require APP_ROOT . '/config/config.php';
 
         $this->assertIsArray($data);
-        $this->assertSame(['baseUrl', 'database', 'forceNonWww', 'version', 'viteDevServer'], $this->sortedKeys($data));
-        $this->assertCount(5, $data);
+        $this->assertSame(['baseUrl', 'csp', 'database', 'forceNonWww', 'version', 'viteDevServer'], $this->sortedKeys($data));
+        $this->assertCount(6, $data);
 
         foreach (['cookiePath', 'cookieDomain', 'cookieSecure', 'cookieSameSite', 'sessionLifetime', 'securityHeaders', 'trustedProxies', 'logPath', 'logEnabled'] as $advanced) {
             $this->assertArrayNotHasKey($advanced, $data, 'Advanced key ' . $advanced . ' must stay out of the minimal config.');

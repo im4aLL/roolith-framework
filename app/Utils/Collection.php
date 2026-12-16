@@ -14,12 +14,15 @@ use IteratorAggregate;
  */
 class Collection implements IteratorAggregate, Countable, ArrayAccess
 {
+    /**
+     * @var array<int|string, mixed>
+     */
     private array $items;
 
     /**
      * Create a new collection instance.
      *
-     * @param array $items
+     * @param array<int|string, mixed> $items
      */
     public function __construct(array $items = [])
     {
@@ -29,7 +32,7 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
     /**
      * Create a new collection instance.
      *
-     * @param array $items
+     * @param array<int|string, mixed> $items
      * @return self
      */
     public static function make(array $items = []): self
@@ -307,6 +310,9 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
         return in_array($value, $this->items, true);
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function toArray(): array
     {
         return $this->items;
@@ -317,6 +323,9 @@ class Collection implements IteratorAggregate, Countable, ArrayAccess
         return json_encode($this->items);
     }
 
+    /**
+     * @return ArrayIterator<int|string, mixed>
+     */
     public function getIterator(): ArrayIterator
     {
         return new ArrayIterator($this->items);

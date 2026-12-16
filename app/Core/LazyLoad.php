@@ -126,17 +126,9 @@ class LazyLoad
             return $this->result === [];
         }
 
-        if ($this->result instanceof \Countable) {
-            return count($this->result) === 0;
-        }
+        $this->materializeResult();
 
-        if ($this->result instanceof Traversable) {
-            $this->materializeResult();
-
-            return is_array($this->result) ? $this->result === [] : false;
-        }
-
-        return false;
+        return is_array($this->result) ? $this->result === [] : false;
     }
 
     /**
@@ -217,22 +209,7 @@ class LazyLoad
 
         try {
             $modelInstance = new ($model)();
-
-            if (!$modelInstance instanceof Model) {
-                return;
-            }
-
-            $data = $modelInstance::orm()->where($localKey, 'IN', array_values($uniqueIds))->get();
-        } catch (Throwable) {
-            return;
-        }
-
-        if ($data === null || $data === false) {
-            return;
-        }
-
-        try {
-            $rows = is_array($data) ? $data : ($data instanceof Traversable ? iterator_to_array($data) : []);
+            $rows = $modelInstance::orm()->where($localKey, 'IN', $uniqueIds)->get();
         } catch (Throwable) {
             return;
         }

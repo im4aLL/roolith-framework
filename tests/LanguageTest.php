@@ -11,9 +11,9 @@ use PHPUnit\Framework\TestCase;
 class LanguageTest extends TestCase
 {
     /**
-     * Cookie keys touched by language tests.
+     * Cookie key touched by language tests.
      *
-     * @var array<int, string>
+     * @var string
      */
     private const COOKIE_KEY = 'lang';
 
@@ -113,7 +113,6 @@ class LanguageTest extends TestCase
         $language = new Language();
         $messages = $language->getMessages('../../etc/passwd');
 
-        $this->assertIsArray($messages);
         $this->assertSame('Welcome', $messages['welcome'] ?? null);
     }
 

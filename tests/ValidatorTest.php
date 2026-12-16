@@ -23,7 +23,6 @@ class ValidatorTest extends TestCase
 
         $ref = new \ReflectionClass($rules);
         $prop = $ref->getProperty('rules');
-        $prop->setAccessible(true);
         $prop->setValue($rules, ['noSuchRule' => true]);
 
         $validator = new Validator();
@@ -131,5 +130,46 @@ class ValidatorTest extends TestCase
 
         $this->assertTrue($validator->success());
         $this->assertFalse($validator->fails());
+    }
+
+    /**
+     * isEnum must pass for allowed values in both variadic and array forms and skip missing optional fields.
+     *
+     * @return void
+     */
+    public function testIsEnumValidAndOptionalBehavior(): void
+    {
+        $validator = new Validator();
+        $validator->check(
+            ['type' => 'page', 'scope' => 'category'],
+            [
+                'type' => Rules::set()->isRequired()->isEnum('page', 'category'),
+                'scope' => Rules::set()->isEnum(['page', 'category']),
+                'optional_type' => Rules::set()->isEnum('page', 'category'),
+            ]
+        );
+
+        $this->assertTrue($validator->success());
+        $this->assertFalse($validator->fails());
+    }
+
+    /**
+     * isEnum must fail for disallowed values and record the allowed list in errors.
+     *
+     * @return void
+     */
+    public function testIsEnumFailsForDisallowedValue(): void
+    {
+        $validator = new Validator();
+        $validator->check(
+            ['entity_type' => 'post'],
+            ['entity_type' => Rules::set()->isEnum('page', 'category')]
+        );
+
+        $this->assertTrue($validator->fails());
+        $this->assertSame(
+            ['entity_type' => [['isEnum', ['page', 'category']]]],
+            (array) $validator->errors()
+        );
     }
 }

@@ -162,10 +162,74 @@ class RulesHardeningTest extends TestCase
     public function testExistsInTableThrowsOnMalformedStruct(): void
     {
         try {
+            /** @phpstan-ignore argument.type */
             Rules::existsInTable(['id' => 1], 'id', []);
             $this->fail('Expected InvalidArgumentException for malformed struct.');
         } catch (\InvalidArgumentException $e) {
             $this->assertStringContainsString('existsInTable', $e->getMessage());
+        }
+    }
+
+    /**
+     * ValidatorRules::isEnum must normalize variadic and array arguments to the same list.
+     *
+     * @return void
+     */
+    public function testIsEnumNormalizesVariadicAndArrayArguments(): void
+    {
+        $variadic = Rules::set()->isEnum('page', 'category')->rules();
+        $arrayForm = Rules::set()->isEnum(['a' => 'page', 'b' => 'category'])->rules();
+
+        $this->assertSame(['page', 'category'], $variadic['isEnum']);
+        $this->assertSame(['page', 'category'], $arrayForm['isEnum']);
+    }
+
+    /**
+     * Rules::isEnum must enforce strict matching and reject non-scalars or missing keys.
+     *
+     * @return void
+     */
+    public function testIsEnumStrictMatchingAndGuards(): void
+    {
+        $allowed = ['page', 'category'];
+
+        $this->assertTrue(Rules::isEnum(['type' => 'page'], 'type', $allowed));
+        $this->assertTrue(Rules::isEnum(['type' => 'category'], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum(['type' => 'Page'], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum(['type' => 'post'], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum(['type' => true], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum(['type' => 0], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum(['type' => null], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum(['type' => ['page']], 'type', $allowed));
+        $this->assertFalse(Rules::isEnum([], 'type', $allowed));
+    }
+
+    /**
+     * isEnum must throw when configured with no allowed values.
+     *
+     * @return void
+     */
+    public function testIsEnumThrowsOnEmptyAllowedValues(): void
+    {
+        try {
+            Rules::set()->isEnum();
+            $this->fail('Expected InvalidArgumentException for empty isEnum().');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('isEnum', $e->getMessage());
+        }
+
+        try {
+            Rules::set()->isEnum([]);
+            $this->fail('Expected InvalidArgumentException for isEnum([]).');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('isEnum', $e->getMessage());
+        }
+
+        try {
+            Rules::isEnum(['type' => 'page'], 'type', []);
+            $this->fail('Expected InvalidArgumentException for empty ruleValue.');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertStringContainsString('isEnum', $e->getMessage());
         }
     }
 }

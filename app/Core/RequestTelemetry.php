@@ -54,7 +54,6 @@ final class RequestTelemetry
         try {
             $tracker = $trackerFactory !== null
                 ? $trackerFactory()
-                /** @phpstan-ignore class.notFound */
                 : new $trackerClass();
 
             if (is_object($tracker) && method_exists($tracker, 'track')) {

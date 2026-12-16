@@ -57,7 +57,7 @@ class SessionRateLimiter implements RateLimiterInterface
         $this->maxAttempts = $maxAttempts;
         $this->windowSeconds = $windowSeconds;
 
-        if (!isset($_SESSION) || !is_array($_SESSION)) {
+        if (!isset($_SESSION)) {
             $_SESSION = [];
         }
 
@@ -182,7 +182,7 @@ class SessionRateLimiter implements RateLimiterInterface
      */
     private function persist(array $attempts): void
     {
-        if (!isset($_SESSION) || !is_array($_SESSION)) {
+        if (!isset($_SESSION)) {
             $_SESSION = [];
         }
 

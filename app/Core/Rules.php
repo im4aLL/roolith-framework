@@ -415,4 +415,34 @@ class Rules
 
         return is_numeric($value);
     }
+
+    /**
+     * Check that a value matches one of the allowed enum values.
+     *
+     * @param array<string, mixed> $inputs Input data.
+     * @param string $name Field name.
+     * @param mixed $ruleValue Non-empty list of allowed scalar values.
+     * @return bool True when the value strictly matches an allowed value.
+     * @throws InvalidArgumentException When the allowed values list is missing or empty.
+     */
+    public static function isEnum(array $inputs, string $name, mixed $ruleValue): bool
+    {
+        if (!is_array($ruleValue) || count($ruleValue) === 0) {
+            throw new InvalidArgumentException(
+                "Invalid allowed values for isEnum on field '{$name}': expected a non-empty array."
+            );
+        }
+
+        if (!array_key_exists($name, $inputs)) {
+            return false;
+        }
+
+        $value = $inputs[$name];
+
+        if (!is_scalar($value)) {
+            return false;
+        }
+
+        return in_array($value, $ruleValue, true);
+    }
 }

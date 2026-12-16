@@ -47,6 +47,21 @@ class ResponsePipelineTest extends TestCase
     private bool $hadSession = false;
 
     /**
+     * @var string|false
+     */
+    private string|false $appEnvBackup = false;
+
+    /**
+     * @var mixed
+     */
+    private mixed $envAppEnvBackup = null;
+
+    /**
+     * @var bool
+     */
+    private bool $hadEnvAppEnv = false;
+
+    /**
      * @return void
      */
     protected function setUp(): void
@@ -75,6 +90,14 @@ class ResponsePipelineTest extends TestCase
         $this->postBackup = $_POST;
         $this->hadSession = isset($_SESSION);
         $this->sessionBackup = $this->hadSession ? $_SESSION : null;
+        $this->appEnvBackup = getenv('APP_ENV');
+        $this->hadEnvAppEnv = array_key_exists('APP_ENV', $_ENV);
+        $this->envAppEnvBackup = $this->hadEnvAppEnv ? $_ENV['APP_ENV'] : null;
+
+        putenv('APP_ENV=production');
+        $_ENV['APP_ENV'] = 'production';
+        $_SERVER['APP_ENV'] = 'production';
+
         $_SESSION = [];
         $_POST = [];
 
@@ -90,6 +113,18 @@ class ResponsePipelineTest extends TestCase
     {
         $_SERVER = $this->serverBackup;
         $_POST = $this->postBackup;
+
+        if ($this->appEnvBackup === false) {
+            putenv('APP_ENV');
+        } else {
+            putenv('APP_ENV=' . $this->appEnvBackup);
+        }
+
+        if ($this->hadEnvAppEnv) {
+            $_ENV['APP_ENV'] = $this->envAppEnvBackup;
+        } else {
+            unset($_ENV['APP_ENV']);
+        }
 
         if ($this->hadSession) {
             $_SESSION = $this->sessionBackup ?? [];
@@ -176,12 +211,10 @@ class ResponsePipelineTest extends TestCase
 
         $system->complete();
         $system->complete();
-
-        $this->assertTrue(true);
     }
 
     /**
-     * System::complete() must run after a redirect flow and clear temp.
+     * System::complete() must age flash data across a redirect and clear it on the next request.
      *
      * @return void
      */
@@ -202,11 +235,16 @@ class ResponsePipelineTest extends TestCase
 
         $system->complete();
 
+        $this->assertSame('flash_value', Storage::getTemp('flash_key'));
+
+        $system->resetCompletionForTests();
+        $system->complete();
+
         $this->assertFalse(Storage::getTemp('flash_key'));
     }
 
     /**
-     * RedirectException via ErrorHandler must emit and still complete.
+     * RedirectException via ErrorHandler must emit and age flash data across the redirect.
      *
      * @return void
      */
@@ -222,8 +260,13 @@ class ResponsePipelineTest extends TestCase
         $output = (string) ob_get_clean();
 
         $this->assertSame('', $output);
-        $this->assertFalse(Storage::getTemp('flash_redirect'));
+        $this->assertSame('v', Storage::getTemp('flash_redirect'));
         $this->assertSame(302, $exception->getResponse()->status());
+
+        $system->resetCompletionForTests();
+        $system->complete();
+
+        $this->assertFalse(Storage::getTemp('flash_redirect'));
     }
 
     /**
@@ -235,10 +278,8 @@ class ResponsePipelineTest extends TestCase
     {
         $ref = new ReflectionClass(\Roolith\Configuration\Config::class);
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $originalInstance = $instanceProp->getValue();
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $originalConfig = $configProp->getValue();
 
         try {
@@ -299,7 +340,7 @@ class ResponsePipelineTest extends TestCase
              * @param array<int, string> $order
              * @param mixed $seen
              */
-            public function __construct(private array &$order, private mixed &$seen) {}
+            public function __construct(public array &$order, public mixed &$seen) {}
 
             /**
              * @param RouterRequest $request
@@ -326,7 +367,7 @@ class ResponsePipelineTest extends TestCase
             /**
              * @param array<int, string> $order
              */
-            public function __construct(private array &$order) {}
+            public function __construct(public array &$order) {}
 
             /**
              * @param RouterRequest $request
@@ -504,7 +545,6 @@ class ResponsePipelineTest extends TestCase
         };
 
         $prop = new ReflectionProperty(\App\Controllers\Controller::class, 'templateEngine');
-        $prop->setAccessible(true);
         $prop->setValue($controller, $stub);
 
         try {

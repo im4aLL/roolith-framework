@@ -84,6 +84,13 @@ These keys are optional. You do not need them in `config/config.php` - setting `
 | `trustedProxies` | `TRUSTED_PROXIES` | empty (trust none) |
 | `securityHeaders` | `SECURITY_HEADERS` | `true` (on) |
 | `csp` | none (`config/config.php` only) | `[]` (`default-src 'self'`) |
+| `apiDocsEnabled` | `API_DOCS_ENABLED` | `false` (`0`) |
+| `apiDocsUi` | `API_DOCS_UI` | `scalar` (`scalar` or `swagger`) |
+| `apiDocsPath` | `API_DOCS_PATH` | `/api/docs` |
+| `apiDocsPrefix` | `API_DOCS_PREFIX` | empty (all routes) |
+| `apiDocsTitle` | `API_DOCS_TITLE` | `Roolith API` |
+| `apiDocsVersion` | `API_DOCS_VERSION` | `version` / `APP_VERSION` / `1.0.0` |
+| `apiDocsDescription` | `API_DOCS_DESCRIPTION` | empty |
 
 ### logPath
 
@@ -196,6 +203,19 @@ TRUSTED_PROXIES=10.0.0.1,10.0.0.2
 ```
 
 See [Security](/security) for per-request nonces via `cspNonce()`.
+
+### apiDocsEnabled / apiDocsUi / apiDocsPath / apiDocsPrefix / apiDocsTitle / apiDocsVersion / apiDocsDescription
+
+- Env: `API_DOCS_ENABLED` (default `0`, fail-closed), `API_DOCS_UI` (default `scalar`, allowed: `scalar`, `swagger`), `API_DOCS_PATH` (default `/api/docs`), `API_DOCS_PREFIX` (default `''`), `API_DOCS_TITLE` (default `Roolith API`), `API_DOCS_VERSION` (default app `version` or `1.0.0`), `API_DOCS_DESCRIPTION` (default `''`)
+- Allowed: `apiDocsEnabled` boolean; `apiDocsUi` string (`scalar` or `swagger`, case-insensitive); `apiDocsPath` non-empty string starting with `/`; `apiDocsPrefix` and `apiDocsDescription` strings; `apiDocsTitle` and `apiDocsVersion` non-empty strings
+- Override:
+
+```php
+'apiDocsEnabled' => filter_var(Env::get('API_DOCS_ENABLED', '0'), FILTER_VALIDATE_BOOLEAN),
+'apiDocsUi' => Env::get('API_DOCS_UI', 'scalar'),
+```
+
+See [OpenAPI Docs](/openapi) for the full configuration reference, attributes, and Scalar/Swagger UI setup.
 
 ## Going further
 

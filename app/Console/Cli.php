@@ -54,6 +54,7 @@ final class Cli
     public static function isFrameworkCommand(string $command): bool
     {
         return $command === 'route:list'
+            || $command === 'docs:generate'
             || isset(self::MIGRATE_MAP[$command])
             || isset(self::SEED_MAP[$command])
             || in_array($command, self::HELP_COMMANDS, true);
@@ -73,6 +74,10 @@ final class Cli
 
         if ($command === 'route:list') {
             return self::routeList();
+        }
+
+        if ($command === 'docs:generate') {
+            return self::docsGenerate($args);
         }
 
         if (isset(self::MIGRATE_MAP[$command])) {
@@ -102,6 +107,7 @@ final class Cli
         echo 'Roolith CLI' . PHP_EOL;
         echo '  php roolith generate <type> <Name>' . PHP_EOL;
         echo '  php roolith route:list' . PHP_EOL;
+        echo '  php roolith docs:generate [output-path]' . PHP_EOL;
         echo '  php roolith migrate' . PHP_EOL;
         echo '  php roolith migrate:status [Name]' . PHP_EOL;
         echo '  php roolith migrate:create <Name>' . PHP_EOL;
@@ -149,6 +155,72 @@ final class Cli
         }
 
         return 1;
+    }
+
+    /**
+     * Generate an OpenAPI 3.1.0 JSON specification file from registered routes.
+     *
+     * @param array<int, string> $args CLI arguments without script name.
+     * @return int Exit code (0 success, 1 failure).
+     */
+    public static function docsGenerate(array $args): int
+    {
+        if (count($args) > 2) {
+            echo 'Usage: php roolith docs:generate [output-path]' . PHP_EOL;
+
+            return 1;
+        }
+
+        $basePath = self::bootFramework();
+        $rawTarget = isset($args[1]) ? trim((string) $args[1]) : '';
+
+        if (str_contains($rawTarget, "\0")) {
+            echo 'Invalid output path.' . PHP_EOL;
+
+            return 1;
+        }
+
+        if ($rawTarget === '') {
+            $outputPath = $basePath . '/storage/openapi.json';
+        } elseif (str_starts_with($rawTarget, '/') || preg_match('/^[a-zA-Z]:[\\\\\\/]/', $rawTarget) === 1) {
+            $outputPath = $rawTarget;
+        } else {
+            $outputPath = $basePath . '/' . ltrim(str_replace('\\', '/', $rawTarget), '/');
+        }
+
+        \App\Core\RouterFactory::reset();
+        $router = require $basePath . '/app/Http/routes.php';
+
+        if (!is_object($router) || !method_exists($router, 'getRouteList')) {
+            echo 'Router bootstrap failed: routes.php must return a router.' . PHP_EOL;
+
+            return 1;
+        }
+
+        /** @var array<int, array<string, mixed>> $routes */
+        $routes = $router->getRouteList();
+        $generator = new \App\Core\OpenApi\OpenApiGenerator();
+        $spec = $generator->generate($routes);
+        $json = $generator->generateJson($routes, true);
+
+        $directory = dirname($outputPath);
+
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            echo 'Failed to create output directory: ' . $directory . PHP_EOL;
+
+            return 1;
+        }
+
+        if (file_put_contents($outputPath, $json . PHP_EOL) === false) {
+            echo 'Failed to write OpenAPI specification to: ' . $outputPath . PHP_EOL;
+
+            return 1;
+        }
+
+        $pathCount = is_array($spec['paths'] ?? null) ? count($spec['paths']) : 0;
+        echo 'OpenAPI specification generated: ' . $outputPath . ' (' . $pathCount . ' paths).' . PHP_EOL;
+
+        return 0;
     }
 
     /**

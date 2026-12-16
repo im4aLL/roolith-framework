@@ -1,6 +1,6 @@
 # CLI
 
-All console commands run through the single `roolith` entry point from the project root. Framework commands (`route:list`, `migrate`, `seed`, `help`) are handled by `App\Console\Cli`; anything else falls through to the [Generator](/generator).
+All console commands run through the single `roolith` entry point from the project root. Framework commands (`route:list`, `docs:generate`, `migrate`, `seed`, `help`) are handled by `App\Console\Cli`; anything else falls through to the [Generator](/generator).
 
 ```bash
 php roolith help
@@ -33,6 +33,15 @@ php roolith route:list
 +--------+---------+------------------------+----------------------------------------------+
 | GET    | /       | -                      | Closure                                      |
 | GET    | /example| -                      | App\Controllers\WelcomeController@index      |
+```
+
+## docs:generate
+
+Generate an OpenAPI 3.1.0 JSON specification from registered routes and PHP attributes. Defaults to `storage/openapi.json` (relative paths resolve against `APP_ROOT`, absolute paths are written as-is). Works even when `API_DOCS_ENABLED=0`. See [OpenAPI Docs](/openapi).
+
+```bash
+php roolith docs:generate
+php roolith docs:generate public/openapi.json
 ```
 
 ## migrate
@@ -77,6 +86,7 @@ php roolith -h
 Roolith CLI
   php roolith generate <type> <Name>
   php roolith route:list
+  php roolith docs:generate [output-path]
   php roolith migrate
   php roolith migrate:status [Name]
   php roolith migrate:create <Name>

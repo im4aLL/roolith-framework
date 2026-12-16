@@ -627,6 +627,9 @@ function printNextSteps(bool $envEnabled, array $missingPackages, bool $assetsBu
     fwrite(STDOUT, "\n=== Next Steps ===\n");
     $step = 1;
 
+    fwrite(STDOUT, "{$step}. Configure your database credentials in .env (DB_HOST, DB_NAME, DB_USER, DB_PASS).\n");
+    $step++;
+
     fwrite(STDOUT, "{$step}. Import one of the SQL files into your database:\n");
     fwrite(STDOUT, "   - cms-install.sql (clean CMS install)\n");
     fwrite(STDOUT, "   - cms-with-sample-data.sql (CMS with sample data)\n");
@@ -657,11 +660,19 @@ function printNextSteps(bool $envEnabled, array $missingPackages, bool $assetsBu
         "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
         "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
         "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-        "connect-src" => ["https://cdn.jsdelivr.net"]
+        "connect-src" => ["https://cdn.jsdelivr.net"],
+        "frame-src" => ["https://youtube.com", "https://www.youtube.com", "https://www.youtube-nocookie.com"]
     ]
 
 TEXT);
     $step++;
 
-    fwrite(STDOUT, "{$step}. Remove install-cms.php once installation is complete.\n\n");
+    fwrite(STDOUT, "{$step}. If you run PHPStan (composer analyse), add cms-constant.php under scanFiles in phpstan.neon:\n");
+    fwrite(STDOUT, "    scanFiles:\n");
+    fwrite(STDOUT, "        - index.php\n");
+    fwrite(STDOUT, "        - constant.php\n");
+    fwrite(STDOUT, "        - cms-constant.php\n");
+    $step++;
+
+    fwrite(STDOUT, "{$step}. WARNING: Delete cms-install.sql, cms-with-sample-data.sql, and install-cms.php once installation is complete so SQL dumps and installer scripts are not left in the webroot.\n\n");
 }

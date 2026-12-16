@@ -13,4 +13,12 @@ return [
     ] : null,
     "forceNonWww" => filter_var(Env::get('FORCE_NON_WWW', '1'), FILTER_VALIDATE_BOOLEAN),
     "version" => Env::get('APP_VERSION', Env::isDevelopment() ? (string) time() : '1.0.0'),
+    "csp" => [
+        "style-src" => ["'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
+        "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
+        "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
+        "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+        "connect-src" => ["https://cdn.jsdelivr.net"],
+        "frame-src" => ["https://youtube.com", "https://www.youtube.com", "https://www.youtube-nocookie.com"],
+    ],
 ];

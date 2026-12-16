@@ -141,21 +141,52 @@ class Storage
     }
 
     /**
-     * Set session for once
+     * Set flash data for the next request.
      *
      * @param string $name Flash key.
      * @param mixed $value Flash value.
-     * @return boolean Always true.
+     * @return bool True when stored, false when the session failed to start.
      */
     public static function temp(string $name, mixed $value): bool
     {
-        if (!self::hasSession(self::$tempKey)) {
-            self::setSession(self::$tempKey, []);
+        if (!self::hasSession(self::$tempKey) || !is_array($_SESSION[self::$tempKey])) {
+            if (!self::setSession(self::$tempKey, ['current' => [], 'next' => []])) {
+                return false;
+            }
         }
 
-        $_SESSION[self::$tempKey][$name] = $value;
+        if (!isset($_SESSION[self::$tempKey]['next']) || !is_array($_SESSION[self::$tempKey]['next'])) {
+            $_SESSION[self::$tempKey]['next'] = [];
+        }
+
+        $_SESSION[self::$tempKey]['next'][$name] = $value;
 
         return true;
+    }
+
+    /**
+     * Age flash data at the end of a request lifecycle.
+     *
+     * @return void
+     */
+    public static function ageTemp(): void
+    {
+        if (!self::hasSession(self::$tempKey) || !is_array($_SESSION[self::$tempKey])) {
+            return;
+        }
+
+        $next = $_SESSION[self::$tempKey]['next'] ?? [];
+
+        if (!is_array($next) || $next === []) {
+            self::deleteSession(self::$tempKey);
+
+            return;
+        }
+
+        $_SESSION[self::$tempKey] = [
+            'current' => $next,
+            'next' => [],
+        ];
     }
 
     /**
@@ -176,12 +207,18 @@ class Storage
      */
     public static function getTemp(string $name): mixed
     {
-        if (!self::hasSession(self::$tempKey)) {
+        if (!self::hasSession(self::$tempKey) || !is_array($_SESSION[self::$tempKey])) {
             return false;
         }
 
-        if (isset($_SESSION[self::$tempKey][$name])) {
-            return $_SESSION[self::$tempKey][$name];
+        $flash = $_SESSION[self::$tempKey];
+
+        if (isset($flash['current']) && is_array($flash['current']) && isset($flash['current'][$name])) {
+            return $flash['current'][$name];
+        }
+
+        if (isset($flash['next']) && is_array($flash['next']) && isset($flash['next'][$name])) {
+            return $flash['next'][$name];
         }
 
         return false;

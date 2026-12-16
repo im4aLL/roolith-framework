@@ -1,9 +1,6 @@
 <?php
 namespace App\Utils;
 
-use RecursiveArrayIterator;
-use RecursiveIteratorIterator;
-
 /**
  * Array utility helpers (canonical replacement for App\Utils\_).
  */
@@ -608,18 +605,9 @@ class Util
      */
     public static function dot(array $array): array
     {
-        $recursiveIterator = new RecursiveIteratorIterator(new RecursiveArrayIterator($array));
         $result = [];
 
-        foreach ($recursiveIterator as $leafValue) {
-            $keys = [];
-
-            foreach (range(0, $recursiveIterator->getDepth()) as $depth) {
-                $keys[] = $recursiveIterator->getSubIterator($depth)->key();
-            }
-
-            $result[join(".", $keys)] = $leafValue;
-        }
+        self::_flattenToDots(self::_toArray($array), "", $result);
 
         return $result;
     }
@@ -641,13 +629,21 @@ class Util
      *
      * @param array<mixed> $array Source array.
      * @param string $name Key in dot notation.
-     * @return mixed Value at the key, or null when missing.
+     * @return mixed Value at the key, or null when the path is missing.
      */
     public static function get(array $array, string $name): mixed
     {
-        $newArray = self::dot($array);
+        $value = $array;
 
-        return $newArray[$name] ?? null;
+        foreach (explode(".", $name) as $segment) {
+            $value = self::_readSegment($value, $segment);
+
+            if ($value === null) {
+                return null;
+            }
+        }
+
+        return $value;
     }
 
     /**
@@ -686,6 +682,51 @@ class Util
         }
 
         return $result;
+    }
+
+    /**
+     * Read one dotted path segment from an array or object
+     *
+     * @param mixed $value Current value.
+     * @param string $segment Segment to read.
+     * @return mixed Value at the segment, or null when missing.
+     */
+    private static function _readSegment(mixed $value, string $segment): mixed
+    {
+        if (is_array($value)) {
+            return array_key_exists($segment, $value) ? $value[$segment] : null;
+        }
+
+        if (is_object($value)) {
+            $properties = get_object_vars($value);
+
+            return array_key_exists($segment, $properties) ? $properties[$segment] : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Flatten an array into dot-notation leaves
+     *
+     * @param array<mixed> $data Source array.
+     * @param string $prefix Parent path, empty at the root.
+     * @param array<string, mixed> $result Collected leaves by path.
+     * @return void
+     */
+    private static function _flattenToDots(array $data, string $prefix, array &$result): void
+    {
+        foreach ($data as $key => $value) {
+            $path = $prefix === "" ? (string) $key : $prefix . "." . $key;
+
+            if (is_array($value)) {
+                self::_flattenToDots($value, $path, $result);
+
+                continue;
+            }
+
+            $result[$path] = $value;
+        }
     }
 
     /**

@@ -71,10 +71,8 @@ class SettingsAndDbTest extends TestCase
 
         $ref = new ReflectionClass(Config::class);
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $this->originalInstance = $instanceProp->getValue();
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $this->originalConfigArray = $configProp->getValue();
 
         foreach (self::KEYS as $key) {
@@ -97,10 +95,8 @@ class SettingsAndDbTest extends TestCase
     {
         $ref = new ReflectionClass(Config::class);
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, $this->originalInstance);
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $configProp->setValue(null, $this->originalConfigArray);
 
         foreach (self::KEYS as $key) {
@@ -149,10 +145,8 @@ class SettingsAndDbTest extends TestCase
         $ref = new ReflectionClass(Config::class);
         $dummy = $ref->newInstanceWithoutConstructor();
         $instanceProp = $ref->getProperty('instance');
-        $instanceProp->setAccessible(true);
         $instanceProp->setValue(null, $dummy);
         $configProp = $ref->getProperty('configArray');
-        $configProp->setAccessible(true);
         $configProp->setValue(null, ['default' => $defaultConfig]);
     }
 
@@ -243,7 +237,6 @@ class SettingsAndDbTest extends TestCase
 
         $ref = new ReflectionClass(DatabaseFactory::class);
         $prop = $ref->getProperty('db');
-        $prop->setAccessible(true);
         $prop->setValue(null, $spy);
 
         try {

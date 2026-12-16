@@ -36,9 +36,8 @@ class LazyLoadTest extends TestCase
 
         $ref = new ReflectionClass(LazyLoad::class);
         $method = $ref->getMethod('indexByStringKey');
-        $method->setAccessible(true);
 
-        /** @var array<string, array<int, object>> $indexed */
+        /** @var array<int|string, array<int, object>> $indexed */
         $indexed = $method->invoke(null, [(object) ['id' => 1], (object) ['id' => '1'], (object) ['id' => 2], (object) ['name' => 'x']], 'id');
 
         $this->assertArrayHasKey('1', $indexed);

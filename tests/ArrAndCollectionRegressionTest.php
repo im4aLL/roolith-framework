@@ -28,7 +28,8 @@ class ArrAndCollectionRegressionTest extends TestCase
      */
     public function testBcAliasDelegatesToArr(): void
     {
-        $this->assertSame(Util::join(['a', 'b'], ','), \App\Utils\_::join(['a', 'b'], ','));
+        $alias = 'App\\Utils\\_';
+        $this->assertSame(Util::join(['a', 'b'], ','), call_user_func([$alias, 'join'], ['a', 'b'], ','));
     }
 
     /**

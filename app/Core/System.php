@@ -176,7 +176,7 @@ class System
         }
 
         try {
-            Storage::removeTemp();
+            Storage::ageTemp();
         } catch (Throwable) {
         }
 

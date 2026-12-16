@@ -108,11 +108,7 @@ class Request implements RequestInterface
         }
 
         if (self::isJsonContentType()) {
-            try {
-                $decoded = json_decode($raw, true);
-            } catch (\Throwable) {
-                $decoded = null;
-            }
+            $decoded = json_decode($raw, true);
 
             if (is_array($decoded)) {
                 self::$streamInputsCache = $decoded;
@@ -130,10 +126,6 @@ class Request implements RequestInterface
         try {
             parse_str($raw, $var);
         } catch (\Throwable) {
-            $var = [];
-        }
-
-        if (!is_array($var)) {
             $var = [];
         }
 
@@ -350,6 +342,23 @@ class Request implements RequestInterface
         $inputs = self::all();
 
         return Util::except($inputs, $name);
+    }
+
+    /**
+     * Filter request inputs to entries whose key starts with the given prefix.
+     *
+     * @param string $startsWith Key prefix to match.
+     * @return array<int|string, mixed> Matching entries with keys preserved.
+     */
+    public static function allKeyStartsWith(string $startsWith): array
+    {
+        $inputs = self::all();
+
+        return array_filter(
+            $inputs,
+            static fn(int|string $key): bool => str_starts_with((string) $key, $startsWith),
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /**

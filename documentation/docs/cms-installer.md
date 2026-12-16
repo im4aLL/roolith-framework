@@ -1,6 +1,6 @@
 # CMS installer
 
-The optional CMS admin sources ship as `installer.zip`, which stays tracked in git for reference and local install (218K, owner decision Sep 2026). The zip is opaque and cannot be reviewed, so it is omitted from distribution artifacts via `composer create-project` exclusions. CMS mode is an explicit opt-in via the `APP_ENABLE_CMS` env flag.
+The optional CMS admin sources ship as `installer.zip`, which stays tracked in git for reference and local install (233K, owner decision Sep 2026). The zip is opaque and cannot be reviewed, so it is omitted from distribution artifacts via `composer create-project` exclusions. CMS mode is an explicit opt-in via the `APP_ENABLE_CMS` env flag.
 
 ## Interactive CLI installer (`install-cms.php`)
 
@@ -26,18 +26,24 @@ What `install-cms.php` does:
 3. Offers to set `APP_ENABLE_CMS=1` in `.env`.
 4. Inspects `package.json` for CMS frontend dependencies (`jquery`, `quill`, `roolith-css`), and in interactive mode offers to run `npm install` for missing packages and `npm run build` (skipped under `--yes` and printed in next steps instead).
 5. Offers to delete `installer.zip` once extraction succeeds.
-6. Prints the remaining manual steps: import `cms-install.sql` (clean) or `cms-with-sample-data.sql` (with sample data), log in at the admin panel with `admin@roolith.com` / `123456` and change the password immediately, run any skipped `npm` steps, add the CMS `csp` configuration to `config/config.php`, and delete `install-cms.php` when finished.
+6. Prints the remaining manual steps: configure database credentials (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`) in `.env`, import `cms-install.sql` (clean) or `cms-with-sample-data.sql` (with sample data), log in at the admin panel with `admin@roolith.com` / `123456` and change the password immediately, run any skipped `npm` steps, add the CMS `csp` configuration to `config/config.php`, add `cms-constant.php` to `scanFiles` in `phpstan.neon` (if using `composer analyse`), and delete `cms-install.sql`, `cms-with-sample-data.sql`, and `install-cms.php` when finished.
 
 ## Enabling CMS
 
 1. Run `php install-cms.php` or manually extract the CMS release asset for your version (see Release asset flow below).
-2. Set in `.env` (done automatically if you accept the installer prompt):
+2. Configure database credentials and enable CMS in `.env` (`APP_ENABLE_CMS=1` is set automatically if you accept the installer prompt):
 
 ```ini
 APP_ENABLE_CMS=1
+DB_HOST=127.0.0.1
+DB_NAME=roolith_cms
+DB_USER=root
+DB_PASS=
 ```
 
-3. Add the CMS `csp` configuration in `config/config.php`:
+3. Import either `cms-install.sql` (clean) or `cms-with-sample-data.sql` (with sample data) into your database. **Warning:** delete `cms-install.sql`, `cms-with-sample-data.sql`, and `install-cms.php` once installation is complete so SQL dumps and installer scripts are not left in the webroot.
+
+4. Add the CMS `csp` configuration in `config/config.php`:
 
 ```php
 "csp" => [
@@ -45,11 +51,21 @@ APP_ENABLE_CMS=1
     "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
     "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
     "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-    "connect-src" => ["https://cdn.jsdelivr.net"]
+    "connect-src" => ["https://cdn.jsdelivr.net"],
+    "frame-src" => ["https://youtube.com", "https://www.youtube.com", "https://www.youtube-nocookie.com"]
 ]
 ```
 
-4. Core mounts `app/Http/cms-routes.php` plus `app/Utils/Admin/functions.php` only when the flag is on and those files exist. Missing files are skipped so core boots without the asset. The legacy `cms-constant.php` file is still loaded when present for existing deploys.
+5. If you run PHPStan (`composer analyse`), add `cms-constant.php` under `scanFiles` in `phpstan.neon`:
+
+```neon
+scanFiles:
+    - index.php
+    - constant.php
+    - cms-constant.php
+```
+
+6. Core mounts `app/Http/cms-routes.php` plus `app/Utils/Admin/functions.php` only when the flag is on and those files exist. Missing files are skipped so core boots without the asset. The legacy `cms-constant.php` file is still loaded when present for existing deploys.
 
 ## Release asset flow
 
@@ -69,9 +85,9 @@ php install-cms.php --zip=/tmp/installer.zip
 
 Tracked binary (kept in git per owner decision Sep 2026, for reference and local install only - never ships in dist):
 
-- Size: 218K, 654275 bytes unpacked, 96 files
-- SHA256: `abbd5959991ee2e1bc33924f2ac11267d3a42df1e40d6fd7a739552ab66e35cc`
-- Top paths: `installer/cms-constant.php`, `installer/cms-install.sql`, `installer/cms-with-sample-data.sql`, `installer/install.md`, `installer/app/Http/cms-routes.php`, `installer/app/Controllers/Admin/`, `installer/app/Models/Admin/`, `installer/app/Utils/Admin/`, `installer/source/js/admin/admin.js`, `installer/source/scss/admin/admin.scss`, `installer/views/admin/`
+- Size: 233K, 716589 bytes unpacked, 105 files
+- SHA256: `594072380f815c6aaf24a7f93b1c78e1127c3dff31a267bd2ed4af432081802b`
+- Top paths: `installer/cms-constant.php`, `installer/cms-install.sql`, `installer/cms-with-sample-data.sql`, `installer/app/Http/cms-routes.php`, `installer/app/Controllers/Admin/`, `installer/app/Models/Admin/`, `installer/app/Utils/Admin/`, `installer/source/js/admin/admin.js`, `installer/source/scss/admin/admin.scss`, `installer/views/admin/`
 
 New releases MUST publish a fresh checksum; do not reuse the hash above.
 

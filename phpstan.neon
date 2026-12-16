@@ -1,12 +1,29 @@
 parameters:
     level: 6
+    phpVersion: 80200
+
     paths:
         - app
         - config
         - roolith
+        - tests
+
     excludePaths:
-        - vendor
         - app/Core/generator-templates
+
+    scanFiles:
+        - index.php
+        - constant.php
+
     treatPhpDocTypesAsCertain: false
-includes:
-    - phpstan-baseline.neon
+
+    ignoreErrors:
+        -
+            identifier: variable.undefined
+            path: views/*
+            reportUnmatched: false
+        -
+            identifier: class.notFound
+            message: '#App\\Utils\\Admin\\AnalyticsTracker#'
+            path: app/Core/RequestTelemetry.php
+            reportUnmatched: false

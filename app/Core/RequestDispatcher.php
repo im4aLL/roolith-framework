@@ -2,6 +2,7 @@
 namespace App\Core;
 
 use App\Core\Exceptions\Exception;
+use App\Core\OpenApi\OpenApiRouteRegistrar;
 use Psr\Log\LoggerInterface;
 use Roolith\Route\Interfaces\RouterInterface;
 use Throwable;
@@ -32,6 +33,7 @@ final class RequestDispatcher
             throw new Exception('Router bootstrap failed: app/Http/routes.php must return a RouterInterface.');
         }
 
+        OpenApiRouteRegistrar::register($router);
         self::assertRouteHandlers($router, $logger);
         RequestTelemetry::track($logger);
         self::runRouter($router, $logger);
