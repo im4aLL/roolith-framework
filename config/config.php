@@ -16,7 +16,7 @@ return [
     "csp" => [
         "style-src" => ["'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://cdnjs.cloudflare.com"],
         "font-src" => ["https://cdn.jsdelivr.net", "https://fonts.gstatic.com"],
-        "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com"],
+        "img-src" => ["data:", "https://www.gravatar.com", "https://static.cdnlogo.com", "https://api.iconify.design"],
         "script-src" => ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
         "connect-src" => ["https://cdn.jsdelivr.net"],
         "frame-src" => ["https://youtube.com", "https://www.youtube.com", "https://www.youtube-nocookie.com"],
