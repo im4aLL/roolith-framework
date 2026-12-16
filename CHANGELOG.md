@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog (Added, Changed, Fixed).
 
+## [5.3.0] - 2026-12-15
+
+### Added
+
+- OpenAPI: automatic OpenAPI specification generation from routes and PHP attributes (`ApiOperation`, `ApiParam`, `ApiBody`, `ApiResponse`, `ApiSecurity`, `ApiTag`, `ApiIgnore`), middleware security mapping, CLI support, and built-in Scalar and Swagger UI renderers.
+- Validation: `isEnum()` rule on `Rules` / `Validator` and `errorsToString()` helper.
+- CMS: custom fields, automatic request analytics tracking for non-admin routes, YouTube embed and code block language support, inline SVG device icons, and repacked `installer.zip` / `install-cms.php`.
+- Dependencies: updated `nesbot/carbon` to `^3.15`, `roolith/database` to `^2.0.1`, and `roolith/generator` to `^2.1`.
+
+### Changed
+
+- Core: extracted `RequestDispatcher`, `RequestTelemetry`, and `SecurityHeaders` from `System`, and removed `phpstan-baseline.neon`.
+- Frontend & Docker: updated Vite configuration, `Dockerfile`, `.htaccess`, and `docker-compose.prod.yml`.
+- Docs: slimmed `README.md` to point to `https://roolith-php.habibhadi.com/` and added OpenAPI, validation, configuration, and CMS installer documentation.
+
+### Fixed
+
+- Session: preserved `Storage::temp()` flash data across redirects after the `Response` refactor.
+- Utils: fixed `TypeError` in `Util::dot()` when `Util::pluck()` receives `stdClass` items and fixed `Util::get()` edge cases.
+
 ## [5.2.0] - 2026-12-07
 
 ### Added
