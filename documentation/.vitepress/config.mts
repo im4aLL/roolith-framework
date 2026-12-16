@@ -58,7 +58,8 @@ export default defineConfig({
           { text: 'Session', link: '/session' },
           { text: 'Cache', link: '/cache' },
           { text: 'Events', link: '/events' },
-          { text: 'Security', link: '/security' }
+          { text: 'Security', link: '/security' },
+          { text: 'OpenAPI Docs', link: '/openapi' }
         ]
       },
       {

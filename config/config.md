@@ -100,6 +100,13 @@ Omitted keys return `null` from `Config::get()` and fall back in code directly f
 - Allowed: associative array mapping non-empty directive names (e.g. `style-src`, `font-src`, `img-src`) to non-empty arrays of source strings (`'self'` is prepended automatically)
 - Override: `'csp' => ['style-src' => ['https://cdn.jsdelivr.net'], 'img-src' => ['data:']],`
 
+### apiDocsEnabled / apiDocsPath / apiDocsPrefix / apiDocsTitle / apiDocsVersion / apiDocsDescription
+
+- Env: `API_DOCS_ENABLED` (default `0`/`false`, fail-closed), `API_DOCS_PATH` (default `/api/docs`), `API_DOCS_PREFIX` (default `''`, all routes; set e.g. `/api` to narrow), `API_DOCS_TITLE` (default `Roolith API`), `API_DOCS_VERSION` (default app `version` or `1.0.0`), `API_DOCS_DESCRIPTION` (default `''`)
+- Allowed: `apiDocsEnabled` boolean; `apiDocsPath` non-empty string starting with `/`; `apiDocsPrefix` string; `apiDocsTitle` and `apiDocsVersion` non-empty strings; `apiDocsDescription` string
+- Behavior: when enabled, `App\Core\RequestDispatcher` auto-mounts `GET {apiDocsPath}` (Scalar UI) and `GET {apiDocsPath}/openapi.json` without editing `app/Http/routes.php`. Docs routes are excluded from the generated spec.
+- Override: `'apiDocsEnabled' => filter_var(Env::get('API_DOCS_ENABLED', '0'), FILTER_VALIDATE_BOOLEAN),`
+
 ## Example: adding an advanced key back
 
 ```php
