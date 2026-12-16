@@ -54,7 +54,7 @@ class SecurityHeadersTest extends TestCase
         $nonce = SecurityHeaders::cspNonce();
 
         $this->assertSame(
-            "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: https://www.gravatar.com https://static.cdnlogo.com https://api.iconify.design; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'nonce-{$nonce}'; connect-src 'self' https://cdn.jsdelivr.net; frame-src 'self' https://youtube.com https://www.youtube.com https://www.youtube-nocookie.com",
+            "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: https://www.gravatar.com https://static.cdnlogo.com; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'nonce-{$nonce}'; connect-src 'self' https://cdn.jsdelivr.net; frame-src 'self' https://youtube.com https://www.youtube.com https://www.youtube-nocookie.com",
             $headers['Content-Security-Policy']
         );
         $this->assertSame('nosniff', $headers['X-Content-Type-Options']);
