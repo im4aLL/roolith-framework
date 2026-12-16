@@ -1,20 +1,20 @@
 # OpenAPI Docs
 
-Roolith includes a built-in OpenAPI 3.1.0 generator and [Scalar](https://scalar.com/) API Reference UI. It discovers routes directly from your router, reads optional PHP 8.2+ attributes on controllers, maps route middleware to OpenAPI security schemes, and can export a static `openapi.json` file from the CLI.
+Roolith includes a built-in OpenAPI 3.1.0 generator with selectable [Scalar](https://scalar.com/) API Reference UI (default) and [Swagger UI](https://swagger.io/tools/swagger-ui/). It discovers routes directly from your router, reads optional PHP 8.2+ attributes on controllers, maps route middleware to OpenAPI security schemes, and can export a static `openapi.json` file from the CLI.
 
 ## Overview and opt-in behavior
 
 API documentation is **fail-closed (disabled by default)**. When `API_DOCS_ENABLED` is unset or `0`:
 
 - `App\Core\OpenApi\OpenApiRouteRegistrar::register()` returns `false` without registering any routes.
-- Neither the Scalar UI nor `openapi.json` is reachable.
+- Neither the docs UI nor `openapi.json` is reachable.
 - Zero OpenAPI reflection or spec generation runs on HTTP requests.
 
 When you opt in (`API_DOCS_ENABLED=1`), `App\Core\RequestDispatcher::dispatch()` automatically mounts two routes after loading `app/Http/routes.php` - no manual changes to `routes.php` are needed:
 
 | Route (default) | Content-Type | Purpose |
 | --- | --- | --- |
-| `GET /api/docs` | `text/html; charset=UTF-8` | Interactive Scalar API Reference UI |
+| `GET /api/docs` | `text/html; charset=UTF-8` | Interactive Scalar UI (default) or Swagger UI (`API_DOCS_UI=swagger`) |
 | `GET /api/docs/openapi.json` | `application/json; charset=UTF-8` | Generated OpenAPI 3.1.0 specification |
 
 Both auto-mounted documentation routes are automatically excluded from the generated OpenAPI specification.
@@ -25,6 +25,7 @@ Enable API documentation in `.env`:
 
 ```ini
 API_DOCS_ENABLED=1
+API_DOCS_UI=scalar # or swagger
 API_DOCS_PREFIX=/api
 API_DOCS_TITLE="My App API"
 ```
@@ -43,9 +44,10 @@ All settings can be configured via `.env` without editing `config/config.php`. I
 | `.env` variable | `config/config.php` key | Default | Validation rule (`ConfigValidator`) |
 | --- | --- | --- | --- |
 | `API_DOCS_ENABLED` | `apiDocsEnabled` | `false` (`0`) | Must be a boolean when present in `config.php`. Env accepts `1`/`0`, `true`/`false` via `FILTER_VALIDATE_BOOLEAN`. |
+| `API_DOCS_UI` | `apiDocsUi` | `scalar` | Must be `scalar` or `swagger` (case-insensitive) when present in `config.php`. Unknown env values fall back to `scalar`. |
 | `API_DOCS_PATH` | `apiDocsPath` | `/api/docs` | Non-empty string starting with `/`. Trailing slash is stripped; `/` falls back to `/api/docs`. Spec is mounted at `{apiDocsPath}/openapi.json`. |
 | `API_DOCS_PREFIX` | `apiDocsPrefix` | `''` (all routes) | String. When non-empty, normalized with a leading `/` and no trailing `/`. Only routes matching the prefix are documented. |
-| `API_DOCS_TITLE` | `apiDocsTitle` | `Roolith API` | Non-empty string. Used for `info.title` and the Scalar UI `<title>`. |
+| `API_DOCS_TITLE` | `apiDocsTitle` | `Roolith API` | Non-empty string. Used for `info.title` and the docs UI `<title>`. |
 | `API_DOCS_VERSION` | `apiDocsVersion` | `version` config, then `APP_VERSION`, then `1.0.0` | Non-empty string. Used for `info.version`. |
 | `API_DOCS_DESCRIPTION` | `apiDocsDescription` | `''` | String. Omitted from `info` when empty. |
 
@@ -55,6 +57,7 @@ Example explicit override in `config/config.php`:
 
 ```php
 'apiDocsEnabled' => filter_var(Env::get('API_DOCS_ENABLED', '0'), FILTER_VALIDATE_BOOLEAN),
+'apiDocsUi' => Env::get('API_DOCS_UI', 'scalar'),
 'apiDocsPath' => Env::get('API_DOCS_PATH', '/api/docs'),
 'apiDocsPrefix' => Env::get('API_DOCS_PREFIX', '/api'),
 'apiDocsTitle' => Env::get('API_DOCS_TITLE', 'Roolith API'),
@@ -72,7 +75,7 @@ Keep `API_DOCS_ENABLED=0` (or unset) in production unless you intentionally prot
 
 - Supported methods: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, and `HEAD`. Any other method is skipped.
 - Redirect routes (`$router->redirect(...)`) are skipped automatically.
-- The mounted Scalar UI path (`docsPath`) and spec path (`specPath`) are always excluded.
+- The mounted docs UI path (`docsPath`) and spec path (`specPath`) are always excluded.
 - Routes with `#[ApiIgnore]` on the controller class or handler method are excluded.
 
 ### Prefix filtering
@@ -490,6 +493,7 @@ use App\Core\OpenApi\OpenApiConfig;
 use App\Core\OpenApi\OpenApiGenerator;
 use App\Core\OpenApi\OpenApiRouteRegistrar;
 use App\Core\OpenApi\ScalarUiRenderer;
+use App\Core\OpenApi\SwaggerUiRenderer;
 use App\Middlewares\ApiKeyMiddleware;
 
 // 1. Build an explicit config (or read from Config/Env with OpenApiConfig::fromEnvironment())
@@ -500,7 +504,8 @@ $config = new OpenApiConfig(
     title: 'Orders API',
     version: '2.0.0',
     description: 'Internal orders service',
-    serverUrl: 'https://api.example.com'
+    serverUrl: 'https://api.example.com',
+    ui: OpenApiConfig::UI_SWAGGER
 );
 
 // 2. Optional: register custom middleware-to-scheme mappings and scheme definitions
@@ -524,8 +529,9 @@ $specJson = $generator->generateJson($router->getRouteList(), pretty: true);
 // 4. Mount docs routes manually on a custom router instance
 OpenApiRouteRegistrar::register($router, $config);
 
-// 5. Render the Scalar UI HTML directly (uses SecurityHeaders::cspNonce() when nonce is null)
-$html = ScalarUiRenderer::render('/api/docs/openapi.json', $config->title());
+// 5. Render the Scalar UI or Swagger UI HTML directly (uses SecurityHeaders::cspNonce() when nonce is null)
+$scalarHtml = ScalarUiRenderer::render('/api/docs/openapi.json', $config->title());
+$swaggerHtml = SwaggerUiRenderer::render('/api/docs/openapi.json', $config->title());
 ```
 
 `generateJson()` encodes an empty `paths` list as `{}` (an empty JSON object) to stay valid against the OpenAPI 3.1.0 schema.
@@ -551,9 +557,11 @@ See [CLI](/cli) for the full list of console commands.
 
 `App\Core\OpenApi\ScalarUiRenderer` renders a self-contained HTML5 document that loads Scalar from `https://cdn.jsdelivr.net/npm/@scalar/api-reference` and attaches the per-request CSP nonce (`App\Core\SecurityHeaders::cspNonce()`) to both `<script>` tags.
 
+`App\Core\OpenApi\SwaggerUiRenderer` renders a self-contained HTML5 document that loads `swagger-ui-dist@5` CSS and JS from `https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/`, mounts into `<div id="swagger-ui"></div>`, safely JSON-encodes `specUrl` in the inline initialization script, and attaches the per-request CSP nonce to both `<script>` tags.
+
 ### Working with `SecurityHeaders` and CSP
 
-When `SecurityHeaders::isEnabled()` is true, `OpenApiRouteRegistrar` automatically attaches a route-scoped `Content-Security-Policy` header built by `ScalarUiRenderer::contentSecurityPolicy()` on the docs UI response (`GET {API_DOCS_PATH}`). This allows Scalar's CDN bundle, fonts, `blob:` frames/workers, and the per-request `'nonce-...'` script token **without loosening the global `csp` policy** in `config/config.php` for the rest of your application.
+When `SecurityHeaders::isEnabled()` is true, `OpenApiRouteRegistrar` automatically attaches a route-scoped `Content-Security-Policy` header built by `ScalarUiRenderer::contentSecurityPolicy()` (when `API_DOCS_UI=scalar`) or `SwaggerUiRenderer::contentSecurityPolicy()` (when `API_DOCS_UI=swagger`) on the docs UI response (`GET {API_DOCS_PATH}`). This allows the selected UI's CDN assets, inline styles, and per-request `'nonce-...'` script token **without loosening the global `csp` policy** in `config/config.php` for the rest of your application.
 
 ### Production recommendations
 

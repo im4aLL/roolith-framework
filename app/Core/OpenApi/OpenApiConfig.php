@@ -10,6 +10,12 @@ use Throwable;
  */
 final class OpenApiConfig
 {
+    public const UI_SCALAR = 'scalar';
+    public const UI_SWAGGER = 'swagger';
+
+    /** @var array<int, string> */
+    public const ALLOWED_UIS = [self::UI_SCALAR, self::UI_SWAGGER];
+
     private const DEFAULT_PATH = '/api/docs';
     private const DEFAULT_TITLE = 'Roolith API';
     private const DEFAULT_VERSION = '1.0.0';
@@ -24,6 +30,7 @@ final class OpenApiConfig
      * @param string $version OpenAPI document info.version.
      * @param string $description Optional OpenAPI document info.description.
      * @param string $serverUrl Optional base server URL.
+     * @param string $ui Docs UI renderer ('scalar' or 'swagger').
      */
     public function __construct(
         private readonly bool $enabled = false,
@@ -32,7 +39,8 @@ final class OpenApiConfig
         private readonly string $title = self::DEFAULT_TITLE,
         private readonly string $version = self::DEFAULT_VERSION,
         private readonly string $description = '',
-        private readonly string $serverUrl = ''
+        private readonly string $serverUrl = '',
+        private readonly string $ui = self::UI_SCALAR
     ) {}
 
     /**
@@ -62,8 +70,10 @@ final class OpenApiConfig
 
         $description = self::resolveString('apiDocsDescription', 'API_DOCS_DESCRIPTION', '');
         $serverUrl = self::resolveServerUrl();
+        $rawUi = self::resolveString('apiDocsUi', 'API_DOCS_UI', self::UI_SCALAR);
+        $ui = self::normalizeUi($rawUi);
 
-        return new self($enabled, $docsPath, $prefix, $title, $version, $description, $serverUrl);
+        return new self($enabled, $docsPath, $prefix, $title, $version, $description, $serverUrl, $ui);
     }
 
     /**
@@ -77,7 +87,7 @@ final class OpenApiConfig
     }
 
     /**
-     * Return the normalized Scalar UI route path.
+     * Return the normalized docs UI route path.
      *
      * @return string
      */
@@ -144,6 +154,16 @@ final class OpenApiConfig
     public function serverUrl(): string
     {
         return $this->serverUrl;
+    }
+
+    /**
+     * Return the normalized docs UI renderer ('scalar' or 'swagger').
+     *
+     * @return string
+     */
+    public function ui(): string
+    {
+        return $this->ui;
     }
 
     /**
@@ -276,5 +296,22 @@ final class OpenApiConfig
         $normalized = '/' . trim($trimmed, '/');
 
         return $normalized === '/' ? $fallback : $normalized;
+    }
+
+    /**
+     * Normalize the docs UI renderer name, falling back to scalar on unknown values.
+     *
+     * @param string $ui Raw UI renderer value.
+     * @return string
+     */
+    private static function normalizeUi(string $ui): string
+    {
+        $normalized = strtolower(trim($ui));
+
+        if (in_array($normalized, self::ALLOWED_UIS, true)) {
+            return $normalized;
+        }
+
+        return self::UI_SCALAR;
     }
 }

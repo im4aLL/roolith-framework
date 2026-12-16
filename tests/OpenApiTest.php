@@ -8,6 +8,7 @@ use App\Core\OpenApi\OpenApiConfig;
 use App\Core\OpenApi\OpenApiGenerator;
 use App\Core\OpenApi\OpenApiRouteRegistrar;
 use App\Core\OpenApi\ScalarUiRenderer;
+use App\Core\OpenApi\SwaggerUiRenderer;
 use App\Core\Response;
 use App\Core\RouterResponse;
 use App\Core\SecurityHeaders;
@@ -34,6 +35,7 @@ final class OpenApiTest extends TestCase
      */
     private const ENV_KEYS = [
         'API_DOCS_ENABLED',
+        'API_DOCS_UI',
         'API_DOCS_PATH',
         'API_DOCS_PREFIX',
         'API_DOCS_TITLE',
@@ -398,6 +400,127 @@ final class OpenApiTest extends TestCase
     }
 
     /**
+     * OpenApiConfig resolves API_DOCS_UI with default scalar, case-insensitive normalization, and safe fallback.
+     *
+     * @return void
+     */
+    public function testOpenApiConfigResolvesDocsUiFromEnvAndConfig(): void
+    {
+        $this->seedConfig([
+            'baseUrl' => 'http://localhost:8080/',
+            'version' => '1.0.0',
+            'forceNonWww' => true,
+        ]);
+
+        $this->assertSame(OpenApiConfig::UI_SCALAR, OpenApiConfig::fromEnvironment()->ui());
+
+        $this->setEnvKey('API_DOCS_UI', 'swagger');
+        $this->assertSame(OpenApiConfig::UI_SWAGGER, OpenApiConfig::fromEnvironment()->ui());
+
+        $this->setEnvKey('API_DOCS_UI', '  SWAGGER  ');
+        $this->assertSame(OpenApiConfig::UI_SWAGGER, OpenApiConfig::fromEnvironment()->ui());
+
+        $this->setEnvKey('API_DOCS_UI', 'Scalar');
+        $this->assertSame(OpenApiConfig::UI_SCALAR, OpenApiConfig::fromEnvironment()->ui());
+
+        $this->setEnvKey('API_DOCS_UI', 'redoc');
+        $this->assertSame(OpenApiConfig::UI_SCALAR, OpenApiConfig::fromEnvironment()->ui());
+
+        $this->setEnvKey('API_DOCS_UI', '');
+        $this->assertSame(OpenApiConfig::UI_SCALAR, OpenApiConfig::fromEnvironment()->ui());
+
+        $this->setEnvKey('API_DOCS_UI', 'scalar');
+        $this->seedConfig([
+            'baseUrl' => 'http://localhost:8080/',
+            'version' => '1.0.0',
+            'forceNonWww' => true,
+            'apiDocsUi' => 'Swagger',
+        ]);
+        $this->assertSame(OpenApiConfig::UI_SWAGGER, OpenApiConfig::fromEnvironment()->ui());
+    }
+
+    /**
+     * Swagger UI renderer escapes title, safely JSON-encodes specUrl, and embeds CSP nonce.
+     *
+     * @return void
+     */
+    public function testSwaggerUiRendererEscapesOutputAndIncludesNonce(): void
+    {
+        $specUrl = '/api/docs/openapi.json?v=1&x="y"</script>';
+        $html = SwaggerUiRenderer::render($specUrl, 'My <API> & "Docs"', 'nonce-xyz');
+
+        $this->assertStringContainsString('<title>My &lt;API&gt; &amp; &quot;Docs&quot;</title>', $html);
+        $this->assertStringContainsString('https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css', $html);
+        $this->assertStringContainsString('https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js', $html);
+        $this->assertStringContainsString('<div id="swagger-ui"></div>', $html);
+        $this->assertStringContainsString('nonce="nonce-xyz"', $html);
+        $this->assertStringNotContainsString('"</script>"', $html);
+        $this->assertStringContainsString('\u003C/script\u003E', $html);
+        $this->assertStringContainsString('SwaggerUIBundle({', $html);
+    }
+
+    /**
+     * SwaggerUiRenderer::contentSecurityPolicy builds a Swagger-compatible CSP and strips CR/LF.
+     *
+     * @return void
+     */
+    public function testSwaggerUiContentSecurityPolicyDirectivesAndSanitization(): void
+    {
+        $csp = SwaggerUiRenderer::contentSecurityPolicy("nonce-123\r\nInjected: bad");
+
+        $this->assertStringContainsString("default-src 'self'", $csp);
+        $this->assertStringContainsString("script-src 'self' https://cdn.jsdelivr.net 'nonce-nonce-123Injected: bad'", $csp);
+        $this->assertStringContainsString("style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net", $csp);
+        $this->assertStringContainsString("img-src 'self' data: blob: https:", $csp);
+        $this->assertStringContainsString("connect-src 'self' https://cdn.jsdelivr.net blob: data:", $csp);
+        $this->assertStringNotContainsString("\r", $csp);
+        $this->assertStringNotContainsString("\n", $csp);
+    }
+
+    /**
+     * Enabling via Env with API_DOCS_UI=swagger mounts Swagger UI and attaches Swagger CSP header.
+     *
+     * @return void
+     */
+    public function testEnablingWithSwaggerUiMountsSwaggerPageAndCspHeader(): void
+    {
+        $this->seedConfig([
+            'baseUrl' => 'http://localhost:8080/',
+            'version' => '1.0.0',
+            'forceNonWww' => true,
+        ]);
+
+        $this->setEnvKey('API_DOCS_ENABLED', '1');
+        $this->setEnvKey('API_DOCS_UI', 'swagger');
+        $this->setEnvKey('API_DOCS_PATH', '/api/docs');
+        $this->setEnvKey('API_DOCS_TITLE', 'Swagger Orders API');
+
+        $router = $this->createRouter();
+        $router->get('/api/ping', static fn (): string => 'pong');
+
+        $mounted = OpenApiRouteRegistrar::register($router);
+        $this->assertTrue($mounted);
+
+        $uiRoute = $this->findRouteByPath($router->getRouteList(), '/api/docs');
+        $this->assertNotNull($uiRoute);
+
+        /** @var callable(): Response $uiHandler */
+        $uiHandler = $uiRoute['execute'];
+        $uiResponse = $uiHandler();
+
+        $this->assertInstanceOf(Response::class, $uiResponse);
+        $this->assertSame(200, $uiResponse->status());
+        $this->assertSame('text/html; charset=UTF-8', $uiResponse->header('Content-Type'));
+        $this->assertSame(SwaggerUiRenderer::contentSecurityPolicy(), $uiResponse->header('Content-Security-Policy'));
+        $this->assertStringContainsString('<title>Swagger Orders API</title>', $uiResponse->body());
+        $this->assertStringContainsString('<div id="swagger-ui"></div>', $uiResponse->body());
+        $this->assertStringContainsString('https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js', $uiResponse->body());
+        $this->assertStringContainsString('url: "/api/docs/openapi.json"', $uiResponse->body());
+        $this->assertStringContainsString('nonce="' . SecurityHeaders::cspNonce() . '"', $uiResponse->body());
+        $this->assertStringNotContainsString('@scalar/api-reference', $uiResponse->body());
+    }
+
+    /**
      * ConfigValidator accepts valid apiDocs* keys and rejects invalid shapes.
      *
      * @return void
@@ -410,6 +533,7 @@ final class OpenApiTest extends TestCase
             'version' => '1.0.0',
             'forceNonWww' => true,
             'apiDocsEnabled' => true,
+            'apiDocsUi' => 'swagger',
             'apiDocsPath' => '/api/docs',
             'apiDocsPrefix' => '/api',
             'apiDocsTitle' => 'My API',
@@ -421,12 +545,58 @@ final class OpenApiTest extends TestCase
         ConfigValidator::validate();
         $this->addToAssertionCount(1);
 
+        $mixedCase = $base;
+        $mixedCase['apiDocsUi'] = 'Scalar';
+        $this->seedConfig($mixedCase);
+        ConfigValidator::validate();
+        $this->addToAssertionCount(1);
+
         $invalid = $base;
         $invalid['apiDocsPath'] = 'api/docs';
         $this->seedConfig($invalid);
 
         $this->expectException(Exception::class);
         $this->expectExceptionMessage("'apiDocsPath' must be a non-empty string starting with '/'");
+        ConfigValidator::validate();
+    }
+
+    /**
+     * ConfigValidator rejects invalid apiDocsUi values.
+     *
+     * @return void
+     */
+    public function testConfigValidatorRejectsInvalidApiDocsUi(): void
+    {
+        $this->seedConfig([
+            'baseUrl' => 'http://localhost:8080/',
+            'database' => null,
+            'version' => '1.0.0',
+            'forceNonWww' => true,
+            'apiDocsUi' => 'redoc',
+        ]);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage("'apiDocsUi' must be one of scalar, swagger");
+        ConfigValidator::validate();
+    }
+
+    /**
+     * ConfigValidator rejects non-string apiDocsUi values.
+     *
+     * @return void
+     */
+    public function testConfigValidatorRejectsNonStringApiDocsUi(): void
+    {
+        $this->seedConfig([
+            'baseUrl' => 'http://localhost:8080/',
+            'database' => null,
+            'version' => '1.0.0',
+            'forceNonWww' => true,
+            'apiDocsUi' => 123,
+        ]);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage("'apiDocsUi' must be one of scalar, swagger");
         ConfigValidator::validate();
     }
 

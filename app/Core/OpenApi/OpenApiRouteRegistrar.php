@@ -6,7 +6,7 @@ use App\Core\SecurityHeaders;
 use Roolith\Route\Interfaces\RouterInterface;
 
 /**
- * Conditionally mounts the Scalar UI and OpenAPI JSON routes when opted in.
+ * Conditionally mounts the docs UI and OpenAPI JSON routes when opted in.
  */
 final class OpenApiRouteRegistrar
 {
@@ -39,11 +39,16 @@ final class OpenApiRouteRegistrar
         });
 
         $router->get($docsPath, static function () use ($resolvedConfig, $specPath): Response {
-            $html = ScalarUiRenderer::render($specPath, $resolvedConfig->title());
+            $isSwagger = $resolvedConfig->ui() === OpenApiConfig::UI_SWAGGER;
+            $html = $isSwagger
+                ? SwaggerUiRenderer::render($specPath, $resolvedConfig->title())
+                : ScalarUiRenderer::render($specPath, $resolvedConfig->title());
             $headers = [];
 
             if (SecurityHeaders::isEnabled()) {
-                $headers['Content-Security-Policy'] = ScalarUiRenderer::contentSecurityPolicy();
+                $headers['Content-Security-Policy'] = $isSwagger
+                    ? SwaggerUiRenderer::contentSecurityPolicy()
+                    : ScalarUiRenderer::contentSecurityPolicy();
             }
 
             return Response::html($html, 200, $headers);

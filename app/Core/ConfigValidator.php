@@ -2,6 +2,7 @@
 namespace App\Core;
 
 use App\Core\Exceptions\Exception;
+use App\Core\OpenApi\OpenApiConfig;
 use Roolith\Configuration\Config;
 
 /**
@@ -338,6 +339,15 @@ class ConfigValidator
             throw new Exception(
                 "Invalid configuration: 'apiDocsDescription' must be a string. " .
                 "Set API_DOCS_DESCRIPTION in .env or 'apiDocsDescription' in config/config.php."
+            );
+        }
+
+        $ui = Config::get('apiDocsUi');
+
+        if ($ui !== null && (!is_string($ui) || !in_array(strtolower(trim($ui)), OpenApiConfig::ALLOWED_UIS, true))) {
+            throw new Exception(
+                "Invalid configuration: 'apiDocsUi' must be one of scalar, swagger. " .
+                "Set API_DOCS_UI in .env (scalar/swagger) or 'apiDocsUi' in config/config.php."
             );
         }
     }
