@@ -14,7 +14,6 @@ parameters:
     scanFiles:
         - index.php
         - constant.php
-        - cms-constant.php
 
     treatPhpDocTypesAsCertain: false
 
@@ -22,4 +21,9 @@ parameters:
         -
             identifier: variable.undefined
             path: views/*
+            reportUnmatched: false
+        -
+            identifier: class.notFound
+            message: '#App\\Utils\\Admin\\AnalyticsTracker#'
+            path: app/Core/RequestTelemetry.php
             reportUnmatched: false

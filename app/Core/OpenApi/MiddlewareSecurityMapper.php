@@ -1,7 +1,6 @@
 <?php
 namespace App\Core\OpenApi;
 
-use App\Middlewares\Admin\AdminAuthMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\CsrfMiddleware;
 
@@ -17,7 +16,7 @@ final class MiddlewareSecurityMapper
      */
     private const DEFAULT_MIDDLEWARE_MAP = [
         AuthMiddleware::class => 'sessionAuth',
-        AdminAuthMiddleware::class => 'adminSessionAuth',
+        'App\\Middlewares\\Admin\\AdminAuthMiddleware' => 'adminSessionAuth',
         CsrfMiddleware::class => 'csrfToken',
     ];
 

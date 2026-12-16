@@ -31,7 +31,7 @@ COPY . /var/www/html
 # the prod manifest the helpers fall back to unhashed paths. Dev compose
 # bind-mounts the repo, so run `npm run build` once after cloning.
 RUN test -f /var/www/html/assets/build/.vite/manifest.json || (echo "Missing Vite prod manifest: run 'npm run build' before 'docker build' (see DOCKER-README.md)." >&2; exit 1)
-RUN mkdir -p /var/www/html/public/uploads /var/www/html/storage/logs \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/public/uploads
+RUN mkdir -p /var/www/html/public/uploads /var/www/html/storage/logs /var/www/html/files \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/public/uploads /var/www/html/files
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD curl -f http://localhost/ || exit 1

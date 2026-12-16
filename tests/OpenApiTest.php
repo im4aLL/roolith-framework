@@ -12,7 +12,6 @@ use App\Core\OpenApi\SwaggerUiRenderer;
 use App\Core\Response;
 use App\Core\RouterResponse;
 use App\Core\SecurityHeaders;
-use App\Middlewares\Admin\AdminAuthMiddleware;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\CsrfMiddleware;
 use PHPUnit\Framework\TestCase;
@@ -355,7 +354,7 @@ final class OpenApiTest extends TestCase
     {
         $router = $this->createRouter();
         $router->get('/dashboard', static fn (): string => 'ok')->middleware(AuthMiddleware::class);
-        $router->get('/admin/panel', static fn (): string => 'ok')->middleware(AdminAuthMiddleware::class);
+        $router->get('/admin/panel', static fn (): string => 'ok')->middleware('App\\Middlewares\\Admin\\AdminAuthMiddleware');
         $router->post('/submit', static fn (): string => 'ok')->middleware([AuthMiddleware::class, CsrfMiddleware::class]);
 
         $generator = new OpenApiGenerator(new OpenApiConfig(enabled: true));
