@@ -11,3 +11,4 @@ files/
 !/storage/logs/.gitkeep
 .phpunit.result.cache
 .DS_Store
+/tickets
