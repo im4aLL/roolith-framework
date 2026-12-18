@@ -66,7 +66,7 @@ class AdminMessageController extends AdminBaseController
             throw new Exception("Message $id not found");
         }
 
-        $message->fields = json_decode($message->fields, true);
+        $message->fields = $this->_decodeFields($message->fields ?? null);
 
         $data = [
             'title' => 'Message',
@@ -137,8 +137,38 @@ class AdminMessageController extends AdminBaseController
             return ApiResponseTransformer::error($validator->errors());
         }
 
-        if (isset($formData['fields']) && is_array($formData['fields']) && count($formData['fields']) > 0) {
-            $formData['fields'] = json_encode($formData['fields']);
+        if (array_key_exists('fields', $formData)) {
+            $rawFields = $formData['fields'];
+
+            if (is_array($rawFields)) {
+                if (count($rawFields) === 0) {
+                    $formData['fields'] = null;
+                } else {
+                    $encodedFields = json_encode($rawFields);
+
+                    if ($encodedFields === false) {
+                        return ApiResponseTransformer::error(['fields' => ['Fields could not be encoded as JSON.']], 'Invalid fields payload');
+                    }
+
+                    $formData['fields'] = $encodedFields;
+                }
+            } elseif (is_string($rawFields)) {
+                if (trim($rawFields) === '') {
+                    $formData['fields'] = null;
+                } else {
+                    $decoded = json_decode($rawFields, true);
+
+                    if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                        return ApiResponseTransformer::error(['fields' => ['Fields must be a valid JSON object or array.']], 'Invalid fields payload');
+                    }
+
+                    $formData['fields'] = count($decoded) > 0 ? $rawFields : null;
+                }
+            } elseif ($rawFields === null) {
+                $formData['fields'] = null;
+            } else {
+                return ApiResponseTransformer::error(['fields' => ['Fields must be an array, JSON string, or null.']], 'Invalid fields payload');
+            }
         }
         $formData['reference'] = generateUniqueNumber();
 
@@ -149,5 +179,26 @@ class AdminMessageController extends AdminBaseController
         }
 
         return ApiResponseTransformer::success(['reference' => $formData['reference']], "Message sent successfully");
+    }
+
+    /**
+     * Decode stored message fields into an array.
+     *
+     * @param mixed $rawFields Raw fields value from storage or input.
+     * @return array<int|string, mixed>
+     */
+    private function _decodeFields(mixed $rawFields): array
+    {
+        if (is_array($rawFields)) {
+            return $rawFields;
+        }
+
+        if (!is_string($rawFields) || trim($rawFields) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($rawFields, true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

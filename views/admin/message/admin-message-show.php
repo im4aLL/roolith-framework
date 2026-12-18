@@ -11,7 +11,7 @@
             <li class="breadcrumb-item"><a href="<?= route('admin.home') ?>">Dashboard</a></li>
             <li class="breadcrumb-item"><a href="<?= route('admin.messages.index') ?>">Messages</a></li>
             <li class="breadcrumb-item active">
-                <?= $message->reference ?>
+                <?= escape($message->reference ?? '') ?>
             </li>
         </ol>
         <!-- breadcrumb -->
@@ -22,7 +22,7 @@
         <div class="block-header-container">
             <div class="block-header-primary">
                 <h5 class="block-header-title">
-                    <?= $message->reference ?>
+                    <?= escape($message->reference ?? '') ?>
                 </h5>
             </div>
             <div class="block-header-secondary">
@@ -48,33 +48,34 @@
             <dl>
                 <dt>Name</dt>
                 <dd>
-                    <?= $message->name ?>
+                    <?= escape($message->name ?? '') ?>
                 </dd>
 
                 <dt>Source</dt>
                 <dd>
-                    <?= $message->type ?>
+                    <?= escape($message->type ?? '') ?>
                 </dd>
 
                 <dt>Email address</dt>
                 <dd>
-                    <?= $message->email ?>
+                    <?= escape($message->email ?? '') ?>
                 </dd>
 
-                <?php if ($message->fields) : ?>
+                <?php if (is_array($message->fields) && count($message->fields) > 0) : ?>
                 <?php foreach ($message->fields as $fieldLabel => $fieldValue) : ?>
+                <?php $formattedValue = is_scalar($fieldValue) ? (string) $fieldValue : (json_encode($fieldValue) ?: ''); ?>
                 <dt>
-                    <?= $fieldLabel ?>
+                    <?= escape($fieldLabel) ?>
                 </dt>
                 <dd>
-                    <?= $fieldValue ?>
+                    <?= escape($formattedValue) ?>
                 </dd>
                 <?php endforeach; ?>
                 <?php endif; ?>
 
                 <dt>Message</dt>
                 <dd>
-                    <?= nl2br($message->message) ?>
+                    <?= nl2br(escape((string) ($message->message ?? ''))) ?>
                 </dd>
 
                 <dt>Created</dt>
