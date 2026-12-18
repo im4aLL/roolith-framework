@@ -140,6 +140,25 @@
     }
 }
 
+.ql-snow .ql-editor code {
+    font-family: Consolas, monaco, monospace;
+    background-color: var(--r-code-inline-background);
+    border: 0.0625rem solid var(--r-code-inline-border-color);
+    color: var(--r-global-font-color);
+    border-radius: 0.1875rem;
+    font-size: 0.875em;
+    padding: 0.125rem 0.3125rem;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow: visible;
+    overflow-wrap: break-word;
+}
+
+.ql-snow .ql-toolbar .ql-code-block .ql-stroke,
+.ql-snow.ql-toolbar .ql-code-block .ql-stroke {
+    stroke-width: 1.5;
+}
+
 .ql-image-url {
     &::after {
         content: "";

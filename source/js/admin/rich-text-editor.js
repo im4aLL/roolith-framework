@@ -215,6 +215,27 @@ class YouTubeEmbed extends BlockEmbed {
 Quill.register(DivBlock, true);
 Quill.register(YouTubeEmbed);
 
+const CODE_BLOCK_ICON =
+    '<svg viewBox="0 0 18 18"><rect class="ql-stroke" height="12" rx="1.5" width="14" x="2" y="3"/><polyline class="ql-even ql-stroke" points="6.5 7 4.5 9 6.5 11"/><polyline class="ql-even ql-stroke" points="11.5 7 13.5 9 11.5 11"/><line class="ql-stroke" x1="9.5" x2="8.5" y1="6.5" y2="11.5"/></svg>';
+
+/**
+ * Register a distinct toolbar SVG icon for code-block when Quill UI icons are available.
+ *
+ * @param {object|null|undefined} icons Quill UI icons registry.
+ * @returns {boolean} True when the icon was registered.
+ */
+export function registerCodeBlockIcon(icons = Quill.import("ui/icons")) {
+    if (!icons || typeof icons !== "object") {
+        return false;
+    }
+
+    icons["code-block"] = CODE_BLOCK_ICON;
+
+    return true;
+}
+
+registerCodeBlockIcon();
+
 export class RichTextEditor {
     constructor(editorElement) {
         if (!editorElement) {
@@ -226,6 +247,9 @@ export class RichTextEditor {
         this.init();
     }
 
+    /**
+     * Initialize the Quill editor instance, value sync, and toolbar handlers.
+     */
     init() {
         this.initQuill();
         this.addValueToQuill();
@@ -233,11 +257,17 @@ export class RichTextEditor {
         this.imageUploadHandler();
         this.registerImageUrlToolbar();
         this.registerYouTubeToolbar();
+        this.registerCodeToolbarLabels();
     }
 
+    /**
+     * Return the Quill Snow toolbar configuration matrix.
+     *
+     * @returns {Array<*>} Quill toolbar control groups.
+     */
     getToolbar() {
         return [
-            ["bold", "italic", "underline", "strike"], // toggled buttons
+            ["bold", "italic", "underline", "strike", "code"], // toggled buttons
             ["blockquote", "code-block"],
             ["link", "image", "image-url", "video", "youtube", "formula"],
 
@@ -257,11 +287,38 @@ export class RichTextEditor {
         ];
     }
 
+    /**
+     * Instantiate Quill with syntax highlighting, keyboard bindings, and toolbar options.
+     */
     initQuill() {
         const toolbarOptions = this.getToolbar();
 
         this.editor = new Quill(this.editorElement, {
             modules: {
+                keyboard: {
+                    bindings: {
+                        inlineCode: {
+                            key: "e",
+                            shortKey: true,
+                            /**
+                             * Toggle inline code formatting on the current selection.
+                             *
+                             * @param {object} range Current Quill selection range.
+                             * @param {object} context Quill keyboard context.
+                             * @returns {boolean} False to prevent default browser shortcut behavior.
+                             */
+                            handler(range, context) {
+                                this.quill.format(
+                                    "code",
+                                    !context.format.code,
+                                    Quill.sources.USER
+                                );
+
+                                return false;
+                            },
+                        },
+                    },
+                },
                 syntax: {
                     hljs: createSafeHighlighter(window.hljs),
                     languages: CODE_BLOCK_LANGUAGES,
@@ -398,5 +455,30 @@ export class RichTextEditor {
             this.editor.insertEmbed(index, "youtube", embedUrl, Quill.sources.USER);
             this.editor.setSelection(index + 1, Quill.sources.SILENT);
         });
+    }
+
+    /**
+     * Add accessible labels to the inline code and code-block toolbar buttons.
+     */
+    registerCodeToolbarLabels() {
+        const toolbar = this.editor.getModule("toolbar");
+
+        if (!toolbar?.container) {
+            return;
+        }
+
+        const buttonLabels = [
+            [".ql-code", "Inline code"],
+            [".ql-code-block", "Code block"],
+        ];
+
+        for (const [selector, label] of buttonLabels) {
+            const button = toolbar.container.querySelector(selector);
+
+            if (button) {
+                button.setAttribute("title", label);
+                button.setAttribute("aria-label", label);
+            }
+        }
     }
 }
