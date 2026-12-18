@@ -2,6 +2,7 @@
 @use "../../../node_modules/roolith-css/src/sass/roolith.scss";
 @use "layout";
 @use "log-viewer";
+@use "theme";
 
 :root {
     --r-layout-header-height: 3.8125rem;

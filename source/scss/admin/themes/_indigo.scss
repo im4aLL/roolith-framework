@@ -1,0 +1,217 @@
+// Indigo Slate admin theme tokens layered on top of roolith-css.
+
+@mixin theme-indigo-light() {
+    // Palette
+    --r-color-primary: #4f46e5;
+    --r-color-primary-on: #ffffff;
+    --r-color-primary-text: #4338ca;
+    --r-color-secondary: #6d28d9;
+    --r-color-secondary-on: #ffffff;
+    --r-color-secondary-text: #5b21b6;
+    --r-color-tertiary: #0e7490;
+    --r-color-tertiary-on: #ffffff;
+    --r-color-tertiary-text: #155e75;
+    --r-color-info: #0284c7;
+    --r-color-info-on: #ffffff;
+    --r-color-info-text: #0369a1;
+    --r-color-success: #059669;
+    --r-color-success-on: #ffffff;
+    --r-color-success-text: #047857;
+    --r-color-warning: #d97706;
+    --r-color-warning-on: #ffffff;
+    --r-color-warning-text: #b45309;
+    --r-color-danger: #dc2626;
+    --r-color-danger-on: #ffffff;
+    --r-color-danger-text: #b91c1c;
+    --r-color-link: #4f46e5;
+
+    // Surfaces (cool slate canvas with crisp elevated white cards)
+    --r-surface-page: #ffffff;
+    --r-surface: #f8fafc;
+    --r-surface-raised: #ffffff;
+    --r-surface-overlay: #ffffff;
+    --r-surface-muted: #f1f5f9;
+    --r-surface-hover: #f1f5f9;
+    --r-surface-control: #f8fafc;
+    --r-surface-control-hover: #eef2f6;
+
+    // Typography colors
+    --r-text: #0f172a;
+    --r-text-strong: #020617;
+    --r-text-muted: #334155;
+    --r-text-quiet: #475569;
+    --r-text-subtle: #64748b;
+    --r-text-faint: #64748b;
+    --r-text-tertiary: #64748b;
+    --r-text-separator: #94a3b8;
+    --r-text-control: #0f172a;
+    --r-text-placeholder: #94a3b8;
+    --r-text-helper: #64748b;
+    --r-text-label: #334155;
+
+    // Borders
+    --r-border: #e2e8f0;
+    --r-border-layout: #e5e7eb;
+    --r-border-subtle: #eef2f6;
+    --r-border-muted: #e2e8f0;
+    --r-border-control: #cbd5e1;
+    --r-border-emphasis: #94a3b8;
+    --r-border-hairline: #e2e8f0;
+
+    // Component overrides
+    --r-layout-header-background-color: rgba(255, 255, 255, 0.88);
+    --r-layout-secondary-background-color: var(--r-surface);
+    --r-sidebar-nav-active-background-color: color-mix(in srgb, var(--r-accent) 10%, transparent);
+    --r-sidebar-nav-active-color: var(--r-accent);
+    --r-sidebar-nav-link-hover-color: var(--r-accent);
+    --r-box-background-color: #ffffff;
+    --r-box-border-color: #e2e8f0;
+    --r-card-background: #ffffff;
+    --r-card-border: #e2e8f0;
+    --r-table-primary-header-color: #f8fafc;
+    --r-table-header-border-color: #e2e8f0;
+    --r-table-border-color: #f1f5f9;
+    --r-table-row-hover-color: #f8fafc;
+    --r-table-scroll-scrim-color: #ffffff;
+    --r-block-stat-table-indicator-color: color-mix(in srgb, var(--r-accent) 11%, transparent);
+    --r-block-svg-map-fill-color: #cbd5e1;
+    --r-block-svg-map-fill-hover-color: var(--r-accent);
+    --r-form-input-background-color: #ffffff;
+    --r-form-input-border-color: #cbd5e1;
+    --r-form-input-hover-border-color: #94a3b8;
+    --r-button-default-background: #ffffff;
+    --r-button-default-border: #cbd5e1;
+    --r-button-default-color: #334155;
+    --r-button-default-hover-background: #f8fafc;
+    --r-button-default-hover-border: #94a3b8;
+    --r-button-default-hover-color: #0f172a;
+    --r-quick-menu-background: #eef2f6;
+    --r-quick-menu-link-hover-background: #ffffff;
+
+    // Theme-specific shadows
+    --admin-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --admin-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --admin-shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    --admin-shadow-card-hover: 0 10px 26px -8px rgba(79, 70, 229, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+    --admin-focus-ring: 0 0 0 3px color-mix(in srgb, var(--r-accent) 18%, transparent);
+    --admin-auth-glow: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--r-accent) 10%, transparent), transparent 60%);
+}
+
+@mixin theme-indigo-dark() {
+    // Palette (luminous accents with accessible dark-surface contrast)
+    --r-color-primary: #6366f1;
+    --r-color-primary-on: #ffffff;
+    --r-color-primary-text: #a5b4fc;
+    --r-color-secondary: #8b5cf6;
+    --r-color-secondary-on: #ffffff;
+    --r-color-secondary-text: #c4b5fd;
+    --r-color-tertiary: #22d3ee;
+    --r-color-tertiary-on: #0b0f19;
+    --r-color-tertiary-text: #67e8f9;
+    --r-color-info: #38bdf8;
+    --r-color-info-on: #0b0f19;
+    --r-color-info-text: #7dd3fc;
+    --r-color-success: #10b981;
+    --r-color-success-on: #ffffff;
+    --r-color-success-text: #6ee7b7;
+    --r-color-warning: #f59e0b;
+    --r-color-warning-on: #0b0f19;
+    --r-color-warning-text: #fcd34d;
+    --r-color-danger: #f43f5e;
+    --r-color-danger-on: #ffffff;
+    --r-color-danger-text: #fda4af;
+    --r-color-link: #818cf8;
+
+    // Deep slate-obsidian surfaces
+    --r-color-neutral: #0b0f19;
+    --r-surface-page: #0b0f19;
+    --r-surface: #0f1523;
+    --r-surface-raised: #151c2c;
+    --r-surface-overlay: #1c2538;
+    --r-surface-muted: #182032;
+    --r-surface-hover: #1e293b;
+    --r-surface-control: #182032;
+    --r-surface-control-hover: #232f46;
+
+    // Typography colors
+    --r-text: #e2e8f0;
+    --r-text-strong: #f8fafc;
+    --r-text-muted: #cbd5e1;
+    --r-text-quiet: #94a3b8;
+    --r-text-subtle: #94a3b8;
+    --r-text-faint: #64748b;
+    --r-text-tertiary: #64748b;
+    --r-text-separator: #475569;
+    --r-text-control: #f1f5f9;
+    --r-text-placeholder: #64748b;
+    --r-text-helper: #94a3b8;
+    --r-text-label: #cbd5e1;
+
+    // Borders
+    --r-border: #243047;
+    --r-border-layout: #1e293b;
+    --r-border-subtle: #1e293b;
+    --r-border-muted: #1e293b;
+    --r-border-control: #2d3b55;
+    --r-border-emphasis: #475569;
+    --r-border-hairline: #1e293b;
+
+    // Component overrides
+    --r-layout-header-background-color: rgba(11, 15, 25, 0.86);
+    --r-layout-secondary-background-color: var(--r-surface);
+    --r-sidebar-nav-active-background-color: color-mix(in srgb, var(--r-accent) 16%, transparent);
+    --r-sidebar-nav-active-color: #a5b4fc;
+    --r-sidebar-nav-link-hover-color: #c7d2fe;
+    --r-box-background-color: #151c2c;
+    --r-box-border-color: #243047;
+    --r-card-background: #151c2c;
+    --r-card-border: #243047;
+    --r-table-primary-header-color: #182032;
+    --r-table-header-border-color: #243047;
+    --r-table-border-color: #1c2538;
+    --r-table-row-hover-color: color-mix(in srgb, var(--r-accent) 7%, transparent);
+    --r-table-scroll-scrim-color: #151c2c;
+    --r-block-stat-table-indicator-color: color-mix(in srgb, var(--r-accent) 18%, transparent);
+    --r-block-svg-map-fill-color: #28344a;
+    --r-block-svg-map-fill-hover-color: #818cf8;
+    --r-form-input-background-color: #111827;
+    --r-form-input-border-color: #2d3b55;
+    --r-form-input-hover-border-color: #475569;
+    --r-button-default-background: #182032;
+    --r-button-default-border: #2d3b55;
+    --r-button-default-color: #cbd5e1;
+    --r-button-default-hover-background: #232f46;
+    --r-button-default-hover-border: #475569;
+    --r-button-default-hover-color: #f8fafc;
+    --r-quick-menu-background: #182032;
+    --r-quick-menu-link-hover-background: #232f46;
+
+    // Theme-specific shadows
+    --admin-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+    --admin-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --admin-shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.48);
+    --admin-shadow-card-hover: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+    --admin-focus-ring: 0 0 0 3px color-mix(in srgb, var(--r-accent) 28%, transparent);
+    --admin-auth-glow: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--r-accent) 18%, transparent), transparent 58%);
+}
+
+:root[data-admin-theme="indigo"] {
+    --r-global-border-radius: 0.5625rem;
+    --r-box-border-radius: 0.75rem;
+
+    @include theme-indigo-light();
+
+    &.theme-light {
+        @include theme-indigo-light();
+    }
+
+    &.theme-dark {
+        @include theme-indigo-dark();
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-admin-theme="indigo"]:not(.theme-light) {
+        @include theme-indigo-dark();
+    }
+}

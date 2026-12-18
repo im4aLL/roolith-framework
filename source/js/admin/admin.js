@@ -12,6 +12,7 @@ import { Event } from "./event";
 import { SvgMap } from "./svg-map";
 import { GlobalSearch } from "./global-search";
 import { DashboardBanners } from "./dashboard-banners";
+import { ThemePicker } from "./theme-picker";
 
 window.$ = window.jQuery = $;
 window["AppEvent"] = Event;
@@ -59,6 +60,7 @@ $(function () {
     new SvgMap();
     new GlobalSearch();
     new DashboardBanners();
+    new ThemePicker();
 
     $(document).on("click", "[data-confirm]", function (e) {
         const message = $(this).attr("data-confirm");

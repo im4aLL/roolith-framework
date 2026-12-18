@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Storage;
+use App\Services\Admin\AdminThemeManager;
 use App\Support\Html;
 use Carbon\Carbon;
 
@@ -138,4 +139,16 @@ function formValue(object|array|null $formData, string $field, string $default =
     }
 
     return Html::escape($value);
+}
+
+/**
+ * Get the active admin theme key.
+ *
+ * @return string
+ */
+function getAdminTheme(): string
+{
+    $manager = new AdminThemeManager();
+
+    return $manager->getActiveTheme();
 }

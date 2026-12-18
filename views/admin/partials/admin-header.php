@@ -1,9 +1,10 @@
 <?php
 $theme = getUiStateByKey('theme');
 $themeClass = in_array($theme, ['theme-light', 'theme-dark'], true) ? $theme : '';
+$adminTheme = isset($activeTheme) && is_string($activeTheme) ? $activeTheme : getAdminTheme();
 ?>
 <!doctype html>
-<html lang="en"<?= $themeClass !== '' ? ' class="' . $themeClass . '"' : '' ?>>
+<html lang="en" data-admin-theme="<?= escape($adminTheme) ?>"<?= $themeClass !== '' ? ' class="' . $themeClass . '"' : '' ?>>
 
 <head>
     <meta charset="UTF-8">

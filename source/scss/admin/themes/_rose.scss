@@ -1,0 +1,217 @@
+// Rose Obsidian admin theme tokens layered on top of roolith-css.
+
+@mixin theme-rose-light() {
+    // Palette
+    --r-color-primary: #be123c;
+    --r-color-primary-on: #ffffff;
+    --r-color-primary-text: #9f1239;
+    --r-color-secondary: #9333ea;
+    --r-color-secondary-on: #ffffff;
+    --r-color-secondary-text: #7e22ce;
+    --r-color-tertiary: #0f766e;
+    --r-color-tertiary-on: #ffffff;
+    --r-color-tertiary-text: #115e59;
+    --r-color-info: #0284c7;
+    --r-color-info-on: #ffffff;
+    --r-color-info-text: #0369a1;
+    --r-color-success: #059669;
+    --r-color-success-on: #ffffff;
+    --r-color-success-text: #047857;
+    --r-color-warning: #d97706;
+    --r-color-warning-on: #ffffff;
+    --r-color-warning-text: #b45309;
+    --r-color-danger: #dc2626;
+    --r-color-danger-on: #ffffff;
+    --r-color-danger-text: #b91c1c;
+    --r-color-link: #be123c;
+
+    // Surfaces (pearl-blush neutral canvas with crisp elevated white cards)
+    --r-surface-page: #fcf7f8;
+    --r-surface: #f7eef1;
+    --r-surface-raised: #ffffff;
+    --r-surface-overlay: #ffffff;
+    --r-surface-muted: #f3e6ea;
+    --r-surface-hover: #f3e6ea;
+    --r-surface-control: #faf2f4;
+    --r-surface-control-hover: #f0e1e6;
+
+    // Typography colors
+    --r-text: #1f1218;
+    --r-text-strong: #11080c;
+    --r-text-muted: #4a333d;
+    --r-text-quiet: #5e4450;
+    --r-text-subtle: #755966;
+    --r-text-faint: #755966;
+    --r-text-tertiary: #755966;
+    --r-text-separator: #a68b96;
+    --r-text-control: #1f1218;
+    --r-text-placeholder: #9c818c;
+    --r-text-helper: #755966;
+    --r-text-label: #4a333d;
+
+    // Borders
+    --r-border: #ecdde2;
+    --r-border-layout: #e8d7dd;
+    --r-border-subtle: #f3e8ec;
+    --r-border-muted: #ecdde2;
+    --r-border-control: #dac5cc;
+    --r-border-emphasis: #b89ba5;
+    --r-border-hairline: #ecdde2;
+
+    // Component overrides
+    --r-layout-header-background-color: rgba(252, 247, 248, 0.88);
+    --r-layout-secondary-background-color: var(--r-surface);
+    --r-sidebar-nav-active-background-color: color-mix(in srgb, var(--r-accent) 10%, transparent);
+    --r-sidebar-nav-active-color: var(--r-accent);
+    --r-sidebar-nav-link-hover-color: var(--r-accent);
+    --r-box-background-color: #ffffff;
+    --r-box-border-color: #ecdde2;
+    --r-card-background: #ffffff;
+    --r-card-border: #ecdde2;
+    --r-table-primary-header-color: #faf2f4;
+    --r-table-header-border-color: #ecdde2;
+    --r-table-border-color: #f3e6ea;
+    --r-table-row-hover-color: #faf2f4;
+    --r-table-scroll-scrim-color: #ffffff;
+    --r-block-stat-table-indicator-color: color-mix(in srgb, var(--r-accent) 11%, transparent);
+    --r-block-svg-map-fill-color: #dac5cc;
+    --r-block-svg-map-fill-hover-color: var(--r-accent);
+    --r-form-input-background-color: #ffffff;
+    --r-form-input-border-color: #dac5cc;
+    --r-form-input-hover-border-color: #b89ba5;
+    --r-button-default-background: #ffffff;
+    --r-button-default-border: #dac5cc;
+    --r-button-default-color: #4a333d;
+    --r-button-default-hover-background: #faf2f4;
+    --r-button-default-hover-border: #b89ba5;
+    --r-button-default-hover-color: #1f1218;
+    --r-quick-menu-background: #f0e1e6;
+    --r-quick-menu-link-hover-background: #ffffff;
+
+    // Theme-specific shadows
+    --admin-shadow-xs: 0 1px 2px rgba(31, 18, 24, 0.04);
+    --admin-shadow-sm: 0 1px 3px rgba(31, 18, 24, 0.06), 0 1px 2px rgba(31, 18, 24, 0.04);
+    --admin-shadow-md: 0 8px 24px -6px rgba(31, 18, 24, 0.08), 0 2px 6px -2px rgba(31, 18, 24, 0.04);
+    --admin-shadow-card-hover: 0 10px 26px -8px rgba(190, 18, 60, 0.16), 0 2px 6px -2px rgba(31, 18, 24, 0.05);
+    --admin-focus-ring: 0 0 0 3px color-mix(in srgb, var(--r-accent) 18%, transparent);
+    --admin-auth-glow: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--r-accent) 10%, transparent), transparent 60%);
+}
+
+@mixin theme-rose-dark() {
+    // Palette (luminous rose and orchid accents on plum-obsidian surfaces)
+    --r-color-primary: #fb7185;
+    --r-color-primary-on: #110b10;
+    --r-color-primary-text: #fda4af;
+    --r-color-secondary: #c084fc;
+    --r-color-secondary-on: #110b10;
+    --r-color-secondary-text: #d8b4fe;
+    --r-color-tertiary: #2dd4bf;
+    --r-color-tertiary-on: #110b10;
+    --r-color-tertiary-text: #5eead4;
+    --r-color-info: #38bdf8;
+    --r-color-info-on: #110b10;
+    --r-color-info-text: #7dd3fc;
+    --r-color-success: #34d399;
+    --r-color-success-on: #110b10;
+    --r-color-success-text: #6ee7b7;
+    --r-color-warning: #fbbf24;
+    --r-color-warning-on: #110b10;
+    --r-color-warning-text: #fde68a;
+    --r-color-danger: #f87171;
+    --r-color-danger-on: #110b10;
+    --r-color-danger-text: #fca5a5;
+    --r-color-link: #fb7185;
+
+    // Deep plum-obsidian surfaces
+    --r-color-neutral: #110b10;
+    --r-surface-page: #110b10;
+    --r-surface: #181017;
+    --r-surface-raised: #211720;
+    --r-surface-overlay: #2b1e2a;
+    --r-surface-muted: #241923;
+    --r-surface-hover: #2d202c;
+    --r-surface-control: #241923;
+    --r-surface-control-hover: #322331;
+
+    // Typography colors
+    --r-text: #f4e8ee;
+    --r-text-strong: #fdf7fa;
+    --r-text-muted: #d6c3cd;
+    --r-text-quiet: #b098a5;
+    --r-text-subtle: #a38a98;
+    --r-text-faint: #846a78;
+    --r-text-tertiary: #846a78;
+    --r-text-separator: #5c4452;
+    --r-text-control: #f9f1f5;
+    --r-text-placeholder: #846a78;
+    --r-text-helper: #b098a5;
+    --r-text-label: #d6c3cd;
+
+    // Borders
+    --r-border: #352534;
+    --r-border-layout: #2c1e2b;
+    --r-border-subtle: #2c1e2b;
+    --r-border-muted: #2c1e2b;
+    --r-border-control: #473345;
+    --r-border-emphasis: #634861;
+    --r-border-hairline: #2c1e2b;
+
+    // Component overrides
+    --r-layout-header-background-color: rgba(17, 11, 16, 0.86);
+    --r-layout-secondary-background-color: var(--r-surface);
+    --r-sidebar-nav-active-background-color: color-mix(in srgb, var(--r-accent) 16%, transparent);
+    --r-sidebar-nav-active-color: #fda4af;
+    --r-sidebar-nav-link-hover-color: #fecdd3;
+    --r-box-background-color: #211720;
+    --r-box-border-color: #352534;
+    --r-card-background: #211720;
+    --r-card-border: #352534;
+    --r-table-primary-header-color: #241923;
+    --r-table-header-border-color: #352534;
+    --r-table-border-color: #2b1e2a;
+    --r-table-row-hover-color: color-mix(in srgb, var(--r-accent) 8%, transparent);
+    --r-table-scroll-scrim-color: #211720;
+    --r-block-stat-table-indicator-color: color-mix(in srgb, var(--r-accent) 18%, transparent);
+    --r-block-svg-map-fill-color: #3d2b3c;
+    --r-block-svg-map-fill-hover-color: #fb7185;
+    --r-form-input-background-color: #160f15;
+    --r-form-input-border-color: #473345;
+    --r-form-input-hover-border-color: #634861;
+    --r-button-default-background: #241923;
+    --r-button-default-border: #473345;
+    --r-button-default-color: #d6c3cd;
+    --r-button-default-hover-background: #322331;
+    --r-button-default-hover-border: #634861;
+    --r-button-default-hover-color: #fdf7fa;
+    --r-quick-menu-background: #241923;
+    --r-quick-menu-link-hover-background: #322331;
+
+    // Theme-specific shadows
+    --admin-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --admin-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+    --admin-shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.52);
+    --admin-shadow-card-hover: 0 12px 28px -8px rgba(0, 0, 0, 0.58);
+    --admin-focus-ring: 0 0 0 3px color-mix(in srgb, var(--r-accent) 28%, transparent);
+    --admin-auth-glow: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--r-accent) 18%, transparent), transparent 58%);
+}
+
+:root[data-admin-theme="rose"] {
+    --r-global-border-radius: 0.5625rem;
+    --r-box-border-radius: 0.75rem;
+
+    @include theme-rose-light();
+
+    &.theme-light {
+        @include theme-rose-light();
+    }
+
+    &.theme-dark {
+        @include theme-rose-dark();
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-admin-theme="rose"]:not(.theme-light) {
+        @include theme-rose-dark();
+    }
+}

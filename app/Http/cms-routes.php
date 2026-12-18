@@ -11,6 +11,7 @@ use App\Controllers\Admin\AdminModuleSettingController;
 use App\Controllers\Admin\AdminPageController;
 use App\Controllers\Admin\AdminSecurityController;
 use App\Controllers\Admin\AdminSettingController;
+use App\Controllers\Admin\AdminThemeController;
 use App\Controllers\Content\BlogController;
 use App\Controllers\Content\CategoryController;
 use App\Controllers\Content\PageController;
@@ -91,6 +92,12 @@ $router->group(
         $router
             ->delete("/site-settings/{param}", AdminSettingController::class . "@destroy")
             ->name("siteSettings.destroy");
+
+        /**
+         * Themes
+         */
+        $router->get("/themes", AdminThemeController::class . "@index")->name("themes.index");
+        $router->post("/themes", AdminThemeController::class . "@update")->name("themes.update");
 
         /**
          * Message
