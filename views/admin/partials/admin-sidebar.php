@@ -108,6 +108,12 @@ if (is_array($activeRouteNameArray) && isset($activeRouteNameArray[1])) {
                     <span class="sidebar-nav-list-label">Site Settings</span>
                 </a>
             </li>
+            <li class="sidebar-nav-list-item<?= $activeRouteName === 'logs' ? ' is-active' : '' ?>">
+                <a href="<?= route('admin.logs.index') ?>" class="sidebar-nav-list-link">
+                    <i class="iconoir-list"></i>
+                    <span class="sidebar-nav-list-label">Logs</span>
+                </a>
+            </li>
         </ul>
     </div>
     <!-- group -->

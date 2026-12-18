@@ -27,6 +27,13 @@ class RouterResponse extends VendorResponse
 
             $this->markContentTypeWhenPresent($content);
 
+            if ($content->streamFilePath() !== null) {
+                $content->emitStream();
+                $this->lastOutput = '';
+
+                return $this;
+            }
+
             $output = $content->body();
             echo $output;
             $this->lastOutput = $output;
@@ -39,6 +46,7 @@ class RouterResponse extends VendorResponse
 
     /**
      * Render response body without echoing, unwrapping App responses.
+     * Streamed file responses are emitted only via body()/send() and return an empty string here.
      *
      * @param mixed $content Controller return value or App response.
      * @return string Rendered body string.
@@ -55,6 +63,12 @@ class RouterResponse extends VendorResponse
             }
 
             $this->markContentTypeWhenPresent($content);
+
+            if ($content->streamFilePath() !== null) {
+                $this->lastOutput = '';
+
+                return '';
+            }
 
             $output = $content->body();
             $this->lastOutput = $output;

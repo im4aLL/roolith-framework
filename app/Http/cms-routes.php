@@ -3,6 +3,7 @@
 use App\Controllers\Admin\AdminAuthController;
 use App\Controllers\Admin\AdminCategoryController;
 use App\Controllers\Admin\AdminController;
+use App\Controllers\Admin\AdminLogController;
 use App\Controllers\Admin\AdminMessageController;
 use App\Controllers\Admin\AdminMiscController;
 use App\Controllers\Admin\AdminModuleController;
@@ -143,6 +144,13 @@ $router->group(
         $router
             ->get("/security/login-attempts", AdminSecurityController::class . "@loginAttempts")
             ->name("security.loginAttempts");
+
+        /**
+         * Logs
+         */
+        $router->get("/logs", AdminLogController::class . "@index")->name("logs.index");
+        $router->get("/logs/download", AdminLogController::class . "@download")->name("logs.download");
+        $router->post("/logs/clear", AdminLogController::class . "@clear")->name("logs.clear");
     },
 );
 
