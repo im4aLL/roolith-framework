@@ -28,6 +28,7 @@ const CODE_BLOCK_LANGUAGES = [
     { key: "xml", label: "HTML/XML" },
     { key: "java", label: "Java" },
     { key: "javascript", label: "JavaScript" },
+    { key: "json", label: "JSON" },
     { key: "markdown", label: "Markdown" },
     { key: "mermaid", label: "Mermaid" },
     { key: "php", label: "PHP" },
