@@ -27,16 +27,17 @@
 
         <!-- message -->
         <?php if (isset($error_message)) : ?>
-            <div class="message message-danger"><?= $error_message ?></div>
+            <div class="message message-danger"><?= escape((string) $error_message) ?></div>
         <?php endif; ?>
 
         <?php if (isset($success_message)) : ?>
-            <div class="message message-success"><?= $success_message ?></div>
+            <div class="message message-success"><?= escape((string) $success_message) ?></div>
         <?php endif; ?>
         <!-- message -->
 
         <!-- content -->
         <form action="<?= route('admin.auth.updatePassword') ?>" class="form" method="post">
+            <?= csrf_field() ?>
             <div class="block-form-group">
                 <div class="block-form">
                     <div class="block-form-primary">

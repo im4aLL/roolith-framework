@@ -244,3 +244,35 @@
 .form-field-search-hint li.active a {
     background: var(--r-form-field-search-item-hover-background);
 }
+
+// post logout buttons matching neighboring links
+.sidebar-nav-list-link {
+    background: transparent;
+    border: 0;
+    padding: rem(8) 0;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.avatar-primary-block {
+    .avatar-logout-form {
+        display: inline;
+    }
+
+    .avatar-logout-button {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        margin: 0;
+        font: inherit;
+        color: var(--r-color-primary);
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}

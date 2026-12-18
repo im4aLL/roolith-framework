@@ -32,6 +32,7 @@
                         <li class="action-menu-item">
                             <form action="<?= route('admin.messages._destroy', ['param' => $message->id]) ?>"
                                 method="post">
+                                <?= csrf_field() ?>
                                 <button type="submit" class="button button-danger button-text"
                                     data-confirm="Are you sure?">Delete permanently</button>
                             </form>
@@ -88,6 +89,7 @@
 
             <div class="form__cta-group">
                 <form action="<?= route('admin.messages.update', ['param' => $message->id]) ?>" method="post">
+                    <?= csrf_field() ?>
                     <button type="submit" class="button">
                         <?= $message->is_seen ? 'Mark as unread' : 'Mark as read' ?>
                     </button>

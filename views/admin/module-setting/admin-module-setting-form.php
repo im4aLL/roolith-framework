@@ -15,6 +15,7 @@
 <div class="spacer-20"></div>
 
 <form action="<?= $form_action_url ?>" method="<?= $form_action_url_method ?>" class="form">
+    <?= csrf_field() ?>
     <?php if (isset($error_message)) : ?>
         <div class="message message-danger"><?= $error_message ?></div>
     <?php endif; ?>

@@ -76,7 +76,7 @@ class AdminCustomFieldController extends AdminBaseController
      */
     public function store(): Response|string
     {
-        $data = Request::all();
+        $data = Request::only(['entity_type', 'field_type', 'label', 'instructions', 'field_key']);
 
         $validator = new Validator();
         $validator->check($data, [
@@ -162,7 +162,7 @@ class AdminCustomFieldController extends AdminBaseController
             throw new Exception("Custom field $id not found");
         }
 
-        $data = Request::all();
+        $data = Request::only(['entity_type', 'field_type', 'label', 'instructions', 'field_key']);
 
         $validator = new Validator();
         $validator->check($data, [

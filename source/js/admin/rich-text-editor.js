@@ -377,6 +377,8 @@ export class RichTextEditor {
 
         const xhr = new XMLHttpRequest();
         xhr.open("POST", "/admin/pages/file/upload", true);
+        xhr.setRequestHeader("X-CSRF-TOKEN", window.ROOLITH_CONFIG?.csrfToken ?? "");
+        xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
         xhr.onload = () => {
             if (xhr.status === 200) {
                 this._insertToEditor(xhr.response);

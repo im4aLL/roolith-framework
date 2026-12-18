@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\Admin\Traits\AdminFilterTrait;
 use App\Core\ApiResponseTransformer;
+use App\Core\Csrf;
 use App\Core\Exceptions\Exception;
 use App\Core\Interfaces\ValidatorInterface;
 use App\Core\LazyLoad;
@@ -153,7 +154,7 @@ class AdminModuleController extends AdminBaseController
 
         $moduleDataFields = ['title', 'hook', 'status', 'module_setting_id', 'group_name'];
         $moduleData = Util::only($formData, $moduleDataFields);
-        $otherFields = Util::except($formData, $moduleDataFields);
+        $otherFields = Util::except($formData, array_merge($moduleDataFields, [Csrf::FIELD]));
 
         // insert module data
         $module = AdminModule::orm()->insert($moduleData, ['hook']);
@@ -326,7 +327,7 @@ class AdminModuleController extends AdminBaseController
 
         $moduleDataFields = ['title', 'status', 'group_name'];
         $moduleData = Util::only($formData, $moduleDataFields);
-        $otherFields = Util::except($formData, $moduleDataFields);
+        $otherFields = Util::except($formData, array_merge($moduleDataFields, [Csrf::FIELD]));
 
         $isModuleDataChanged = isDataChanged($moduleData, (array)$module);
 

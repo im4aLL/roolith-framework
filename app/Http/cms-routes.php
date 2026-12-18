@@ -8,12 +8,14 @@ use App\Controllers\Admin\AdminMiscController;
 use App\Controllers\Admin\AdminModuleController;
 use App\Controllers\Admin\AdminModuleSettingController;
 use App\Controllers\Admin\AdminPageController;
+use App\Controllers\Admin\AdminSecurityController;
 use App\Controllers\Admin\AdminSettingController;
 use App\Controllers\Content\BlogController;
 use App\Controllers\Content\CategoryController;
 use App\Controllers\Content\PageController;
 use App\Core\RouterFactory;
 use App\Middlewares\Admin\AdminAuthMiddleware;
+use App\Middlewares\CsrfMiddleware;
 use App\Controllers\Admin\AdminAnalyticsController;
 use App\Controllers\Admin\AdminCustomFieldController;
 
@@ -23,11 +25,14 @@ $router = RouterFactory::getInstance();
  * Admin routes
  */
 $router->get("/admin/login", AdminAuthController::class . "@login")->name("admin.auth.login");
-$router->post("/admin/login", AdminAuthController::class . "@verifyCredential")->name("admin.auth.verifyCredential");
+$router
+    ->post("/admin/login", AdminAuthController::class . "@verifyCredential")
+    ->middleware(CsrfMiddleware::class)
+    ->name("admin.auth.verifyCredential");
 $router->post("/message", AdminMessageController::class . "@sendMessage")->name("admin.messages.sendMessage");
 
 $router->group(
-    ["middleware" => AdminAuthMiddleware::class, "urlPrefix" => "/admin", "namePrefix" => "admin."],
+    ["middleware" => [AdminAuthMiddleware::class, CsrfMiddleware::class], "urlPrefix" => "/admin", "namePrefix" => "admin."],
     function () use ($router) {
         /**
          * Dashboard
@@ -69,7 +74,7 @@ $router->group(
         /**
          * Auth
          */
-        $router->get("/logout", AdminAuthController::class . "@logout")->name("auth.logout");
+        $router->post("/logout", AdminAuthController::class . "@logout")->name("auth.logout");
         $router->get("/change-password", AdminAuthController::class . "@changePassword")->name("auth.changePassword");
         $router->post("/change-password", AdminAuthController::class . "@updatePassword")->name("auth.updatePassword");
 
@@ -131,6 +136,13 @@ $router->group(
          * Global search
          */
         $router->get("/search", AdminMiscController::class . "@globalSearch")->name("global.search");
+
+        /**
+         * Security
+         */
+        $router
+            ->get("/security/login-attempts", AdminSecurityController::class . "@loginAttempts")
+            ->name("security.loginAttempts");
     },
 );
 

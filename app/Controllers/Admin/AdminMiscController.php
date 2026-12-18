@@ -89,17 +89,47 @@ class AdminMiscController extends AdminBaseController
     }
 
     /**
-     * Store UI states
+     * Allowlisted UI state cookie keys and their permitted values.
      *
-     * @return void
+     * @var array<string, array<int, string>>
      */
-    public function storeUiStates(): void
+    private const ALLOWED_UI_STATES = [
+        'compact' => ['compact', 'expanded'],
+        'theme' => ['theme-light', 'theme-dark'],
+        'hide_welcome_banner' => ['0', '1'],
+        'hide_steps_banner' => ['0', '1'],
+    ];
+
+    /**
+     * Store allowlisted UI state cookies.
+     *
+     * @return array{status: string, payload: mixed, message: string}
+     */
+    public function storeUiStates(): array
     {
-        $states = Request::all();
+        $states = Request::only(array_keys(self::ALLOWED_UI_STATES));
+        $updated = [];
 
         foreach ($states as $stateKey => $stateValue) {
-            Storage::setCookie($stateKey, $stateValue, Carbon::now()->addYear());
+            if (!isset(self::ALLOWED_UI_STATES[$stateKey]) || !is_scalar($stateValue)) {
+                continue;
+            }
+
+            $normalizedValue = (string) $stateValue;
+
+            if (!in_array($normalizedValue, self::ALLOWED_UI_STATES[$stateKey], true)) {
+                continue;
+            }
+
+            Storage::setCookie($stateKey, $normalizedValue, Carbon::now()->addYear());
+            $updated[$stateKey] = $normalizedValue;
         }
+
+        if ($updated === []) {
+            return ApiResponseTransformer::error(null, 'No valid UI states provided');
+        }
+
+        return ApiResponseTransformer::success($updated, 'UI state updated');
     }
 
     /**

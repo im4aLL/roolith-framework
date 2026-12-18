@@ -9,11 +9,12 @@
 
         <?php if (isset($error_message)) : ?>
         <div class="message message-danger">
-            <?= $error_message ?>
+            <?= escape((string) $error_message) ?>
         </div>
         <?php endif; ?>
 
         <form action="<?= route('admin.auth.verifyCredential') ?>" class="form" method="post">
+            <?= csrf_field() ?>
             <div class="form-field">
                 <label class="form-label" for="email">Email</label>
                 <input type="text" class="form-input" name="email" id="email" />
@@ -27,13 +28,6 @@
                 <button class="button button-primary">Sign In</button>
             </div>
         </form>
-
-        <div class="block-auth-footer">
-            <p class="block-auth-footer-text">
-                Forgot your password?
-                <a href="" class="block-auth-footer-link">Reset password</a>
-            </p>
-        </div>
     </div>
 </div>
 

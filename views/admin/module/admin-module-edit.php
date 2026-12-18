@@ -32,6 +32,7 @@
         <!-- content -->
         <?php if (isset($moduleSettingData)) : ?>
             <form action="<?= route('admin.modules.update', ['param' => $module->id]) ?>" method="post" class="form" enctype="multipart/form-data" data-ajax="true">
+                <?= csrf_field() ?>
                 <!-- base -->
                 <div class="form-field">
                     <label for="title" class="form-label">Title</label>

@@ -88,6 +88,7 @@ class ConfigValidator
         self::validateOptionalSecurityHeadersConfig();
         self::validateOptionalCspConfig();
         self::validateOptionalApiDocsConfig();
+        self::validateOptionalAdminSecurityConfig();
     }
 
     /**
@@ -349,6 +350,40 @@ class ConfigValidator
                 "Invalid configuration: 'apiDocsUi' must be one of scalar, swagger. " .
                 "Set API_DOCS_UI in .env (scalar/swagger) or 'apiDocsUi' in config/config.php."
             );
+        }
+    }
+
+    /**
+     * Validate optional admin security threshold environment variables when set.
+     *
+     * @return void
+     * @throws Exception When any present admin security key is not a positive integer.
+     */
+    private static function validateOptionalAdminSecurityConfig(): void
+    {
+        $positiveIntKeys = [
+            'ADMIN_LOGIN_MAX_ATTEMPTS',
+            'ADMIN_LOGIN_IP_MAX_ATTEMPTS',
+            'ADMIN_LOGIN_WINDOW_SECONDS',
+            'ADMIN_LOGIN_LOCKOUT_SECONDS',
+            'ADMIN_SESSION_IDLE_TIMEOUT',
+            'ADMIN_LOGIN_RETENTION_DAYS',
+        ];
+
+        foreach ($positiveIntKeys as $envKey) {
+            $raw = Env::get($envKey);
+
+            if ($raw === null || trim($raw) === '') {
+                continue;
+            }
+
+            $parsed = filter_var(trim($raw), FILTER_VALIDATE_INT);
+
+            if ($parsed === false || $parsed <= 0) {
+                throw new Exception(
+                    "Invalid configuration: '{$envKey}' must be a positive integer."
+                );
+            }
         }
     }
 }

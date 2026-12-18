@@ -57,9 +57,14 @@ class AdminModuleSettingController extends AdminBaseController
         return $this->view('admin/module-setting/admin-module-setting-create', $data);
     }
 
+    /**
+     * Store a newly created module setting.
+     *
+     * @return Response|string
+     */
     public function store(): Response|string
     {
-        $data = Request::all();
+        $data = Request::only(['name', 'settings']);
 
         $validator = new Validator();
         $validator->check($data, [
@@ -124,7 +129,7 @@ class AdminModuleSettingController extends AdminBaseController
     }
 
     /**
-     * Update a module setting
+     * Update a module setting.
      *
      * @param int|string $id
      * @return Response|string
@@ -137,7 +142,7 @@ class AdminModuleSettingController extends AdminBaseController
             throw new Exception("Module setting $id not found");
         }
 
-        $data = Request::all();
+        $data = Request::only(['name', 'settings']);
 
         $validator = new Validator();
         $validator->check($data, [

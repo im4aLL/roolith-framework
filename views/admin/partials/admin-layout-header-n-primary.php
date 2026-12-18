@@ -101,7 +101,10 @@
                 <span>
                     <?= $global["user"]->role ?>
                 </span>
-                <a href="<?= route("admin.auth.logout") ?>">Sign out</a>
+                <form method="post" action="<?= route("admin.auth.logout") ?>" class="avatar-logout-form">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="avatar-logout-button">Sign out</button>
+                </form>
             </div>
         </div>
         <!-- avatar -->

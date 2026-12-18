@@ -55,7 +55,7 @@
 
             <!-- block repeater -->
             <div class="block-repeater">
-                <label class="block-repeater-label form-label">Custom Fields</label>
+                <label class="block-repeater-label form-label">Global Custom Fields</label>
 
                 <ul class="block-repeater-list">
                     <?php foreach ($settingsData as $row) : ?>

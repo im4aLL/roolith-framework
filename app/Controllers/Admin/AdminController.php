@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Models\Admin\AdminCategory;
+use App\Models\Admin\AdminLoginAttempt;
 use App\Models\Admin\AdminMessage;
 use App\Models\Admin\AdminModule;
 use App\Models\Admin\AdminModuleSetting;
@@ -36,6 +37,11 @@ class AdminController extends AdminBaseController
             ? Carbon::parse($currentUser->last_logged_in)->toDayDateTimeString()
             : '';
 
+        $loginSecuritySummary = (new AdminLoginAttempt())->getRecentSummary(
+            date('Y-m-d H:i:s', time() - 86400),
+            date('Y-m-d H:i:s', time() - (7 * 86400))
+        );
+
         $data = [
             'content' => 'Welcome to Roolith admin!',
             'title' => 'Roolith Admin',
@@ -45,6 +51,7 @@ class AdminController extends AdminBaseController
             'moduleSettingsCount' => $moduleSettingsCount,
             'categoryCount' => $categoryCount,
             'unreadMessageCount' => $unreadMessageCount,
+            'loginSecuritySummary' => $loginSecuritySummary,
         ];
 
         return $this->view('admin/admin-dashboard', $data);

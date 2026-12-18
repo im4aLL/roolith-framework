@@ -7,6 +7,30 @@
     <!-- right -->
     <div class="layout-secondary">
 
+        <?php
+        $failed24h = (int) ($loginSecuritySummary['failed_24h'] ?? 0);
+        $failed7d = (int) ($loginSecuritySummary['failed_7d'] ?? 0);
+        $latestFailed = $loginSecuritySummary['latest'] ?? null;
+        ?>
+        <?php if ($failed24h > 0 || $failed7d > 0) : ?>
+            <div class="message message-warning">
+                <strong>Security Alert:</strong>
+                <?php if ($failed24h > 0) : ?>
+                    <?= $failed24h ?> failed or blocked admin login attempt(s) detected in the last 24 hours
+                    (<?= $failed7d ?> in the last 7 days).
+                <?php else : ?>
+                    <?= $failed7d ?> failed or blocked admin login attempt(s) detected in the last 7 days.
+                <?php endif; ?>
+                <?php if (is_object($latestFailed)) : ?>
+                    Latest from <code><?= escape((string) ($latestFailed->ip_address ?? '')) ?></code>
+                    for <code><?= escape((string) ($latestFailed->email ?? '')) ?></code>
+                    (<?= escape((string) ($latestFailed->created_at ?? '')) ?>).
+                <?php endif; ?>
+                <a href="<?= route('admin.security.loginAttempts') ?>" class="button button-small">View Login Activity</a>
+            </div>
+            <div class="spacer-20"></div>
+        <?php endif; ?>
+
         <!-- block banner -->
         <div class="block-banner">
             <div class="box box-large">

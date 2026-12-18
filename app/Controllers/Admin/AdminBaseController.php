@@ -6,6 +6,7 @@ use App\Controllers\Controller;
 use App\Core\DatabaseFactory;
 use App\Models\Admin\AdminCategory;
 use App\Models\Admin\AdminCustomField;
+use App\Models\Admin\AdminLoginAttempt;
 use App\Models\Admin\AdminMessage;
 use App\Models\Admin\AdminModule;
 use App\Models\Admin\AdminModuleSetting;
@@ -18,6 +19,13 @@ use RecursiveIteratorIterator;
 
 class AdminBaseController extends Controller
 {
+    /**
+     * Render an admin view with shared sidebar counts, settings, and user context.
+     *
+     * @param string $filename View template name.
+     * @param array<string, mixed> $data View data payload.
+     * @return string Rendered HTML.
+     */
     public function view($filename, array $data = []): string
     {
         $count = $this->_getAllCounts();
@@ -38,6 +46,7 @@ class AdminBaseController extends Controller
             'media_size' => $this->_getMediaFolderSize(),
             'user' => AdminUser::current(),
             'isAnalyticsEnabled' => $isAnalyticsEnabled,
+            'recent_failed_login_count' => (int) ($count->recent_failed_login_count ?? 0),
         ];
 
         return parent::view($filename, $data);
@@ -46,18 +55,21 @@ class AdminBaseController extends Controller
     /**
      * Get all counts
      *
-     * @return object{page_count:int, category_count:int, module_count: int, module_settings_count:int, unread_message_count:int}
+     * @return object{page_count:int, category_count:int, module_count: int, module_settings_count:int, unread_message_count:int, custom_field_count:int, recent_failed_login_count:int}
      */
     private function _getAllCounts(): object
     {
         $db = DatabaseFactory::getInstance();
+        $since24h = date('Y-m-d H:i:s', time() - 86400);
+
         return $db->query("SELECT
                         (SELECT COUNT(*) FROM " . AdminPage::tableName() . " WHERE status = 'published') as page_count,
                         (SELECT COUNT(*) FROM " . AdminCategory::tableName() . ") as category_count,
                         (SELECT COUNT(*) FROM " . AdminModule::tableName() . " WHERE status = 'published') as module_count,
                         (SELECT COUNT(*) FROM " . AdminModuleSetting::tableName() . ") as module_settings_count,
                         (SELECT COUNT(*) FROM " . AdminMessage::tableName() . " WHERE is_seen = 0) as unread_message_count,
-                        (SELECT COUNT(*) FROM " . AdminCustomField::tableName() . ") as custom_field_count")->first();
+                        (SELECT COUNT(*) FROM " . AdminCustomField::tableName() . ") as custom_field_count,
+                        (SELECT COUNT(*) FROM " . AdminLoginAttempt::tableName() . " WHERE status IN ('failed', 'locked') AND created_at >= ?) as recent_failed_login_count", null, [$since24h])->first();
     }
 
     /**

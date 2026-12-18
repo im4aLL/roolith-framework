@@ -40,6 +40,12 @@ function initRichTextEditor() {
 }
 
 $(function () {
+    $.ajaxSetup({
+        headers: {
+            "X-CSRF-TOKEN": window.ROOLITH_CONFIG?.csrfToken ?? "",
+        },
+    });
+
     new SerializeObject();
     initRichTextEditor();
     new Post();

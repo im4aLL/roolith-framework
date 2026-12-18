@@ -48,6 +48,7 @@
             <div class="block-grid">
                 <div class="block-grid-item">
                     <form method="post" class="form block-inline-form">
+                        <?= csrf_field() ?>
                         <div class="form-field">
                             <input type="hidden" name="action" value="create_folder">
                             <input type="text" name="folder_name" placeholder="Folder name" class="form-input" required>
@@ -60,6 +61,7 @@
 
                 <div class="block-grid-item">
                     <form method="post" enctype="multipart/form-data" class="form block-inline-form">
+                        <?= csrf_field() ?>
                         <div class="form-field">
                             <input type="hidden" name="action" value="upload_file">
                             <input type="file" name="file" class="form-file" required>
@@ -108,6 +110,7 @@
                                     echo '<span title="' . $dateTime->toDayDateTimeString() . '">' . $dateTime->diffForHumans() . '</span>'; ?></td>
                                 <td>
                                     <form method="post" style="display: inline;">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="item_path" value="<?= htmlspecialchars($dir['path']) ?>">
                                         <button type="submit" class="button button-text button-danger button-small" data-confirm="Delete this folder?">Delete</button>
@@ -128,6 +131,7 @@
                                     echo '<span title="' . $dateTime->toDayDateTimeString() . '">' . $dateTime->diffForHumans() . '</span>'; ?></td>
                                 <td>
                                     <form method="post" class="form form--inline">
+                                        <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="item_path" value="<?= htmlspecialchars($file['path']) ?>">
                                         <button type="submit" class="button button-text button-danger button-small" data-confirm="Delete this file?">Delete</button>

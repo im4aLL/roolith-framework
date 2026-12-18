@@ -123,7 +123,7 @@ class AdminCategoryController extends AdminBaseController
             return ApiResponseTransformer::error(null, 'Well, this is awkward. Looks like the category you\'re looking for went on a coffee break and forgot to tell anyone.');
         }
 
-        $formData = Request::all();
+        $formData = Request::only(['name', 'slug', 'body']);
 
         $validator = new Validator();
         $validator->check($formData, [

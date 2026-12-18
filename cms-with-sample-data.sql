@@ -24,6 +24,22 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `admin_login_attempts`
+--
+
+CREATE TABLE `admin_login_attempts` (
+  `id` int(11) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `ip_address` varchar(45) NOT NULL,
+  `user_agent` varchar(500) DEFAULT NULL,
+  `status` enum('failed','locked','success') NOT NULL,
+  `reason` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `analytics`
 --
 
@@ -795,6 +811,15 @@ INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `last_logged_in`
 --
 
 --
+-- Indexes for table `admin_login_attempts`
+--
+ALTER TABLE `admin_login_attempts`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_ip_status_created` (`ip_address`,`status`,`created_at`),
+  ADD KEY `idx_email_status_created` (`email`,`status`,`created_at`),
+  ADD KEY `idx_created_at` (`created_at`);
+
+--
 -- Indexes for table `analytics`
 --
 ALTER TABLE `analytics`
@@ -966,6 +991,12 @@ ALTER TABLE `page_category`
 --
 ALTER TABLE `settings`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT for table `admin_login_attempts`
+--
+ALTER TABLE `admin_login_attempts`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `users`

@@ -1,6 +1,6 @@
 <?php
 $activeRoute = getActiveRoute();
-$activeRouteNameArray = explode('.', $activeRoute['name']);
+$activeRouteNameArray = explode('.', (string) ($activeRoute['name'] ?? ''));
 $activeRouteName = null;
 
 if (is_array($activeRouteNameArray) && isset($activeRouteNameArray[1])) {
@@ -117,6 +117,17 @@ if (is_array($activeRouteNameArray) && isset($activeRouteNameArray[1])) {
         <div class="sidebar-nav-header">Account</div>
 
         <ul class="sidebar-nav-list">
+            <li class="sidebar-nav-list-item<?= $activeRouteName === 'security' ? ' is-active' : '' ?>">
+                <a href="<?= route('admin.security.loginAttempts') ?>" class="sidebar-nav-list-link">
+                    <i class="iconoir-shield-alert"></i>
+                    <span class="sidebar-nav-list-label">Login Activity</span>
+                    <?php if (($global['recent_failed_login_count'] ?? 0) > 0) : ?>
+                        <span class="sidebar-nav-list-badge badge">
+                            <?= (int) $global['recent_failed_login_count'] ?>
+                        </span>
+                    <?php endif; ?>
+                </a>
+            </li>
             <li class="sidebar-nav-list-item<?= $activeRouteName === 'auth' ? ' is-active' : '' ?>">
                 <a href="<?= route('admin.auth.changePassword') ?>" class="sidebar-nav-list-link">
                     <i class="iconoir-password-cursor"></i>
@@ -124,10 +135,13 @@ if (is_array($activeRouteNameArray) && isset($activeRouteNameArray[1])) {
                 </a>
             </li>
             <li class="sidebar-nav-list-item">
-                <a href="<?= route('admin.auth.logout') ?>" class="sidebar-nav-list-link">
-                    <i class="iconoir-log-out"></i>
-                    <span class="sidebar-nav-list-label">Sign Out</span>
-                </a>
+                <form method="post" action="<?= route('admin.auth.logout') ?>">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="sidebar-nav-list-link">
+                        <i class="iconoir-log-out"></i>
+                        <span class="sidebar-nav-list-label">Sign Out</span>
+                    </button>
+                </form>
             </li>
         </ul>
     </div>

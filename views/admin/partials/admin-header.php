@@ -10,6 +10,7 @@ $themeClass = in_array($theme, ['theme-light', 'theme-dark'], true) ? $theme : '
     <meta name="viewport"
         content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="csrf-token" content="<?= escape(csrf_token()) ?>">
     <title>
         <?= $this->escape('title') ?>
     </title>
@@ -28,6 +29,7 @@ $themeClass = in_array($theme, ['theme-light', 'theme-dark'], true) ? $theme : '
 
         window['ROOLITH_CONFIG'] = {
             uiStateAjaxUrl: '<?= route('admin.ui.states') ?>',
+            csrfToken: '<?= escape(csrf_token()) ?>',
         };
     </script>
     <?= viteJs('source/js/admin/admin.js', 'assets/build/js/admin.js') ?>
