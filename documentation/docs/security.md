@@ -140,6 +140,23 @@ fetch('/form', {
 
 See [Middleware](/middleware) for attaching middleware and [Views](/views) for form rendering.
 
+## Admin panel authentication & brute-force protection
+
+When CMS mode is enabled (`APP_ENABLE_CMS=1`), `POST /admin/login` and all `/admin/*` state-changing routes are protected by `CsrfMiddleware` (with `X-CSRF-TOKEN` automatically attached by admin JS and `csrf_field()` included in all admin forms, including `POST /admin/logout`).
+
+`App\Services\Admin\AdminLoginGuard` enforces server-side IP and email rate limiting backed by the `admin_login_attempts` table (surviving cookie/session rotation) and logs `WARNING`-level structured events to `storage/logs/app.log`:
+
+| Env Key | Default | Meaning |
+| --- | --- | --- |
+| `ADMIN_LOGIN_MAX_ATTEMPTS` | `5` | Max failed attempts per normalized email within the window |
+| `ADMIN_LOGIN_IP_MAX_ATTEMPTS` | `10` | Max failed attempts per client IP within the window |
+| `ADMIN_LOGIN_WINDOW_SECONDS` | `900` | Rolling failure counting window in seconds |
+| `ADMIN_LOGIN_LOCKOUT_SECONDS` | `900` | Lockout duration in seconds (`429 Too Many Requests` + `Retry-After`) |
+| `ADMIN_SESSION_IDLE_TIMEOUT` | `1800` | Idle session timeout in seconds enforced by `AdminAuthMiddleware` |
+| `ADMIN_LOGIN_RETENTION_DAYS` | `30` | Days before old `admin_login_attempts` rows are pruned |
+
+`AdminUser::startSession()` and `AdminUser::destroySession()` regenerate the session ID and rotate the CSRF token on login and logout. `AdminAuthMiddleware` validates that the session user still exists, enforces idle timeout, returns `401` JSON for AJAX requests, and sends `Cache-Control: no-store, no-cache, must-revalidate, private` headers on admin responses. Administrators can inspect recent failed, locked, and successful attempts on the dashboard alert banner and at `/admin/security/login-attempts`.
+
 ## File upload hardening
 
 `App\Core\File` validates content, not just the file name. The full flow with examples lives in [File Upload](/file-upload). The security-relevant checks are:

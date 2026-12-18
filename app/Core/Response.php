@@ -7,6 +7,11 @@ namespace App\Core;
 final class Response
 {
     /**
+     * @var string|null File path to stream instead of buffering body in memory.
+     */
+    private ?string $streamFilePath = null;
+
+    /**
      * Create an immutable response value.
      *
      * @param string $body Response body (HTML string or JSON string).
@@ -72,12 +77,13 @@ final class Response
      * Return a copy with a new body.
      *
      * @param string $body New body.
-     * @return static New instance with the body replaced.
+     * @return static New instance with the body replaced and stream mode cleared.
      */
     public function withBody(string $body): static
     {
         $clone = clone $this;
         $clone->body = $body;
+        $clone->streamFilePath = null;
 
         return $clone;
     }
@@ -155,6 +161,19 @@ final class Response
     }
 
     /**
+     * Create an XML response.
+     *
+     * @param string $body XML body.
+     * @param int $status HTTP status code.
+     * @param array<string, string> $headers Extra headers.
+     * @return static XML response.
+     */
+    public static function xml(string $body, int $status = 200, array $headers = []): static
+    {
+        return new static($body, $status, array_merge(['Content-Type' => 'application/xml; charset=UTF-8'], $headers));
+    }
+
+    /**
      * Create a JSON response with Content-Type application/json.
      *
      * @param mixed $payload Payload encoded with json_encode.
@@ -191,6 +210,72 @@ final class Response
     }
 
     /**
+     * Get the streamed file path when this response streams a file.
+     *
+     * @return string|null File path or null for buffered responses.
+     */
+    public function streamFilePath(): ?string
+    {
+        return $this->streamFilePath;
+    }
+
+    /**
+     * Create a streamed file response.
+     *
+     * @param string $path Readable file path to stream.
+     * @param int $status HTTP status code.
+     * @param array<string, string> $headers Extra headers.
+     * @return static Streamed file response.
+     */
+    public static function streamFile(string $path, int $status = 200, array $headers = []): static
+    {
+        $response = new static('', $status, $headers);
+        $response->streamFilePath = $path;
+
+        return $response;
+    }
+
+    /**
+     * Stream the configured file to output in bounded chunks.
+     *
+     * @return void
+     */
+    public function emitStream(): void
+    {
+        if ($this->streamFilePath === null || !is_file($this->streamFilePath) || !is_readable($this->streamFilePath)) {
+            return;
+        }
+
+        set_error_handler(static function (): bool {
+            return true;
+        });
+
+        try {
+            $handle = fopen($this->streamFilePath, 'rb');
+        } finally {
+            restore_error_handler();
+        }
+
+        if ($handle === false) {
+            return;
+        }
+
+        try {
+            while (!feof($handle)) {
+                $chunk = fread($handle, 8192);
+
+                if (!is_string($chunk) || $chunk === '') {
+                    break;
+                }
+
+                echo $chunk;
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
      * Emit the response: status, headers, then body.
      *
      * @return void
@@ -203,6 +288,12 @@ final class Response
             foreach ($this->headers as $name => $value) {
                 header((string) $name . ': ' . (string) $value);
             }
+        }
+
+        if ($this->streamFilePath !== null) {
+            $this->emitStream();
+
+            return;
         }
 
         echo $this->body;

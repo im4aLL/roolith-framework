@@ -217,6 +217,19 @@ See [Security](/security) for per-request nonces via `cspNonce()`.
 
 See [OpenAPI Docs](/openapi) for the full configuration reference, attributes, and Scalar/Swagger UI setup.
 
+### discoveryEnabled / robotsEnabled / sitemapEnabled / llmsEnabled / discoveryCacheTtl
+
+- Env: `DISCOVERY_ENABLED` (default `1`), `ROBOTS_ENABLED` (default `1`), `SITEMAP_ENABLED` (default `1`), `LLMS_ENABLED` (default `1`), `ROBOTS_ALLOW_INDEXING` (default `1` in `production`, `0` in non-production), `ROBOTS_DISALLOW` (default `'/admin/'`), `ROBOTS_EXTRA_RULES` (default `''`), `SITEMAP_EXCLUDE_PATHS` (default `''`), `LLMS_SITE_NAME` (default `APP_NAME` or `'Roolith Application'`), `LLMS_DESCRIPTION` (default `''`), `DISCOVERY_CACHE_TTL` (default `3600` in production, `0` in development)
+- Allowed: boolean flags for `*Enabled` and `robotsAllowIndexing`; non-negative integer for `discoveryCacheTtl`; array of non-empty strings in `config/config.php` (or comma/newline-separated env string) for `robotsDisallow`, `robotsExtraRules`, and `sitemapExcludePaths`; non-empty string for `llmsSiteName`; string for `llmsDescription`; associative array of `sectionTitle => [['title' => '...', 'url' => '...']]` for `llmsSections`
+- Override:
+
+```php
+'discoveryEnabled' => filter_var(Env::get('DISCOVERY_ENABLED', '1'), FILTER_VALIDATE_BOOLEAN),
+'discoveryCacheTtl' => 3600,
+```
+
+See [SEO & AI Discovery](/discovery) for route precedence, CMS enrichment, `DiscoveryRegistry` hooks, and caching behavior.
+
 ## Going further
 
 `config/config.md` is the source mirror for key names and shapes. For `.env` file format and loading rules, see [Using Dot Env](/using-dot-env).

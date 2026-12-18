@@ -9,5 +9,7 @@ files/
 .env
 /storage/logs/*
 !/storage/logs/.gitkeep
+/storage/cache/*
 .phpunit.result.cache
 .DS_Store
+/tickets

@@ -88,6 +88,8 @@ class ConfigValidator
         self::validateOptionalSecurityHeadersConfig();
         self::validateOptionalCspConfig();
         self::validateOptionalApiDocsConfig();
+        self::_validateOptionalDiscoveryConfig();
+        self::validateOptionalAdminSecurityConfig();
     }
 
     /**
@@ -349,6 +351,186 @@ class ConfigValidator
                 "Invalid configuration: 'apiDocsUi' must be one of scalar, swagger. " .
                 "Set API_DOCS_UI in .env (scalar/swagger) or 'apiDocsUi' in config/config.php."
             );
+        }
+    }
+
+    /**
+     * Validate optional discovery route keys when present.
+     *
+     * @return void
+     * @throws Exception When a present discovery key has an invalid shape.
+     */
+    private static function _validateOptionalDiscoveryConfig(): void
+    {
+        self::_validateDiscoveryFlags();
+        self::_validateDiscoveryLists();
+        self::_validateDiscoveryLlmsConfig();
+    }
+
+    /**
+     * Validate discovery boolean flags and cache TTL when present.
+     *
+     * @return void
+     * @throws Exception When a flag or TTL has an invalid shape.
+     */
+    private static function _validateDiscoveryFlags(): void
+    {
+        $boolKeys = [
+            'discoveryEnabled' => 'DISCOVERY_ENABLED',
+            'robotsEnabled' => 'ROBOTS_ENABLED',
+            'sitemapEnabled' => 'SITEMAP_ENABLED',
+            'llmsEnabled' => 'LLMS_ENABLED',
+            'robotsAllowIndexing' => 'ROBOTS_ALLOW_INDEXING',
+        ];
+
+        foreach ($boolKeys as $configKey => $envKey) {
+            $value = Config::get($configKey);
+
+            if ($value !== null && !is_bool($value)) {
+                throw new Exception(
+                    "Invalid configuration: '{$configKey}' must be a boolean. " .
+                    "Set {$envKey} in .env (1/0) or '{$configKey}' in config/config.php."
+                );
+            }
+        }
+
+        $cacheTtl = Config::get('discoveryCacheTtl');
+
+        if ($cacheTtl !== null && (!is_int($cacheTtl) || $cacheTtl < 0)) {
+            throw new Exception(
+                "Invalid configuration: 'discoveryCacheTtl' must be a non-negative integer. " .
+                "Set DISCOVERY_CACHE_TTL in .env or 'discoveryCacheTtl' in config/config.php."
+            );
+        }
+    }
+
+    /**
+     * Validate discovery string-list config keys when present.
+     *
+     * @return void
+     * @throws Exception When a list key is not an array of non-empty strings.
+     */
+    private static function _validateDiscoveryLists(): void
+    {
+        foreach (['robotsDisallow', 'robotsExtraRules', 'sitemapExcludePaths'] as $listKey) {
+            $list = Config::get($listKey);
+
+            if ($list === null) {
+                continue;
+            }
+
+            if (!is_array($list)) {
+                throw new Exception(
+                    "Invalid configuration: '{$listKey}' must be an array of strings."
+                );
+            }
+
+            foreach ($list as $item) {
+                if (!is_string($item) || trim($item) === '') {
+                    throw new Exception(
+                        "Invalid configuration: '{$listKey}' entries must be non-empty strings."
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Validate optional llms.txt metadata and custom section shapes when present.
+     *
+     * @return void
+     * @throws Exception When any llms* key has an invalid shape.
+     */
+    private static function _validateDiscoveryLlmsConfig(): void
+    {
+        $siteName = Config::get('llmsSiteName');
+
+        if ($siteName !== null && (!is_string($siteName) || trim($siteName) === '')) {
+            throw new Exception(
+                "Invalid configuration: 'llmsSiteName' must be a non-empty string."
+            );
+        }
+
+        $description = Config::get('llmsDescription');
+
+        if ($description !== null && !is_string($description)) {
+            throw new Exception(
+                "Invalid configuration: 'llmsDescription' must be a string."
+            );
+        }
+
+        $sections = Config::get('llmsSections');
+
+        if ($sections === null) {
+            return;
+        }
+
+        if (!is_array($sections)) {
+            throw new Exception(
+                "Invalid configuration: 'llmsSections' must be an associative array of section => items."
+            );
+        }
+
+        foreach ($sections as $sectionTitle => $items) {
+            if (!is_string($sectionTitle) || trim($sectionTitle) === '' || !is_array($items)) {
+                throw new Exception(
+                    "Invalid configuration: each 'llmsSections' entry must map a non-empty section title to an array of items."
+                );
+            }
+
+            foreach ($items as $item) {
+                if (!is_array($item)
+                    || !isset($item['title'], $item['url'])
+                    || !is_string($item['title'])
+                    || !is_string($item['url'])
+                    || trim($item['title']) === ''
+                    || trim($item['url']) === ''
+                ) {
+                    throw new Exception(
+                        "Invalid configuration: each 'llmsSections' item must contain non-empty 'title' and 'url' strings."
+                    );
+                }
+
+                if (array_key_exists('description', $item) && !is_string($item['description'])) {
+                    throw new Exception(
+                        "Invalid configuration: 'llmsSections' item 'description' must be a string when present."
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Validate optional admin security threshold environment variables when set.
+     *
+     * @return void
+     * @throws Exception When any present admin security key is not a positive integer.
+     */
+    private static function validateOptionalAdminSecurityConfig(): void
+    {
+        $positiveIntKeys = [
+            'ADMIN_LOGIN_MAX_ATTEMPTS',
+            'ADMIN_LOGIN_IP_MAX_ATTEMPTS',
+            'ADMIN_LOGIN_WINDOW_SECONDS',
+            'ADMIN_LOGIN_LOCKOUT_SECONDS',
+            'ADMIN_SESSION_IDLE_TIMEOUT',
+            'ADMIN_LOGIN_RETENTION_DAYS',
+        ];
+
+        foreach ($positiveIntKeys as $envKey) {
+            $raw = Env::get($envKey);
+
+            if ($raw === null || trim($raw) === '') {
+                continue;
+            }
+
+            $parsed = filter_var(trim($raw), FILTER_VALIDATE_INT);
+
+            if ($parsed === false || $parsed <= 0) {
+                throw new Exception(
+                    "Invalid configuration: '{$envKey}' must be a positive integer."
+                );
+            }
         }
     }
 }

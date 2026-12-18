@@ -18,6 +18,7 @@ class RouterResponse extends VendorResponse
     {
         if ($content instanceof Response) {
             $this->setStatusCode($content->status());
+            $this->_stripConflictingCacheHeaders($content);
 
             foreach ($content->headers() as $name => $value) {
                 if (!headers_sent()) {
@@ -26,6 +27,13 @@ class RouterResponse extends VendorResponse
             }
 
             $this->markContentTypeWhenPresent($content);
+
+            if ($content->streamFilePath() !== null) {
+                $content->emitStream();
+                $this->lastOutput = '';
+
+                return $this;
+            }
 
             $output = $content->body();
             echo $output;
@@ -39,6 +47,7 @@ class RouterResponse extends VendorResponse
 
     /**
      * Render response body without echoing, unwrapping App responses.
+     * Streamed file responses are emitted only via body()/send() and return an empty string here.
      *
      * @param mixed $content Controller return value or App response.
      * @return string Rendered body string.
@@ -47,6 +56,7 @@ class RouterResponse extends VendorResponse
     {
         if ($content instanceof Response) {
             $this->setStatusCode($content->status());
+            $this->_stripConflictingCacheHeaders($content);
 
             foreach ($content->headers() as $name => $value) {
                 if (!headers_sent()) {
@@ -55,6 +65,12 @@ class RouterResponse extends VendorResponse
             }
 
             $this->markContentTypeWhenPresent($content);
+
+            if ($content->streamFilePath() !== null) {
+                $this->lastOutput = '';
+
+                return '';
+            }
 
             $output = $content->body();
             $this->lastOutput = $output;
@@ -75,6 +91,30 @@ class RouterResponse extends VendorResponse
     {
         if ($response->header('Content-Type') !== null) {
             $this->hasHeaderContentType = true;
+        }
+    }
+
+    /**
+     * Remove conflicting session cache-limiter headers for public cacheable responses.
+     *
+     * @param Response $response App response to inspect.
+     * @return void
+     */
+    private function _stripConflictingCacheHeaders(Response $response): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+
+        $cacheControl = $response->header('Cache-Control');
+
+        if ($cacheControl === null || !str_contains(strtolower($cacheControl), 'public')) {
+            return;
+        }
+
+        if (function_exists('header_remove')) {
+            header_remove('Pragma');
+            header_remove('Expires');
         }
     }
 }

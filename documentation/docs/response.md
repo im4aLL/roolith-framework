@@ -11,6 +11,8 @@ Controllers return values, they never echo or exit. Return a string for HTML or 
 | `$this->json($payload)` | JSON envelope with `Content-Type: application/json` | API output |
 | `redirect($url)` | `Location` header plus empty body, no exit | Post/Redirect/Get, login gates |
 | `Response::text($body, $status)` | Plain-text body | Health checks, debug endpoints |
+| `Response::xml($body, $status, $headers)` | XML body with `Content-Type: application/xml; charset=UTF-8` | Sitemaps, RSS feeds, XML APIs |
+| `Response::streamFile($path, $status, $headers)` | Streamed file download in 8 KB chunks | Large file downloads without buffering in memory |
 
 Rules to remember:
 
@@ -102,10 +104,10 @@ You rarely need to throw it yourself. Return `redirect()` from controllers; the 
 
 `App\Core\RouterResponse` unwraps what your handler returns:
 
-- `App\Core\Response` values emit their own status, headers, and body string.
+- `App\Core\Response` values emit their own status, headers, and body string (or stream the file in 8 KB chunks after middleware output buffering when created with `Response::streamFile()`).
 - Everything else keeps vendor behavior: arrays and objects become JSON, strings become HTML.
 
-`Response` is immutable. `withBody()`, `withStatus()`, `withHeader()`, and `withHeaders()` each return a modified copy.
+`Response` is immutable. `withBody()`, `withStatus()`, `withHeader()`, and `withHeaders()` each return a modified copy (calling `withBody()` on a streamed response clears stream mode).
 
 ```php
 use App\Core\Response;
@@ -113,6 +115,10 @@ use App\Core\Response;
 return Response::html('<p>Created</p>', 201);
 return Response::text('ok');
 return Response::json(['a' => 1], 200)->withHeader('X-Total', '1');
+return Response::streamFile('/path/to/export.log', 200, [
+    'Content-Type' => 'text/plain; charset=UTF-8',
+    'Content-Disposition' => 'attachment; filename="export.log"',
+]);
 ```
 
 ## Route lint

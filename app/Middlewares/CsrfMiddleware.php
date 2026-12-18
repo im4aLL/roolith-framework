@@ -2,6 +2,7 @@
 namespace App\Middlewares;
 
 use App\Core\Csrf;
+use App\Core\Request;
 use App\Core\Response as AppResponse;
 use Roolith\Route\Interfaces\NextMiddlewareInterface;
 use Roolith\Route\Request as RouterRequest;
@@ -37,6 +38,13 @@ class CsrfMiddleware implements NextMiddlewareInterface
         $candidate = Csrf::tokenFromRequest();
 
         if (!Csrf::validate($candidate)) {
+            if (Request::ajax()) {
+                return AppResponse::json([
+                    'success' => false,
+                    'message' => 'Invalid CSRF token.',
+                ], 403);
+            }
+
             $forbidden = new VendorResponse();
             $forbidden->setStatusCode(403);
             $forbidden->renderBody('Invalid CSRF token.');
