@@ -2,9 +2,6 @@
 namespace App\Core\Discovery;
 
 use App\Core\Log;
-use App\Models\Content\Category;
-use App\Models\Content\Page;
-use App\Models\Content\SiteSettings;
 use Roolith\Configuration\Config;
 use Throwable;
 
@@ -74,7 +71,13 @@ final class CmsContentProvider implements CmsContentProviderInterface
         }
 
         try {
-            $rows = Category::orm()->get();
+            $orm = $this->_resolveOrm('App\\Models\\Content\\Category');
+
+            if (!is_object($orm) || !method_exists($orm, 'get')) {
+                return [];
+            }
+
+            $rows = $orm->get();
         } catch (Throwable $e) {
             Log::warning('discovery cms category query failed', [
                 'error' => substr(str_replace(["\r", "\n"], ' ', $e->getMessage()), 0, 300),
@@ -117,7 +120,13 @@ final class CmsContentProvider implements CmsContentProviderInterface
         }
 
         try {
-            $rows = SiteSettings::orm()->get();
+            $orm = $this->_resolveOrm('App\\Models\\Content\\SiteSettings');
+
+            if (!is_object($orm) || !method_exists($orm, 'get')) {
+                return ['title' => null, 'description' => null];
+            }
+
+            $rows = $orm->get();
         } catch (Throwable $e) {
             Log::warning('discovery cms settings query failed', [
                 'error' => substr(str_replace(["\r", "\n"], ' ', $e->getMessage()), 0, 300),
@@ -159,7 +168,13 @@ final class CmsContentProvider implements CmsContentProviderInterface
         }
 
         try {
-            $rows = Page::orm()
+            $orm = $this->_resolveOrm('App\\Models\\Content\\Page');
+
+            if (!is_object($orm) || !method_exists($orm, 'where')) {
+                return [];
+            }
+
+            $rows = $orm
                 ->where('status', 'published')
                 ->where('type', $type)
                 ->get();
@@ -192,6 +207,21 @@ final class CmsContentProvider implements CmsContentProviderInterface
         }
 
         return $pages;
+    }
+
+    /**
+     * Resolve an ORM query builder for an optional CMS model class.
+     *
+     * @param string $modelClass Fully qualified model class name.
+     * @return mixed
+     */
+    private function _resolveOrm(string $modelClass): mixed
+    {
+        if (!class_exists($modelClass) || !method_exists($modelClass, 'orm')) {
+            return null;
+        }
+
+        return $modelClass::orm();
     }
 
     /**

@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. Format follows Keep a Changelog (Added, Changed, Fixed).
 
+## [5.4.0] - 2026-12-18
+
+### Added
+
+- Discovery: default framework routes for `robots.txt`, `sitemap.xml`, and `llms.txt` (`App\Core\Discovery\*`) with configurable rules, response caching, route filtering, and optional CMS content provider.
+- Response: `Response::streamFile()` and `RouterResponse::streamFile()` for safe file streaming.
+- CMS: admin panel log viewer (`AdminLogController`, `LogViewer`), admin themes (`AdminThemeController`, `AdminThemeManager`, theme picker with Amber, Emerald, Indigo, and Rose themes), admin login brute-force protection and login attempt audit log (`AdminLoginGuard`, `AdminSecurityController`, `AdminLoginAttempt`), dismissible and restorable dashboard welcome and onboarding banners, inline code (`<code>`) formatting and JSON code block language in the rich text editor, and repacked `installer.zip`.
+
+### Changed
+
+- Security: hardened admin panel authentication, session idle timeout, AJAX 401 and `no-store` cache headers, CSRF coverage, and `ConfigValidator` / `.env.example` admin security settings.
+- Admin UI: responsive tables with secondary layout overflow fix and non-wrapping table column headers.
+
+### Fixed
+
+- CMS: fixed admin analytics showing stale or empty data on initial load until re-selecting a period, and fixed error when viewing admin message details.
+
 ## [5.3.0] - 2026-12-15
 
 ### Added

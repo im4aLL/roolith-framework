@@ -1,6 +1,6 @@
 # CMS installer
 
-The optional CMS admin sources ship as `installer.zip`, which stays tracked in git for reference and local install (233K, owner decision Sep 2026). The zip is opaque and cannot be reviewed, so it is omitted from distribution artifacts via `composer create-project` exclusions. CMS mode is an explicit opt-in via the `APP_ENABLE_CMS` env flag.
+The optional CMS admin sources ship as `installer.zip`, which stays tracked in git for reference and local install (308K, owner decision Sep 2026). The zip is opaque and cannot be reviewed, so it is omitted from distribution artifacts via `composer create-project` exclusions. CMS mode is an explicit opt-in via the `APP_ENABLE_CMS` env flag.
 
 ## Interactive CLI installer (`install-cms.php`)
 
@@ -85,9 +85,9 @@ php install-cms.php --zip=/tmp/installer.zip
 
 Tracked binary (kept in git per owner decision Sep 2026, for reference and local install only - never ships in dist):
 
-- Size: 233K, 716589 bytes unpacked, 105 files
-- SHA256: `594072380f815c6aaf24a7f93b1c78e1127c3dff31a267bd2ed4af432081802b`
-- Top paths: `installer/cms-constant.php`, `installer/cms-install.sql`, `installer/cms-with-sample-data.sql`, `installer/app/Http/cms-routes.php`, `installer/app/Controllers/Admin/`, `installer/app/Models/Admin/`, `installer/app/Utils/Admin/`, `installer/source/js/admin/admin.js`, `installer/source/scss/admin/admin.scss`, `installer/views/admin/`
+- Size: 308K, 1030855 bytes unpacked, 138 files
+- SHA256: `d3ed4b9e06eeb5befc38e0b3c8bc7b59f51a58acd325b94a5ada908bd3ca266a`
+- Top paths: `installer/cms-constant.php`, `installer/cms-install.sql`, `installer/cms-with-sample-data.sql`, `installer/app/Http/cms-routes.php`, `installer/app/Controllers/Admin/`, `installer/app/Models/Admin/`, `installer/app/Services/Admin/`, `installer/app/Utils/Admin/`, `installer/source/js/admin/admin.js`, `installer/source/scss/admin/admin.scss`, `installer/views/admin/`, `installer/tests/`
 
 New releases MUST publish a fresh checksum; do not reuse the hash above.
 

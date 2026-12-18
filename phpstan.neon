@@ -14,7 +14,6 @@ parameters:
     scanFiles:
         - index.php
         - constant.php
-        - cms-constant.php
 
     treatPhpDocTypesAsCertain: false
 
