@@ -107,6 +107,13 @@ Omitted keys return `null` from `Config::get()` and fall back in code directly f
 - Behavior: when enabled, `App\Core\RequestDispatcher` auto-mounts `GET {apiDocsPath}` (Scalar UI or Swagger UI based on `apiDocsUi`) and `GET {apiDocsPath}/openapi.json` without editing `app/Http/routes.php`. Docs routes are excluded from the generated spec.
 - Override: `'apiDocsEnabled' => filter_var(Env::get('API_DOCS_ENABLED', '0'), FILTER_VALIDATE_BOOLEAN), 'apiDocsUi' => Env::get('API_DOCS_UI', 'scalar'),`
 
+### discoveryEnabled / robotsEnabled / sitemapEnabled / llmsEnabled / discoveryCacheTtl
+
+- Env: `DISCOVERY_ENABLED` (default `1`/`true`), `ROBOTS_ENABLED` (default `1`/`true`), `SITEMAP_ENABLED` (default `1`/`true`), `LLMS_ENABLED` (default `1`/`true`), `ROBOTS_ALLOW_INDEXING` (default `1` in `production`, `0` in non-production), `ROBOTS_DISALLOW` (default `'/admin/'`), `ROBOTS_EXTRA_RULES` (default `''`), `SITEMAP_EXCLUDE_PATHS` (default `''`), `LLMS_SITE_NAME` (default `APP_NAME` or `'Roolith Application'`), `LLMS_DESCRIPTION` (default `''`), `DISCOVERY_CACHE_TTL` (default `3600` in production, `0` in development)
+- Allowed: boolean flags for `*Enabled` and `robotsAllowIndexing`; integer `>= 0` for `discoveryCacheTtl`; array of non-empty strings in `config.php` (or comma/newline-separated env string) for `robotsDisallow`, `robotsExtraRules`, and `sitemapExcludePaths`; non-empty string for `llmsSiteName`; string for `llmsDescription`; associative array of `sectionTitle => [['title' => '...', 'url' => '...']]` for `llmsSections`
+- Behavior: `App\Core\Discovery\DiscoveryRouteRegistrar::register($router)` mounts default `GET /robots.txt`, `GET /sitemap.xml`, and `GET /llms.txt` routes before `cms-routes.php` without overriding explicit user routes. When `APP_ENABLE_CMS=1` and a database is configured, `sitemap.xml` and `llms.txt` automatically include published CMS pages, blog posts, and categories.
+- Override: `'discoveryEnabled' => filter_var(Env::get('DISCOVERY_ENABLED', '1'), FILTER_VALIDATE_BOOLEAN), 'discoveryCacheTtl' => 3600,`
+
 ## Example: adding an advanced key back
 
 ```php

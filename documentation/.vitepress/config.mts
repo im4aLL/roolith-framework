@@ -59,7 +59,8 @@ export default defineConfig({
           { text: 'Cache', link: '/cache' },
           { text: 'Events', link: '/events' },
           { text: 'Security', link: '/security' },
-          { text: 'OpenAPI Docs', link: '/openapi' }
+          { text: 'OpenAPI Docs', link: '/openapi' },
+          { text: 'SEO & AI Discovery', link: '/discovery' }
         ]
       },
       {

@@ -1,6 +1,7 @@
 <?php
 namespace App\Core;
 
+use App\Core\Discovery\DiscoveryRouteRegistrar;
 use App\Core\Exceptions\Exception;
 use Psr\Log\LoggerInterface;
 use Roolith\Configuration\Config;
@@ -117,7 +118,10 @@ class System
             } catch (Throwable) {
             }
 
-            Session::start();
+            if (!DiscoveryRouteRegistrar::isStatelessDiscoveryRequest()) {
+                Session::start();
+            }
+
             SecurityHeaders::send();
             $this->preProcessor();
         } catch (InvalidArgumentException|Exception $e) {

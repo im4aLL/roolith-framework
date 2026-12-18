@@ -1,6 +1,7 @@
 <?php
 
 use App\Controllers\WelcomeController;
+use App\Core\Discovery\DiscoveryRouteRegistrar;
 use App\Core\RouterFactory;
 use App\Middlewares\AuthMiddleware;
 use App\Middlewares\CsrfMiddleware;
@@ -34,6 +35,11 @@ $router->get("/dashboard", function (): string {
 $router->post("/form-secure", function (): string {
     return "Secure form submitted.";
 })->middleware(CsrfMiddleware::class);
+
+// Register default /robots.txt, /sitemap.xml, and /llms.txt before cms-routes.php
+// so they take precedence over the single-segment /{slug} catch-all route while
+// still yielding to any explicit routes defined above.
+DiscoveryRouteRegistrar::register($router);
 
 $cmsRoutesPath = (defined('APP_ROOT') ? (string) APP_ROOT : dirname(__DIR__, 2)) . "/app/Http/cms-routes.php";
 

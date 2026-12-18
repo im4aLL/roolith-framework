@@ -11,6 +11,7 @@ Controllers return values, they never echo or exit. Return a string for HTML or 
 | `$this->json($payload)` | JSON envelope with `Content-Type: application/json` | API output |
 | `redirect($url)` | `Location` header plus empty body, no exit | Post/Redirect/Get, login gates |
 | `Response::text($body, $status)` | Plain-text body | Health checks, debug endpoints |
+| `Response::xml($body, $status, $headers)` | XML body with `Content-Type: application/xml; charset=UTF-8` | Sitemaps, RSS feeds, XML APIs |
 | `Response::streamFile($path, $status, $headers)` | Streamed file download in 8 KB chunks | Large file downloads without buffering in memory |
 
 Rules to remember:

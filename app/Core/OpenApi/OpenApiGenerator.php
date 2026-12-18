@@ -1,6 +1,7 @@
 <?php
 namespace App\Core\OpenApi;
 
+use App\Core\Discovery\DiscoveryRouteRegistrar;
 use App\Core\OpenApi\Attributes\ApiBody;
 use App\Core\OpenApi\Attributes\ApiOperation;
 use App\Core\OpenApi\Attributes\ApiParam;
@@ -142,6 +143,10 @@ final class OpenApiGenerator
     private function isExcludedPath(string $normalizedPath): bool
     {
         if ($normalizedPath === $this->config->docsPath() || $normalizedPath === $this->config->specPath()) {
+            return true;
+        }
+
+        if (in_array(strtolower($normalizedPath), DiscoveryRouteRegistrar::DISCOVERY_PATHS, true)) {
             return true;
         }
 

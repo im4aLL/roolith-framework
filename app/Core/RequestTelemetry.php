@@ -1,6 +1,7 @@
 <?php
 namespace App\Core;
 
+use App\Core\Discovery\DiscoveryRouteRegistrar;
 use Psr\Log\LoggerInterface;
 use Roolith\Configuration\Config;
 use Throwable;
@@ -25,6 +26,18 @@ final class RequestTelemetry
     }
 
     /**
+     * Determine whether the request path targets a default framework discovery route.
+     *
+     * @param string|null $requestUri
+     * @param string|null $baseUrl
+     * @return bool
+     */
+    public static function isSystemDiscoveryPath(?string $requestUri = null, ?string $baseUrl = null): bool
+    {
+        return DiscoveryRouteRegistrar::isDiscoveryPath($requestUri, $baseUrl);
+    }
+
+    /**
      * Record request telemetry for non-admin CMS routes.
      *
      * @param LoggerInterface $logger
@@ -41,7 +54,9 @@ final class RequestTelemetry
             return;
         }
 
-        if (self::isAdminPath((string) $_SERVER['REQUEST_URI'])) {
+        $requestUri = (string) $_SERVER['REQUEST_URI'];
+
+        if (self::isAdminPath($requestUri) || self::isSystemDiscoveryPath($requestUri)) {
             return;
         }
 

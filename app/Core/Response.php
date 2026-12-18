@@ -161,6 +161,19 @@ final class Response
     }
 
     /**
+     * Create an XML response.
+     *
+     * @param string $body XML body.
+     * @param int $status HTTP status code.
+     * @param array<string, string> $headers Extra headers.
+     * @return static XML response.
+     */
+    public static function xml(string $body, int $status = 200, array $headers = []): static
+    {
+        return new static($body, $status, array_merge(['Content-Type' => 'application/xml; charset=UTF-8'], $headers));
+    }
+
+    /**
      * Create a JSON response with Content-Type application/json.
      *
      * @param mixed $payload Payload encoded with json_encode.
