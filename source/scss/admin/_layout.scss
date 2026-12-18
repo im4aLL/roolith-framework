@@ -1,0 +1,29 @@
+@use "common/functions" as *;
+@use "common/mixins" as mixin;
+
+// layout
+.layout {
+    grid-template-columns: var(--r-layout-compact-sidebar-width) minmax(0, 1fr);
+
+    @include mixin.breakpoint(large-up) {
+        grid-template-columns: var(--r-layout-sidebar-width) minmax(0, 1fr);
+    }
+}
+
+.layout-sidebar {
+    position: sticky;
+    top: var(--r-layout-header-height);
+    max-height: 100vh;
+    overflow-y: auto;
+    @include mixin.nice-scroll();
+}
+
+.layout-secondary .table-responsive {
+    margin: rem(20) 0;
+    --r-table-scroll-scrim-color: var(--r-surface);
+}
+
+.layout-secondary {
+    background-color: var(--r-surface);
+    min-width: 0;
+}
