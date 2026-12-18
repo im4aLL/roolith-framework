@@ -276,3 +276,53 @@
         }
     }
 }
+
+// dashboard banners
+.dashboard-banner--welcome {
+    margin-bottom: rem(20);
+}
+
+.dashboard-banner--steps {
+    margin-top: rem(20);
+}
+
+.block-banner__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: rem(12);
+}
+
+.block-banner__dismiss {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(4);
+    flex-shrink: 0;
+    color: var(--r-text-subtle);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--r-text-strong);
+    }
+}
+
+.dashboard-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: rem(8) rem(16);
+}
+
+.dashboard-meta__login {
+    margin: 0;
+}
+
+.dashboard-meta__restore {
+    color: var(--r-text-subtle);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--r-color-primary);
+    }
+}

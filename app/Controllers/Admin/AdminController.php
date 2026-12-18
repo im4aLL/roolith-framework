@@ -13,6 +13,11 @@ use Carbon\Carbon;
 
 class AdminController extends AdminBaseController
 {
+    /**
+     * Render admin dashboard view.
+     *
+     * @return bool|string
+     */
     public function index(): bool|string
     {
         $currentUser = AdminUser::current();
@@ -42,6 +47,9 @@ class AdminController extends AdminBaseController
             date('Y-m-d H:i:s', time() - (7 * 86400))
         );
 
+        $isWelcomeBannerHidden = getUiStateByKey('hide_welcome_banner') === '1';
+        $isStepsBannerHidden = getUiStateByKey('hide_steps_banner') === '1';
+
         $data = [
             'content' => 'Welcome to Roolith admin!',
             'title' => 'Roolith Admin',
@@ -52,6 +60,8 @@ class AdminController extends AdminBaseController
             'categoryCount' => $categoryCount,
             'unreadMessageCount' => $unreadMessageCount,
             'loginSecuritySummary' => $loginSecuritySummary,
+            'isWelcomeBannerHidden' => $isWelcomeBannerHidden,
+            'isStepsBannerHidden' => $isStepsBannerHidden,
         ];
 
         return $this->view('admin/admin-dashboard', $data);
