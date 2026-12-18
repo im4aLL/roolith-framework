@@ -29,26 +29,139 @@ class AdminAnalytics extends Model
     ];
     public string $defaultPeriod = "this_month";
     private string $_periodSessionKey = "analytics_period";
+    private string $_periodName = "this_month";
 
+    /**
+     * Initialize analytics period state from session or default preset.
+     */
     public function __construct()
     {
         if (!Storage::hasSession($this->_periodSessionKey)) {
-            $this->setPeriod($this->defaultPeriod);
-        } else {
-            $data = Storage::getSession($this->_periodSessionKey);
+            $this->_applyPeriod($this->defaultPeriod);
+            return;
+        }
 
-            if ($data["currentPeriodEnd"] && $data["currentPeriodStart"]) {
-                $this->_currentPeriodEnd = Carbon::parse($data["currentPeriodEnd"]);
-                $this->_currentPeriodStart = Carbon::parse($data["currentPeriodStart"]);
-                $this->_previousPeriodEnd = Carbon::parse($data["previousPeriodEnd"]);
-                $this->_previousPeriodStart = Carbon::parse($data["previousPeriodStart"]);
-            } else {
-                $this->_currentPeriodEnd = null;
-                $this->_currentPeriodStart = null;
-                $this->_previousPeriodEnd = null;
-                $this->_previousPeriodStart = null;
+        $data = Storage::getSession($this->_periodSessionKey);
+
+        if (!is_array($data)) {
+            $this->_applyPeriod($this->defaultPeriod);
+            return;
+        }
+
+        $periodName = isset($data["periodName"]) && is_string($data["periodName"]) ? $data["periodName"] : null;
+
+        if ($periodName === null) {
+            $this->_applyPeriod($this->defaultPeriod);
+            return;
+        }
+
+        if (in_array($periodName, $this->periods, true)) {
+            $this->_applyPeriod($periodName);
+            return;
+        }
+
+        if ($periodName !== "custom") {
+            $this->_applyPeriod($this->defaultPeriod);
+            return;
+        }
+
+        $requiredKeys = ["currentPeriodStart", "currentPeriodEnd", "previousPeriodStart", "previousPeriodEnd"];
+        foreach ($requiredKeys as $key) {
+            if (!isset($data[$key]) || !is_string($data[$key]) || $data[$key] === "") {
+                $this->_applyPeriod($this->defaultPeriod);
+                return;
             }
         }
+
+        try {
+            $this->_currentPeriodStart = Carbon::parse($data["currentPeriodStart"]);
+            $this->_currentPeriodEnd = Carbon::parse($data["currentPeriodEnd"]);
+            $this->_previousPeriodStart = Carbon::parse($data["previousPeriodStart"]);
+            $this->_previousPeriodEnd = Carbon::parse($data["previousPeriodEnd"]);
+            $this->_periodName = "custom";
+        } catch (\Throwable) {
+            $this->_applyPeriod($this->defaultPeriod);
+        }
+    }
+
+    /**
+     * Apply a named period in memory without writing to session.
+     *
+     * @param string $period
+     * @return array{
+     *     currentPeriodStart: string|null,
+     *     currentPeriodEnd: string|null,
+     *     previousPeriodStart: string|null,
+     *     previousPeriodEnd: string|null,
+     *     periodName: string
+     * }
+     */
+    private function _applyPeriod(string $period): array
+    {
+        if (!in_array($period, $this->periods, true)) {
+            $period = $this->defaultPeriod;
+        }
+
+        $this->_periodName = $period;
+
+        if ($period === "lifetime") {
+            $this->_currentPeriodStart = null;
+            $this->_currentPeriodEnd = null;
+            $this->_previousPeriodStart = null;
+            $this->_previousPeriodEnd = null;
+
+            return [
+                "currentPeriodStart" => null,
+                "currentPeriodEnd" => null,
+                "previousPeriodStart" => null,
+                "previousPeriodEnd" => null,
+                "periodName" => $period,
+            ];
+        }
+
+        $now = Carbon::now();
+
+        [$start, $end] = match ($period) {
+            "today" => [$now->copy()->startOfDay(), $now->copy()],
+            "yesterday" => [$now->copy()->subDay()->startOfDay(), $now->copy()->subDay()->endOfDay()],
+            "last_7_days" => [$now->copy()->subDays(7), $now->copy()],
+            "this_month" => [$now->copy()->startOfMonth(), $now->copy()],
+            "last_month" => [$now->copy()->startOfMonth()->subMonth(), $now->copy()->startOfMonth()->subMonth()->endOfMonth()],
+            "last_6_months" => [$now->copy()->startOfMonth()->subMonths(6), $now->copy()],
+            "this_year" => [$now->copy()->startOfYear(), $now->copy()],
+            default => [$now->copy()->startOfMonth(), $now->copy()],
+        };
+
+        $this->_currentPeriodEnd = $end;
+        $this->_currentPeriodStart = $start;
+
+        if ($period === "today" || $period === "yesterday") {
+            $this->_previousPeriodEnd = $start->copy()->subDay()->endOfDay();
+            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfDay();
+        } elseif ($period === "last_7_days") {
+            $this->_previousPeriodEnd = $start->copy()->subDay()->endOfDay();
+            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->subDays(7)->startOfDay();
+        } elseif ($period === "this_month" || $period === "last_month") {
+            $this->_previousPeriodEnd = $start->copy()->subMonth()->endOfMonth();
+            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfMonth();
+        } elseif ($period === "last_6_months") {
+            $this->_previousPeriodEnd = $start->copy()->subDay()->endOfDay();
+            $this->_previousPeriodStart = $start->copy()->subMonths(6)->startOfDay();
+        } elseif ($period === "this_year") {
+            $this->_previousPeriodEnd = $start->copy()->subYear()->endOfYear();
+            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfYear();
+        } else {
+            $this->_previousPeriodEnd = $start->copy()->subMonth()->endOfMonth();
+            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfMonth();
+        }
+
+        return [
+            "currentPeriodStart" => $this->_currentPeriodStart->toDateTimeString(),
+            "currentPeriodEnd" => $this->_currentPeriodEnd->toDateTimeString(),
+            "previousPeriodStart" => $this->_previousPeriodStart->toDateTimeString(),
+            "previousPeriodEnd" => $this->_previousPeriodEnd->toDateTimeString(),
+            "periodName" => $period,
+        ];
     }
 
     /**
@@ -56,60 +169,16 @@ class AdminAnalytics extends Model
      *
      * @param string $period
      * @return array{
-     *     currentPeriodStart: string,
-     *     currentPeriodEnd: string,
-     *     previousPeriodStart: string,
-     *     previousPeriodEnd: string
+     *     currentPeriodStart: string|null,
+     *     currentPeriodEnd: string|null,
+     *     previousPeriodStart: string|null,
+     *     previousPeriodEnd: string|null,
+     *     periodName: string
      * }
      */
     public function setPeriod(string $period): array
     {
-        if (!in_array($period, $this->periods)) {
-            $period = $this->defaultPeriod;
-        }
-
-        [$start, $end] = match ($period) {
-            "today" => [Carbon::today(), Carbon::now()],
-            "yesterday" => [Carbon::yesterday(), Carbon::yesterday()->endOfDay()],
-            "last_7_days" => [Carbon::now()->subDays(7), Carbon::now()],
-            "this_month" => [Carbon::now()->startOfMonth(), Carbon::now()],
-            "last_month" => [Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()],
-            "last_6_months" => [Carbon::now()->subMonths(6)->startOfMonth(), Carbon::now()],
-            "this_year" => [Carbon::now()->startOfYear(), Carbon::now()],
-            "lifetime" => [null, null],
-            default => [Carbon::now()->subDays(30), Carbon::now()],
-        };
-
-        $this->_currentPeriodEnd = $end;
-        $this->_currentPeriodStart = $start;
-
-        if ($period === "today" || $period === "yesterday") {
-            $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subDay()->endOfDay();
-            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfDay();
-        } elseif ($period === "last_7_days") {
-            $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subDay()->endOfDay();
-            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->subDays(7)->startOfDay();
-        } elseif ($period === "this_month" || $period === "last_month") {
-            $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subMonth()->endOfMonth();
-            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfMonth();
-        } elseif ($period === "last_6_months") {
-            $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subDay()->endOfDay();
-            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->subMonths(6)->startOfDay();
-        } elseif ($period === "this_year") {
-            $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subYear()->endOfYear();
-            $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->startOfYear();
-        } elseif ($period === "lifetime") {
-            $this->_previousPeriodEnd = null;
-            $this->_previousPeriodStart = null;
-        }
-
-        $data = [
-            "currentPeriodStart" => $this->_currentPeriodStart?->toDateTimeString(),
-            "currentPeriodEnd" => $this->_currentPeriodEnd?->toDateTimeString(),
-            "previousPeriodStart" => $this->_previousPeriodStart?->toDateTimeString(),
-            "previousPeriodEnd" => $this->_previousPeriodEnd?->toDateTimeString(),
-            "periodName" => $period,
-        ];
+        $data = $this->_applyPeriod($period);
 
         Storage::setSession($this->_periodSessionKey, $data);
 
@@ -125,13 +194,16 @@ class AdminAnalytics extends Model
      */
     public function setPeriodByDate(Carbon $start, Carbon $end): array
     {
+        $this->_periodName = "custom";
         $this->_currentPeriodStart = $start;
         $this->_currentPeriodEnd = $end;
 
-        $diffInDays = $this->_currentPeriodStart->diffInDays($this->_currentPeriodEnd);
+        $spanDays = (int) $this->_currentPeriodStart->copy()->startOfDay()->diffInDays(
+            $this->_currentPeriodEnd->copy()->startOfDay()
+        );
 
-        $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subDays($diffInDays);
-        $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->subDays($diffInDays);
+        $this->_previousPeriodEnd = $this->_currentPeriodStart->copy()->subDay()->endOfDay();
+        $this->_previousPeriodStart = $this->_previousPeriodEnd->copy()->subDays($spanDays)->startOfDay();
 
         $data = [
             "currentPeriodStart" => $this->_currentPeriodStart->toDateTimeString(),
@@ -172,7 +244,7 @@ class AdminAnalytics extends Model
                 COUNT(*) as pageviews
             FROM {$this->table}
             WHERE visit_time BETWEEN '$startDateStr' AND '$endDateStr'";
-        $basic = self::raw()->query($basicQueryString)->first();
+        $basic = $this->db()->query($basicQueryString)->first();
 
         if (!$basic) {
             return [
@@ -203,7 +275,7 @@ class AdminAnalytics extends Model
                 HAVING page_count = 1
             ) bounce
         ";
-        $bounceRow = self::raw()->query($bounceRateQueryString)->first();
+        $bounceRow = $this->db()->query($bounceRateQueryString)->first();
         $bounces = $bounceRow ? (int) ($bounceRow->bounce_sessions ?? 0) : 0;
         $bounceRate = $totalVisits > 0 ? round(($bounces / $totalVisits) * 100, 1) : 0;
 
@@ -221,7 +293,7 @@ class AdminAnalytics extends Model
                 HAVING COUNT(*) > 1
             ) sessions
         ";
-        $avgRow = self::raw()->query($avgDurationQueryString)->first();
+        $avgRow = $this->db()->query($avgDurationQueryString)->first();
         $avgDuration = $avgRow ? (float) ($avgRow->avg_duration ?? 0) : 0.0;
 
         return [
@@ -261,7 +333,7 @@ class AdminAnalytics extends Model
                 MAX(visit_time) as last_visit
             FROM {$this->table}
         ";
-        $basic = self::raw()->query($queryString)->first();
+        $basic = $this->db()->query($queryString)->first();
 
         if (!$basic) {
             return [
@@ -327,7 +399,12 @@ class AdminAnalytics extends Model
      */
     public function getOverviewStats(): array|bool
     {
-        if (!$this->_currentPeriodStart && !$this->_currentPeriodEnd) {
+        if (
+            !$this->_currentPeriodStart ||
+            !$this->_currentPeriodEnd ||
+            !$this->_previousPeriodStart ||
+            !$this->_previousPeriodEnd
+        ) {
             return false;
         }
 
@@ -370,7 +447,7 @@ class AdminAnalytics extends Model
             LIMIT $limit
         ";
 
-        $data = self::raw()->query($queryString)->get();
+        $data = $this->db()->query($queryString)->get();
 
         return [
             "data" => $data,
@@ -405,7 +482,7 @@ class AdminAnalytics extends Model
             LIMIT $limit
         ";
 
-        $data = self::raw()->query($queryString)->get();
+        $data = $this->db()->query($queryString)->get();
 
         return [
             "data" => $data,
@@ -435,7 +512,7 @@ class AdminAnalytics extends Model
             LIMIT $limit
         ";
 
-        $data = self::raw()->query($queryString)->get();
+        $data = $this->db()->query($queryString)->get();
 
         return [
             "data" => $data,
@@ -469,7 +546,7 @@ class AdminAnalytics extends Model
             ORDER BY pageviews DESC
         ";
 
-        $data = self::raw()->query($queryString)->get();
+        $data = $this->db()->query($queryString)->get();
 
         return [
             "data" => $data,
@@ -497,7 +574,7 @@ class AdminAnalytics extends Model
             ORDER BY date
         ";
 
-        $data = self::raw()->query($queryString)->get();
+        $data = $this->db()->query($queryString)->get();
 
         return [
             "data" => $data,
@@ -513,7 +590,7 @@ class AdminAnalytics extends Model
      */
     private function _getVisitTimeCondition(): string
     {
-        if (!$this->_currentPeriodStart && !$this->_currentPeriodEnd) {
+        if (!$this->_currentPeriodStart || !$this->_currentPeriodEnd) {
             return "";
         }
 
@@ -532,19 +609,12 @@ class AdminAnalytics extends Model
      */
     public function getPeriodName(): array
     {
-        $name = "custom";
-        if (Storage::hasSession($this->_periodSessionKey)) {
-            $sessionData = Storage::getSession($this->_periodSessionKey);
-
-            $name = (string) ($sessionData["periodName"] ?? $name);
-        }
-
-        if (!$this->_currentPeriodStart && !$this->_currentPeriodEnd) {
+        if (!$this->_currentPeriodStart || !$this->_currentPeriodEnd) {
             return [
                 "start" => null,
                 "end" => null,
                 "label" => null,
-                "name" => $name,
+                "name" => $this->_periodName,
             ];
         }
 
@@ -552,7 +622,7 @@ class AdminAnalytics extends Model
             "start" => $this->_currentPeriodStart->format("M j, Y"),
             "end" => $this->_currentPeriodEnd->format("M j, Y"),
             "label" => $this->_currentPeriodStart->format("M j") . " - " . $this->_currentPeriodEnd->format("M j, Y"),
-            "name" => $name,
+            "name" => $this->_periodName,
         ];
     }
 
@@ -579,7 +649,7 @@ class AdminAnalytics extends Model
             ORDER BY hour
         ";
 
-        $data = self::raw()->query($queryString)->get();
+        $data = $this->db()->query($queryString)->get();
 
         return [
             "data" => $data,
