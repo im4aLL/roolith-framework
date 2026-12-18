@@ -221,6 +221,14 @@
 }
 
 // layout
+.layout {
+    grid-template-columns: var(--r-layout-compact-sidebar-width) minmax(0, 1fr);
+
+    @include mixin.breakpoint(large-up) {
+        grid-template-columns: var(--r-layout-sidebar-width) minmax(0, 1fr);
+    }
+}
+
 .layout-sidebar {
     position: sticky;
     top: var(--r-layout-header-height);
@@ -231,10 +239,12 @@
 
 .layout-secondary .table-responsive {
     margin: rem(20) 0;
+    --r-table-scroll-scrim-color: var(--r-surface);
 }
 
 .layout-secondary {
-    background-color: var(--r-surface);   
+    background-color: var(--r-surface);
+    min-width: 0;
 }
 
 // form hint
