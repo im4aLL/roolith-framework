@@ -113,7 +113,7 @@ Tokens are per session. `Csrf::token()` generates one 64-char hex token from `ra
 | `Csrf::tokenFromRequest()` | Reads the `_csrf` POST field first, then the `X-CSRF-TOKEN` and `X-XSRF-TOKEN` headers. |
 | `Csrf::rotate()` | Clears the session token and returns a fresh one. |
 
-`App\Middlewares\CsrfMiddleware` enforces the token. Safe methods (`GET`, `HEAD`, `OPTIONS`) pass through untouched. `POST`, `PUT`, `PATCH`, and `DELETE` require a valid token or the request stops with a `403 Invalid CSRF token.` response before your controller runs. Successful checks add an `X-CSRF-Validated: 1` marker header.
+`App\Middlewares\CsrfMiddleware` enforces the token. Safe methods (`GET`, `HEAD`, `OPTIONS`) pass through untouched. `POST`, `PUT`, `PATCH`, and `DELETE` require a valid token or the request stops with a `403 Invalid CSRF token.` response (or JSON `{"success": false, "message": "Invalid CSRF token."}` for AJAX requests where `Request::ajax()` is true) before your controller runs. Successful checks add an `X-CSRF-Validated: 1` marker header.
 
 ```php
 $router->post('/form', [FormController::class, 'submit'])->middleware(CsrfMiddleware::class);

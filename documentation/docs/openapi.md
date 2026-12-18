@@ -76,6 +76,7 @@ Keep `API_DOCS_ENABLED=0` (or unset) in production unless you intentionally prot
 - Supported methods: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, and `HEAD`. Any other method is skipped.
 - Redirect routes (`$router->redirect(...)`) are skipped automatically.
 - The mounted docs UI path (`docsPath`) and spec path (`specPath`) are always excluded.
+- Default discovery routes (`/robots.txt`, `/sitemap.xml`, `/llms.txt`) are automatically excluded; see [SEO & AI Discovery](/discovery).
 - Routes with `#[ApiIgnore]` on the controller class or handler method are excluded.
 
 ### Prefix filtering

@@ -105,6 +105,7 @@ You rarely need to throw it yourself. Return `redirect()` from controllers; the 
 `App\Core\RouterResponse` unwraps what your handler returns:
 
 - `App\Core\Response` values emit their own status, headers, and body string (or stream the file in 8 KB chunks after middleware output buffering when created with `Response::streamFile()`).
+- When an `App\Core\Response` includes a `public` `Cache-Control` header, `RouterResponse` strips conflicting session cache-limiter headers (`Pragma` and `Expires`) before sending response headers.
 - Everything else keeps vendor behavior: arrays and objects become JSON, strings become HTML.
 
 `Response` is immutable. `withBody()`, `withStatus()`, `withHeader()`, and `withHeaders()` each return a modified copy (calling `withBody()` on a streamed response clears stream mode).
@@ -114,6 +115,7 @@ use App\Core\Response;
 
 return Response::html('<p>Created</p>', 201);
 return Response::text('ok');
+return Response::xml('<urlset></urlset>', 200);
 return Response::json(['a' => 1], 200)->withHeader('X-Total', '1');
 return Response::streamFile('/path/to/export.log', 200, [
     'Content-Type' => 'text/plain; charset=UTF-8',

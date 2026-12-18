@@ -93,7 +93,7 @@ if ($loginOk) {
 
 ## What failure looks like
 
-A missing or wrong token stops with `403 Invalid CSRF token.` and your controller never runs. Successful checks add an `X-CSRF-Validated: 1` marker header to the response. When a form suddenly 403s, check these in order:
+A missing or wrong token stops with `403 Invalid CSRF token.` and your controller never runs. For AJAX requests (`Request::ajax()`), `CsrfMiddleware` returns a JSON `403` response (`{"success": false, "message": "Invalid CSRF token."}`) instead of plain text. Successful checks add an `X-CSRF-Validated: 1` marker header to the response. When a form suddenly 403s, check these in order:
 
 - The route has `->middleware(CsrfMiddleware::class)` and the form posts to the same URL and method.
 - The form contains `<?= csrf_field() ?>` inside the `<form>` tags (fetch clients send the header instead).

@@ -89,7 +89,7 @@ sequenceDiagram
 ```
 
 1. `index.php` calls `System::run()`. `System` loads `.env`, constants, helpers, trace id plus logger, and the error mode (Whoops in development only).
-2. `bootstrap()` validates config (`ConfigValidator`), starts the session (`Session::start()`), sends security headers, applies `forceNonWww`/`forceWww` (301, allowlisted, `RedirectException` on match), and connects to the DB only if configured. See [Security](/security) and [Configuration](/configuration).
+2. `bootstrap()` validates config (`ConfigValidator`), starts the session (`Session::start()`, skipped for stateless discovery requests like `/robots.txt`, `/sitemap.xml`, and `/llms.txt`), sends security headers, applies `forceNonWww`/`forceWww` (301, allowlisted, `RedirectException` on match), and connects to the DB only if configured. See [Security](/security) and [Configuration](/configuration).
 3. `processRequest()` resets `RouterFactory`, loads `routes.php`, validates handlers log-only (`php roolith route:list` is the lint tool), matches method plus path, and runs the middleware chain (`NextMiddlewareInterface::process(request, next)`). See [Routing](/routing) and [Middleware](/middleware).
 4. One controller action runs: reads raw input via `Request`, validates via `Validator`, queries via models, returns `string|App\Core\Response` (HTML via `view():string`, JSON via `$this->json()`). See [Controllers](/controllers), [Request](/request), [Response](/response).
 5. `RouterResponse` emits the result. `complete()` clears one-shot temp data and disconnects the DB (idempotent, also runs on redirect and shutdown). Failures go to `ErrorHandler` with trace id (rethrow in dev, generic 500 in prod). See [Error Handling](/error-handling) and [Logging](/logging).
@@ -117,6 +117,8 @@ Details live in dedicated pages. This table is the map, not the manual.
 | Scaffolding | `php roolith generate` from `app/Core/generator-templates` | [Generator](/generator), [CLI](/cli) |
 | Frontend assets | `source/` -> `assets/build/` (hashed, manifest), HMR via `viteDevServer` | [Frontend Workflow](/frontend-workflow) |
 | Deploys | `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `.htaccess` | [Docker](/docker), [CMS Installer](/cms-installer) |
+| OpenAPI Docs | `OpenApiGenerator`, `OpenApiRouteRegistrar`, `ScalarUiRenderer`, `SwaggerUiRenderer` | [OpenAPI Docs](/openapi) |
+| SEO & AI Discovery | `DiscoveryRouteRegistrar`, `DiscoveryRegistry`, `RobotsGenerator`, `SitemapGenerator`, `LlmsGenerator` | [SEO & AI Discovery](/discovery) |
 
 Notes worth knowing once:
 

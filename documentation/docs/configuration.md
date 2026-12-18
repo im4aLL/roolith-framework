@@ -91,6 +91,18 @@ These keys are optional. You do not need them in `config/config.php` - setting `
 | `apiDocsTitle` | `API_DOCS_TITLE` | `Roolith API` |
 | `apiDocsVersion` | `API_DOCS_VERSION` | `version` / `APP_VERSION` / `1.0.0` |
 | `apiDocsDescription` | `API_DOCS_DESCRIPTION` | empty |
+| `discoveryEnabled` | `DISCOVERY_ENABLED` | `true` (`1`) |
+| `robotsEnabled` | `ROBOTS_ENABLED` | `true` (`1`) |
+| `sitemapEnabled` | `SITEMAP_ENABLED` | `true` (`1`) |
+| `llmsEnabled` | `LLMS_ENABLED` | `true` (`1`) |
+| `robotsAllowIndexing` | `ROBOTS_ALLOW_INDEXING` | `true` in `production`, `false` otherwise |
+| `robotsDisallow` | `ROBOTS_DISALLOW` | `['/admin/']` |
+| `robotsExtraRules` | `ROBOTS_EXTRA_RULES` | `[]` |
+| `sitemapExcludePaths` | `SITEMAP_EXCLUDE_PATHS` | `[]` |
+| `llmsSiteName` | `LLMS_SITE_NAME` | `APP_NAME` or `'Roolith Application'` |
+| `llmsDescription` | `LLMS_DESCRIPTION` | empty |
+| `llmsSections` | none (`config/config.php` only) | `[]` |
+| `discoveryCacheTtl` | `DISCOVERY_CACHE_TTL` | `3600` in `production`, `0` in `development` |
 
 ### logPath
 
@@ -229,6 +241,21 @@ See [OpenAPI Docs](/openapi) for the full configuration reference, attributes, a
 ```
 
 See [SEO & AI Discovery](/discovery) for route precedence, CMS enrichment, `DiscoveryRegistry` hooks, and caching behavior.
+
+## Admin security environment variables
+
+When using the CMS admin panel, `ConfigValidator` validates six optional positive-integer environment variables when set (unset or empty values fall back to defaults):
+
+| `.env` key | Default | Description |
+| --- | --- | --- |
+| `ADMIN_LOGIN_MAX_ATTEMPTS` | `5` | Max failed login attempts per email within the rolling window |
+| `ADMIN_LOGIN_IP_MAX_ATTEMPTS` | `10` | Max failed login attempts per client IP within the rolling window |
+| `ADMIN_LOGIN_WINDOW_SECONDS` | `900` | Rolling failure counting window in seconds |
+| `ADMIN_LOGIN_LOCKOUT_SECONDS` | `900` | Lockout duration in seconds (`429 Too Many Requests` with `Retry-After`) |
+| `ADMIN_SESSION_IDLE_TIMEOUT` | `1800` | Idle session timeout in seconds enforced by `AdminAuthMiddleware` |
+| `ADMIN_LOGIN_RETENTION_DAYS` | `30` | Days before old `admin_login_attempts` rows are pruned |
+
+See [Security](/security#admin-panel-authentication-brute-force-protection) for details on brute-force protection, session rotation, and audit logging.
 
 ## Going further
 

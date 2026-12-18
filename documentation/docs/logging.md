@@ -95,4 +95,4 @@ public function store()
 }
 ```
 
-App logging always goes through `Log` as shown above. See [Cache](/cache) and [Events](/events) for those helpers.
+App logging always goes through `Log` as shown above. When the optional CMS admin panel is enabled, you can also browse and download log files from `/admin/logs` (see [CMS Installer](/cms-installer#included-admin-panel-features)). See [Cache](/cache) and [Events](/events) for those helpers.

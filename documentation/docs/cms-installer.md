@@ -67,6 +67,16 @@ scanFiles:
 
 6. Core mounts `app/Http/cms-routes.php` plus `app/Utils/Admin/functions.php` only when the flag is on and those files exist. Missing files are skipped so core boots without the asset. The legacy `cms-constant.php` file is still loaded when present for existing deploys.
 
+## Included admin panel features
+
+Version 5.4.0 adds the following features to the optional CMS admin panel:
+
+- **Log Viewer (`/admin/logs`):** Inspect application log files directly in the admin panel with streamed downloads via `Response::streamFile()` (see [Logging](/logging)).
+- **Admin Themes:** Built-in theme presets (Indigo, Emerald, Amber, and Rose) for customizing the admin panel appearance.
+- **Login brute-force protection & audit log (`/admin/security/login-attempts`):** Server-side IP and email rate limiting, lockout responses, idle session timeout, and a searchable audit log of recent attempts (see [Security](/security#admin-panel-authentication-brute-force-protection)).
+- **Dashboard banners:** Dismissible and restorable status/alert banners on the admin dashboard.
+- **Rich text editor enhancements:** Added inline `<code>` formatting and JSON code block language support.
+
 ## Release asset flow
 
 Publish `installer.zip` as a GitHub Release asset with a checksum published alongside in the release notes; no checksum sidecar is tracked in git (owner decision Sep 2026):

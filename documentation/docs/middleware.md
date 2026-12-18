@@ -116,7 +116,7 @@ Share one guard across many routes with a group, as shown in Attaching to routes
 
 ## Protecting forms with CsrfMiddleware
 
-`App\Middlewares\CsrfMiddleware` blocks forged posts. Reading routes (`GET`, `HEAD`, `OPTIONS`) pass through; `POST`, `PUT`, `PATCH`, and `DELETE` need a valid token or the request stops with a `403` before your controller runs.
+`App\Middlewares\CsrfMiddleware` blocks forged posts. Reading routes (`GET`, `HEAD`, `OPTIONS`) pass through; `POST`, `PUT`, `PATCH`, and `DELETE` need a valid token or the request stops with a `403` before your controller runs (returning plain text `Invalid CSRF token.` for standard requests, or JSON `{"success": false, "message": "Invalid CSRF token."}` for AJAX requests where `Request::ajax()` is true).
 
 The token lifecycle: `Csrf::token()` generates one 64-char hex token per session and reuses it until rotated. Forms send it via the hidden `_csrf` field, fetch or XHR clients send the `X-CSRF-TOKEN` (or `X-XSRF-TOKEN`) header instead. Validation compares with `hash_equals`, so missing or mismatched tokens fail closed. Rotate the token on login with `Csrf::rotate()`.
 
